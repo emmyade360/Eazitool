@@ -9,6 +9,8 @@
  * the counter store never blocks real users.
  */
 
+import { isRedisConfigured, redisPipeline } from './redis';
+
 export interface RateLimitRule {
   /** Namespace so different routes do not share a counter. */
   key: string;
@@ -76,58 +78,29 @@ function toResult(count: number, ttlMs: number, rule: RateLimitRule): RateLimitR
   return { ok: true, remaining: rule.max - count, retryAfterSec: 0 };
 }
 
-interface RedisConfig {
-  url: string;
-  token: string;
-}
-
-function redisConfig(): RedisConfig | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-  return url && token ? { url: url.replace(/\/+$/, ''), token } : null;
-}
-
-async function redisHit(
-  config: RedisConfig,
-  key: string,
-  rule: RateLimitRule,
-): Promise<RateLimitResult> {
+async function redisHit(key: string, rule: RateLimitRule): Promise<RateLimitResult> {
   const redisKey = `${KEY_PREFIX}${key}`;
-  const res = await fetch(`${config.url}/pipeline`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${config.token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify([
+  const [count, , ttl] = await redisPipeline(
+    [
       ['INCR', redisKey],
       // NX: only the request that opens the window sets its expiry.
-      ['PEXPIRE', redisKey, String(rule.windowMs), 'NX'],
+      ['PEXPIRE', redisKey, rule.windowMs, 'NX'],
       ['PTTL', redisKey],
-    ]),
-    signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
-    cache: 'no-store',
-  });
+    ],
+    { timeoutMs: REDIS_TIMEOUT_MS },
+  );
 
-  if (!res.ok) throw new Error(`Upstash responded ${res.status}`);
-
-  const replies = (await res.json()) as Array<{ result?: unknown; error?: string }>;
-  const count = Number(replies[0]?.result);
-  const ttlMs = Number(replies[2]?.result);
-  if (!Number.isFinite(count) || replies.some((r) => r?.error)) {
-    throw new Error('Unexpected Upstash reply');
-  }
-
-  return toResult(count, Number.isFinite(ttlMs) && ttlMs > 0 ? ttlMs : rule.windowMs, rule);
+  const hits = Number(count);
+  const ttlMs = Number(ttl);
+  if (!Number.isFinite(hits)) throw new Error('Unexpected Upstash reply');
+  return toResult(hits, Number.isFinite(ttlMs) && ttlMs > 0 ? ttlMs : rule.windowMs, rule);
 }
 
 export async function checkRateLimit(req: Request, rule: RateLimitRule): Promise<RateLimitResult> {
   const key = `${rule.key}:${clientKey(req)}`;
-  const config = redisConfig();
-
-  if (config) {
+  if (isRedisConfigured()) {
     try {
-      return await redisHit(config, key, rule);
+      return await redisHit(key, rule);
     } catch (error) {
       console.warn('[rate-limit] Redis unavailable, using in-memory limiter:', (error as Error).message);
     }

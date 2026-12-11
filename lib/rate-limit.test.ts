@@ -5,6 +5,7 @@ import {
   exceedsBodyLimit,
   readBodyWithinLimit,
 } from './rate-limit';
+import { installFakeUpstash } from '@/test/fake-upstash';
 
 function request(ip: string, headers: Record<string, string> = {}) {
   return new Request('https://example.com/api/thing', {
@@ -149,6 +150,34 @@ describe('checkRateLimit (Upstash Redis)', () => {
     const result = await checkRateLimit(request('3.3.3.3'), { key: 'test-redis-err', windowMs: 60_000, max: 5 });
     expect(result.ok).toBe(true);
     expect(result.remaining).toBe(4);
+  });
+});
+
+describe('checkRateLimit (Redis semantics, via fake Upstash)', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('shares one counter across calls and reopens the window after expiry', async () => {
+    const redis = installFakeUpstash();
+    let clock = 1_000_000;
+    redis.now = () => clock;
+    const rule = { key: 'test-fake', windowMs: 60_000, max: 2 };
+    const req = () => request('1.1.1.1', { 'x-real-ip': '8.8.8.8' });
+
+    expect((await checkRateLimit(req(), rule)).remaining).toBe(1);
+    expect((await checkRateLimit(req(), rule)).remaining).toBe(0);
+
+    clock += 20_000;
+    const blocked = await checkRateLimit(req(), rule);
+    expect(blocked.ok).toBe(false);
+    // The expiry was set by the first hit only (NX), so 40 s remain.
+    expect(blocked.retryAfterSec).toBe(40);
+
+    clock += 40_001;
+    expect((await checkRateLimit(req(), rule)).ok).toBe(true);
+    expect(redis.fetch).toHaveBeenCalledTimes(4);
   });
 });
 
