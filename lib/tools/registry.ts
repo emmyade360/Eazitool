@@ -530,14 +530,16 @@ export const TOOLS: ToolDef[] = [
     },
   },
 
-  // ── Planned: CV & applications ─────────────────────────────────────────────
+  // ── CV & applications ──────────────────────────────────────────────────────
   {
     id: 'cover-letter-generator',
     href: '/tools/cover-letter-generator',
     category: 'cv',
     title: 'Application Letter Generator',
     shortDescription: 'Create a formal Nigerian-format application letter.',
-    runtime: 'client',
+    // The letter can be written and exported offline; AI tailoring needs a connection.
+    runtime: 'hybrid',
+    badges: ['AI'],
     iconPath: ICON_DOCUMENT,
     status: 'live',
     seo: {
