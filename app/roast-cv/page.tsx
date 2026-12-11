@@ -5,6 +5,7 @@ import { BeforeAfterComparison } from '@/components/BeforeAfterComparison';
 import { submitReview } from '@/lib/reviews';
 import { cn } from '@/lib/utils';
 import dynamic from 'next/dynamic';
+import { saveBlob } from '@/lib/download';
 
 const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
 
@@ -188,12 +189,7 @@ export default function RoastCVPage() {
       'NOTE: This report does not alter your uploaded CV. Apply any suggestions manually where appropriate.',
     ].join('\n');
     const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'cv-roast-report.txt';
-    a.click();
-    URL.revokeObjectURL(url);
+    saveBlob(blob, 'cv-roast-report.txt');
     setShowReviewModal(true);
   };
 

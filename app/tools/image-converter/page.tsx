@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
 import { submitReview } from '@/lib/reviews';
+import { filenameFromDisposition, saveBlob } from '@/lib/download';
 
 const copy = {
   title: "Image Converter",
@@ -131,14 +132,7 @@ function ImageConverterInner() {
       }
 
       const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      const disposition = res.headers.get('Content-Disposition') ?? '';
-      const match = disposition.match(/filename="((?:\\.|[^"\\])*)"/) || disposition.match(/filename=([^;\s]+)/);
-      anchor.download = match ? match[1] : `converted.${targetFmt}`;
-      anchor.href = url;
-      anchor.click();
-      URL.revokeObjectURL(url);
+      saveBlob(blob, filenameFromDisposition(res.headers.get('Content-Disposition'), `converted.${targetFmt}`));
       setDone(true);
       setReviewDocType(`image-${targetFmt}`);
       setShowReviewModal(true);

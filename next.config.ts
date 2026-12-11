@@ -14,9 +14,13 @@ const nextConfig: NextConfig = {
     "pdfjs-dist",
     "pdf-to-img",
     "pdf2json",
-    "docx-preview",
-    "jszip",
   ],
+
+  // Fonts read from disk at runtime by the PDF renderers; file tracing cannot
+  // see process.cwd() joins, so include them in the serverless bundle.
+  outputFileTracingIncludes: {
+    "/api/convert/document": ["./public/fonts/**/*"],
+  },
 
   images: {
     formats: ["image/avif", "image/webp"],

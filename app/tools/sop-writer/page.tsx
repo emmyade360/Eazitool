@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { SOP_FIELDS, buildSopDraft, wordCount, type SopAnswers } from '@/lib/career/sop';
 import { ErrorBanner, LoadingBanner } from '@/components/tool-ui/ToolStatus';
 import { NigerianGuide } from '@/components/NigerianGuide';
+import { saveBlob } from '@/lib/download';
 
 const EMPTY: SopAnswers = {
   fullName: '', programme: '', university: '', country: '', degree: '', institution: '',
@@ -60,12 +61,7 @@ export default function SopWriterPage() {
 
   function download() {
     const blob = new Blob([activeText], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'statement-of-purpose.txt';
-    link.click();
-    URL.revokeObjectURL(url);
+    saveBlob(blob, 'statement-of-purpose.txt');
   }
 
   return (

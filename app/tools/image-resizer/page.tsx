@@ -6,6 +6,7 @@ import { FileDropZone } from '@/components/tool-ui/FileDropZone';
 import { ErrorBanner, LoadingBanner, SuccessBanner } from '@/components/tool-ui/ToolStatus';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
+import { filenameFromDisposition } from '@/lib/download';
 
 const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
 
@@ -277,9 +278,7 @@ export default function ImageResizerPage() {
       const outHeight = Number(res.headers.get('X-Output-Height'));
 
       const blob = await res.blob();
-      const disposition = res.headers.get('Content-Disposition') ?? '';
-      const match = disposition.match(/filename="((?:\\.|[^"\\])*)"/) || disposition.match(/filename=([^;\s]+)/);
-      const filename = match ? match[1] : `resized.${format}`;
+      const filename = filenameFromDisposition(res.headers.get('Content-Disposition'), `resized.${format}`);
 
       setResultFromBlob(blob, filename);
       setDone({ w: outWidth, h: outHeight });

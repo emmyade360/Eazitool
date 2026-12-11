@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
 import { submitReview } from '@/lib/reviews';
+import { filenameFromDisposition, saveBlob } from '@/lib/download';
 
 const copy = {
   title: "Image Enlarger",
@@ -175,14 +176,7 @@ export default function ImageUpscalerPage() {
       const outWidth = Number(res.headers.get('X-Output-Width'));
       const outHeight = Number(res.headers.get('X-Output-Height'));
       const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      const disposition = res.headers.get('Content-Disposition') ?? '';
-      const match = disposition.match(/filename="((?:\\.|[^"\\])*)"/) || disposition.match(/filename=([^;\s]+)/);
-      anchor.download = match ? match[1] : `upscaled.${format}`;
-      anchor.href = url;
-      anchor.click();
-      URL.revokeObjectURL(url);
+      saveBlob(blob, filenameFromDisposition(res.headers.get('Content-Disposition'), `upscaled.${format}`));
       setDone({ w: outWidth, h: outHeight });
       setReviewDocType(`image-upscale-${format}`);
       setShowReviewModal(true);

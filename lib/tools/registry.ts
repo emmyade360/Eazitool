@@ -152,8 +152,13 @@ export const TOOLS: ToolDef[] = [
             'Simple documents convert cleanly. Complex layouts with columns, text boxes or unusual fonts may shift, because PDF and DOCX describe pages in fundamentally different ways. Always check the result before sending it.',
         },
         {
+          question: 'Is the Word file editable after converting a PDF?',
+          answer:
+            'Yes. Text, headings, bold and italic styling, bullet points and page breaks are rebuilt as real Word text you can edit. A scanned PDF is different: it contains pictures of pages with no text, so each page is placed in the Word file as an image instead.',
+        },
+        {
           question: 'Is there a file size limit?',
-          answer: 'Yes, uploads are capped at 10 MB per file.',
+          answer: 'Yes, uploads are capped at 4 MB per file.',
         },
       ],
       relatedToolIds: ['cv-builder', 'image-converter'],

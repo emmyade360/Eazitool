@@ -5,6 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
 import { submitReview } from '@/lib/reviews';
+import { filenameFromDisposition, saveBlob } from '@/lib/download';
+import { ErrorBanner } from '@/components/tool-ui/ToolStatus';
 
 const FORMATS = ['pdf', 'docx', 'txt'] as const;
 type Format = typeof FORMATS[number];
@@ -17,7 +19,7 @@ const LABELS: Record<Format, string> = {
 
 const ACCEPT_BY_FORMAT: Record<Format, string> = {
   pdf: '.pdf',
-  docx: '.doc,.docx',
+  docx: '.docx',
   txt: '.txt',
 };
 
@@ -37,6 +39,8 @@ const copy = {
   loading: 'Converting...',
   preview: 'Selected conversion',
   done: 'Your converted document is downloading.',
+  scanned:
+    'This PDF is a scan (pictures of pages), so it has no text to edit. Each page was placed in the Word file as an image.',
   safeLimit: `Safe upload limit: ${MAX_UPLOAD_MB} MB per file.`,
   acceptedWithLimit: `PDF, DOCX, and TXT files are supported up to ${MAX_UPLOAD_MB} MB.`,
 } as const;
@@ -51,6 +55,7 @@ function DocumentConverterInner() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [scanned, setScanned] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [reviewDocType, setReviewDocType] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -91,6 +96,7 @@ function DocumentConverterInner() {
     setLoading(true);
     setError('');
     setDone(false);
+    setScanned(false);
 
     try {
       const form = new FormData();
@@ -104,14 +110,8 @@ function DocumentConverterInner() {
       }
 
       const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      const disposition = res.headers.get('Content-Disposition') ?? '';
-      const match = disposition.match(/filename="((?:\\.|[^"\\])*)"/) || disposition.match(/filename=([^;\s]+)/);
-      anchor.download = match ? match[1] : `converted.${to}`;
-      anchor.href = url;
-      anchor.click();
-      URL.revokeObjectURL(url);
+      saveBlob(blob, filenameFromDisposition(res.headers.get('Content-Disposition'), `converted.${to}`));
+      setScanned(res.headers.get('X-Conversion-Mode') === 'scanned');
       setDone(true);
       setReviewDocType(`document-${to}`);
       setShowReviewModal(true);
@@ -249,8 +249,11 @@ function DocumentConverterInner() {
               {copy.safeLimit}
             </div>
 
-            {error && <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">{error}</div>}
-            {done && <div className="rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700">{copy.done}</div>}
+            <ErrorBanner message={error} onDismiss={() => setError('')} />
+            {done && <div role="status" className="rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700">{copy.done}</div>}
+            {done && scanned && (
+              <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{copy.scanned}</div>
+            )}
 
             <button
               type="button"

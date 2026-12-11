@@ -1,10 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { spawn } from 'node:child_process';
-import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import 'docx-preview';
-import 'jszip';
 import {
   BODY_LIMITS,
   RATE_LIMITS,
@@ -15,7 +10,9 @@ import {
   tooManyRequests,
 } from '@/lib/rate-limit';
 import { attachmentDisposition } from '@/lib/http/content-disposition';
-import { errorResponse } from '@/lib/http/errors';
+import { UserFacingError, errorResponse } from '@/lib/http/errors';
+import { docxToPdf } from '@/lib/convert/docx-to-pdf';
+import { MAX_PDF_PAGES, PdfTooLongError, pdfToDocx } from '@/lib/convert/pdf-to-docx';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -23,34 +20,15 @@ export const maxDuration = 60;
 const DEFAULT_MAX_UPLOAD_MB = 4;
 const MAX_UPLOAD_MB = Number.parseFloat(process.env.DOCUMENT_CONVERTER_MAX_MB ?? '') || DEFAULT_MAX_UPLOAD_MB;
 const MAX_UPLOAD_BYTES = Math.floor(MAX_UPLOAD_MB * 1024 * 1024);
+/** Scanned PDFs are rendered to page images; cap pages to bound memory. */
+const MAX_SCANNED_PAGES = 30;
+const UNICODE_FONT = join(process.cwd(), 'public/fonts/DejaVuSans.ttf');
 
 type RenderedPage = { data: Buffer; width: number; height: number; scale: number };
 
 const PDF_RENDER_SCALE = 2;
-const DOCX_RENDER_TIMEOUT_MS = 45_000;
-const DOCX_PREVIEW_SCRIPT = join(process.cwd(), 'node_modules/docx-preview/dist/docx-preview.min.js');
-const JSZIP_SCRIPT = join(process.cwd(), 'node_modules/jszip/dist/jszip.min.js');
-const CHROMIUM_PATHS = [
-  process.env.DOCUMENT_CONVERTER_CHROMIUM_PATH,
-  process.env.CHROMIUM_PATH,
-  '/usr/bin/chromium',
-  '/usr/bin/chromium-browser',
-  '/usr/bin/google-chrome',
-].filter((path): path is string => Boolean(path));
-const LIBREOFFICE_PATHS = [
-  process.env.DOCUMENT_CONVERTER_LIBREOFFICE_PATH,
-  '/usr/bin/libreoffice',
-  '/usr/bin/soffice',
-].filter((path): path is string => Boolean(path));
 
-async function fileExists(path: string): Promise<boolean> {
-  try {
-    await access(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 async function pdfPagesToImages(buffer: Buffer): Promise<RenderedPage[]> {
   const { pdf } = await import('pdf-to-img');
@@ -58,6 +36,10 @@ async function pdfPagesToImages(buffer: Buffer): Promise<RenderedPage[]> {
 
   const pageIterator = await pdf(buffer, { scale: PDF_RENDER_SCALE });
   const pages: RenderedPage[] = [];
+
+  if (pageIterator.length > MAX_SCANNED_PAGES) {
+    throw new UserFacingError(`Scanned PDFs can have at most ${MAX_SCANNED_PAGES} pages.`, 413);
+  }
 
   for await (const pageBuffer of pageIterator) {
     const fixedBuffer = await sharp(pageBuffer).withIccProfile('srgb').png().toBuffer();
@@ -71,6 +53,50 @@ async function pdfPagesToImages(buffer: Buffer): Promise<RenderedPage[]> {
   }
 
   return pages;
+}
+
+/** Scanned PDF → DOCX with one full-page image per page (no text layer to edit). */
+async function scannedPdfToDocx(buffer: Buffer): Promise<Buffer> {
+  const { Document, ImageRun, Packer, Paragraph, SectionType } = await import('docx');
+  let pages: RenderedPage[];
+  try {
+    pages = await pdfPagesToImages(buffer);
+  } catch (error) {
+    if (error instanceof UserFacingError) throw error;
+    throw new UserFacingError('This PDF could not be rendered. It may be damaged.', 422, { cause: error });
+  }
+  if (pages.length === 0) throw new UserFacingError('The PDF does not contain any pages.', 422);
+
+  const doc = new Document({
+    sections: pages.map((page) => {
+      // PDF pages use 72 points per inch; DOCX page sizes use twips (1/20 pt)
+      // and image sizes use CSS pixels (96 per inch).
+      const widthPt = page.width / page.scale;
+      const heightPt = page.height / page.scale;
+      return {
+        properties: {
+          type: SectionType.NEXT_PAGE,
+          page: {
+            size: { width: Math.round(widthPt * 20), height: Math.round(heightPt * 20) },
+            margin: { top: 0, right: 0, bottom: 0, left: 0, header: 0, footer: 0, gutter: 0 },
+          },
+        },
+        children: [
+          new Paragraph({
+            spacing: { before: 0, after: 0, line: 0 },
+            children: [
+              new ImageRun({
+                data: page.data,
+                transformation: { width: Math.round(widthPt * (96 / 72)), height: Math.round(heightPt * (96 / 72)) },
+                type: 'png',
+              }),
+            ],
+          }),
+        ],
+      };
+    }),
+  });
+  return Packer.toBuffer(doc);
 }
 
 async function parsePDFText(buffer: Buffer): Promise<string> {
@@ -98,174 +124,6 @@ async function parsePDFText(buffer: Buffer): Promise<string> {
     parser.parseBuffer(buffer);
   });
 }
-
-function createDocxPreviewHtml(documentBuffer: Buffer, jsZip: string, docxPreview: string): string {
-  const documentBase64 = documentBuffer.toString('base64');
-
-  return `<!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
-  </head>
-  <body>
-    <main id="document"></main>
-    <script>${jsZip}</script>
-    <script>${docxPreview}</script>
-    <script>
-      const source = Uint8Array.from(atob('${documentBase64}'), (character) => character.charCodeAt(0));
-      const container = document.getElementById('document');
-
-      docx.renderAsync(source.buffer, container, document.head, {
-        inWrapper: true,
-        breakPages: true,
-        ignoreLastRenderedPageBreak: false,
-        renderHeaders: true,
-        renderFooters: true,
-        renderFootnotes: true,
-        renderEndnotes: true,
-        renderChanges: true,
-        experimental: true,
-        useBase64URL: true,
-      }).then(() => {
-        const page = container.querySelector('section.docx');
-        const pageWidth = page?.style.width || '595.3pt';
-        const pageHeight = page?.style.minHeight || '841.9pt';
-        const printStyles = document.createElement('style');
-        printStyles.textContent = [
-          '@page { size: ' + pageWidth + ' ' + pageHeight + '; margin: 0; }',
-          'html, body { margin: 0; background: #fff; }',
-          '.docx-wrapper { padding: 0; background: #fff; }',
-          '.docx-wrapper > section.docx { margin: 0; box-shadow: none; }',
-          '.docx-wrapper > section.docx:not(:last-child) { break-after: page; page-break-after: always; }',
-        ].join('');
-        document.head.appendChild(printStyles);
-      }).catch((error) => {
-        document.body.innerHTML = '<pre id="conversion-error">' + String(error) + '</pre>';
-      });
-    </script>
-  </body>
-</html>`;
-}
-
-async function findExecutable(candidates: string[]): Promise<string | undefined> {
-  for (const candidate of candidates) {
-    if (await fileExists(candidate)) return candidate;
-  }
-  return undefined;
-}
-
-async function runProcess(executable: string, args: string[]): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    const child = spawn(executable, args, { stdio: ['ignore', 'ignore', 'pipe'] });
-    let stderr = '';
-    let finished = false;
-
-    const finish = (callback: () => void) => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timeout);
-      callback();
-    };
-
-    const timeout = setTimeout(() => {
-      child.kill('SIGTERM');
-      finish(() => reject(new Error('Document rendering timed out.')));
-    }, DOCX_RENDER_TIMEOUT_MS);
-
-    child.stderr.on('data', (chunk: Buffer) => {
-      stderr = `${stderr}${chunk.toString()}`.slice(-1_500);
-    });
-    child.on('error', (error) => finish(() => reject(error)));
-    child.on('close', (code) => {
-      if (code === 0) {
-        finish(resolve);
-      } else {
-        finish(() => reject(new Error(`Document renderer exited with code ${code}: ${stderr.trim()}`)));
-      }
-    });
-  });
-}
-
-async function renderDocxToPdf(buffer: Buffer): Promise<Buffer> {
-  const libreOffice = await findExecutable(LIBREOFFICE_PATHS);
-  if (libreOffice) {
-    const directory = await mkdtemp(join(tmpdir(), 'eazitool-libreoffice-'));
-    const sourcePath = join(directory, 'source.docx');
-    const pdfPath = join(directory, 'source.pdf');
-
-    try {
-      await writeFile(sourcePath, buffer);
-      await runProcess(libreOffice, [
-        '--headless',
-        '--nologo',
-        '--nodefault',
-        '--nofirststartwizard',
-        '--convert-to',
-        'pdf:writer_pdf_Export',
-        '--outdir',
-        directory,
-        sourcePath,
-      ]);
-
-      if (await fileExists(pdfPath)) {
-        const pdf = await readFile(pdfPath);
-        if (pdf.byteLength > 0) return pdf;
-      }
-    } catch (error) {
-      // Chromium below is a useful fallback when an office installation cannot
-      // open a particular document.
-      console.warn('LibreOffice document rendering failed:', error);
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
-  }
-
-  const chromium = await findExecutable(CHROMIUM_PATHS);
-  if (!chromium) {
-    throw new Error('No supported document renderer is configured for document conversion.');
-  }
-
-  if (!(await fileExists(DOCX_PREVIEW_SCRIPT)) || !(await fileExists(JSZIP_SCRIPT))) {
-    throw new Error('The document preview renderer is not installed.');
-  }
-
-  const directory = await mkdtemp(join(tmpdir(), 'eazitool-docx-'));
-  const htmlPath = join(directory, 'source.html');
-  const pdfPath = join(directory, 'converted.pdf');
-
-  try {
-    const [jsZip, docxPreview] = await Promise.all([
-      readFile(JSZIP_SCRIPT, 'utf8'),
-      readFile(DOCX_PREVIEW_SCRIPT, 'utf8'),
-    ]);
-
-    await writeFile(htmlPath, createDocxPreviewHtml(buffer, jsZip, docxPreview));
-    await runProcess(chromium, [
-      '--headless',
-      '--disable-gpu',
-      '--disable-background-networking',
-      '--disable-component-update',
-      '--disable-default-apps',
-      '--disable-extensions',
-      '--disable-sync',
-      '--no-pdf-header-footer',
-      '--run-all-compositor-stages-before-draw',
-      `--virtual-time-budget=${DOCX_RENDER_TIMEOUT_MS - 5_000}`,
-      `--print-to-pdf=${pdfPath}`,
-      `file://${htmlPath}`,
-    ]);
-
-    const pdf = await readFile(pdfPath);
-    if (pdf.byteLength === 0) throw new Error('Document renderer produced an empty PDF.');
-    return pdf;
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-}
-
-// ── Misc helpers ─────────────────────────────────────────────────────────────
-
 
 // ── Route handler ─────────────────────────────────────────────────────────────
 
@@ -296,12 +154,16 @@ export async function POST(req: NextRequest) {
 
     const VALID_MIME: Record<string, Set<string>> = {
       pdf: new Set(['application/pdf']),
-      docx: new Set([
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/msword',
-      ]),
+      docx: new Set([DOCX_MIME]),
       txt: new Set(['text/plain']),
     };
+
+    if (from === 'docx' && (file.type === 'application/msword' || /\.doc$/i.test(file.name))) {
+      return NextResponse.json(
+        { error: 'Old .doc files are not supported. Open it in Word or Google Docs and save as .docx, then try again.' },
+        { status: 415 },
+      );
+    }
 
     const allowed = VALID_MIME[from];
     if (allowed && !allowed.has(file.type)) {
@@ -323,67 +185,35 @@ export async function POST(req: NextRequest) {
     // ── PDF → DOCX ──────────────────────────────────────────────────────────
 
     if (from === 'pdf' && to === 'docx') {
-      const { Document, ImageRun, Packer, Paragraph, SectionType } = await import('docx');
-
-      let pages: RenderedPage[];
-      try {
-        pages = await pdfPagesToImages(buffer);
-      } catch (pdfErr) {
-        console.error('PDF visual rendering failed:', pdfErr);
-        return NextResponse.json(
-          { error: 'This PDF could not be rendered without losing its layout. No converted file was created.' },
-          { status: 422 },
-        );
-      }
-
-      if (pages.length === 0) {
-        return NextResponse.json({ error: 'The PDF does not contain any renderable pages.' }, { status: 422 });
-      }
-
-      const doc = new Document({
-        sections: pages.map((page) => {
-          // PDF pages use 72 points per inch. DOCX page dimensions use twips
-          // (1/20 point) and image dimensions use CSS pixels (96 per inch).
-          const pageWidthPoints = page.width / page.scale;
-          const pageHeightPoints = page.height / page.scale;
-
-          return {
-            properties: {
-              type: SectionType.NEXT_PAGE,
-              page: {
-                size: {
-                  width: Math.round(pageWidthPoints * 20),
-                  height: Math.round(pageHeightPoints * 20),
-                },
-                margin: { top: 0, right: 0, bottom: 0, left: 0, header: 0, footer: 0, gutter: 0 },
-              },
-            },
-            children: [
-              new Paragraph({
-                spacing: { before: 0, after: 0, line: 0 },
-                children: [
-                  new ImageRun({
-                    data: page.data,
-                    transformation: {
-                      width: Math.round(pageWidthPoints * (96 / 72)),
-                      height: Math.round(pageHeightPoints * (96 / 72)),
-                    },
-                    type: 'png',
-                  }),
-                ],
-              }),
-            ],
-          };
-        }),
-      });
-
-      const docxBuffer = await Packer.toBuffer(doc);
       const safeName = file.name.replace(/\.pdf$/i, '') + '.docx';
+      let editable: Buffer | null;
+      try {
+        editable = await pdfToDocx(new Uint8Array(buffer));
+      } catch (error) {
+        if (error instanceof PdfTooLongError) {
+          throw new UserFacingError(`This PDF has ${error.pages} pages. The limit is ${MAX_PDF_PAGES}.`, 413);
+        }
+        throw new UserFacingError('We could not read this PDF. It may be damaged or password-protected.', 422, { cause: error });
+      }
 
-      return new NextResponse(new Uint8Array(docxBuffer), {
+      if (editable) {
+        return new NextResponse(new Uint8Array(editable), {
+          headers: {
+            'Content-Type': DOCX_MIME,
+            'Content-Disposition': attachmentDisposition(safeName),
+            'X-Conversion-Mode': 'editable',
+          },
+        });
+      }
+
+      // No text layer: a scanned PDF. Keep each page as an image so nothing is
+      // lost, and tell the client the text is not editable.
+      const scanned = await scannedPdfToDocx(buffer);
+      return new NextResponse(new Uint8Array(scanned), {
         headers: {
-          'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'Content-Type': DOCX_MIME,
           'Content-Disposition': attachmentDisposition(safeName),
+          'X-Conversion-Mode': 'scanned',
         },
       });
     }
@@ -407,15 +237,13 @@ export async function POST(req: NextRequest) {
     if (from === 'docx' && to === 'pdf') {
       let pdfBuffer: Buffer;
       try {
-        pdfBuffer = await renderDocxToPdf(buffer);
-      } catch (renderError) {
-        console.error('DOCX visual rendering failed:', renderError);
-        return NextResponse.json(
-          { error: 'This DOCX could not be rendered without losing its layout. No converted file was created.' },
-          { status: 422 },
-        );
+        const result = await docxToPdf(buffer);
+        pdfBuffer = result.pdf;
+        if (result.warnings.length) console.warn('[convert/document] docx→pdf warnings:', result.warnings.slice(0, 5));
+      } catch (error) {
+        throw new UserFacingError('We could not read this DOCX file. It may be damaged or password-protected.', 422, { cause: error });
       }
-      const safeName = file.name.replace(/\.docx?$/i, '') + '.pdf';
+      const safeName = file.name.replace(/\.docx$/i, '') + '.pdf';
 
       return new NextResponse(new Uint8Array(pdfBuffer), {
         headers: {
@@ -438,7 +266,8 @@ export async function POST(req: NextRequest) {
       await new Promise<void>((resolve, reject) => {
         doc.on('end', resolve);
         doc.on('error', reject);
-        doc.fontSize(11).font('Times-Roman').text(text, { lineGap: 4 });
+        doc.registerFont('body', UNICODE_FONT);
+        doc.fontSize(11).font('body').text(text, { lineGap: 4 });
         doc.end();
       });
 
