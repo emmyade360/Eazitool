@@ -24,6 +24,7 @@ import {
 import { errorResponse } from '@/lib/http/errors';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
 
@@ -74,16 +75,17 @@ export async function POST(req: NextRequest) {
     const roleAnalysis = targetRole
       ? matchRoleKeywords(cleanText, targetRole)
       : { matched: [], missing: [], score: 0 };
-    const roastSummary = await generateRoastSummary(cleanText, atsScore, targetRole || undefined);
-
-    let improvedBullets: ImprovedBullet[] = [];
-    if (bullets.length > 0) {
-      try {
-        improvedBullets = await improveBulletsWithAI(bullets.slice(0, 10), targetRole || 'general');
-      } catch (error) {
-        console.error('AI improvement failed:', error);
-      }
-    }
+    // Independent AI calls run in parallel: worst-case latency is one call,
+    // not two. Each falls back to rule-based output on failure.
+    const [roastSummary, improvedBullets] = await Promise.all([
+      generateRoastSummary(cleanText, atsScore, targetRole || undefined),
+      bullets.length > 0
+        ? improveBulletsWithAI(bullets.slice(0, 10), targetRole || 'general').catch((error): ImprovedBullet[] => {
+            console.error('AI improvement failed:', error);
+            return [];
+          })
+        : Promise.resolve<ImprovedBullet[]>([]),
+    ]);
 
     return NextResponse.json({
       success: true,

@@ -13,6 +13,7 @@ import {
 } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 export const dynamic = 'force-dynamic';
 
 const MAX_TEXT_CHARS = 4000;

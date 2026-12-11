@@ -1,13 +1,8 @@
 import 'server-only';
-import Groq from 'groq-sdk';
+import { getGroqClient } from '@/lib/groq-client';
 import { GROQ_MODEL } from '@/lib/groq-model';
 import type { ATSResult } from '@/lib/ats-scorer';
 
-function getGroqClient(): Groq | null {
-  const apiKey = process.env.GROQ_API_KEY?.trim();
-  if (!apiKey) return null;
-  return new Groq({ apiKey });
-}
 
 export type ImprovedBullet = {
   original: string;

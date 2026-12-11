@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Groq from 'groq-sdk';
+import { requireGroqClient } from '@/lib/groq-client';
 import { GROQ_MODEL } from '@/lib/groq-model';
 import {
   BODY_LIMITS,
@@ -12,11 +12,8 @@ import {
 } from '@/lib/rate-limit';
 import { errorResponse } from '@/lib/http/errors';
 
-let groqClient: Groq | null = null;
-function getGroq(): Groq {
-  if (!groqClient) groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
-  return groqClient;
-}
+export const maxDuration = 60;
+
 
 const TEMPLATE_META: Record<string, { label: string }> = {
   harvard: { label: 'Harvard Classic' },
@@ -85,7 +82,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unknown professional template.' }, { status: 400 });
     }
 
-    const result = await getGroq().chat.completions.create({
+    const result = await requireGroqClient().chat.completions.create({
       model: GROQ_MODEL,
       messages: [{ role: 'user', content: buildPrompt(templateId, content) }],
       temperature: 0.3,

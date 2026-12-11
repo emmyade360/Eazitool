@@ -1,5 +1,5 @@
 import 'server-only';
-import Groq from 'groq-sdk';
+import { getGroqClient } from '@/lib/groq-client';
 import { GROQ_MODEL } from '@/lib/groq-model';
 import { getSignalById } from './scam-rules';
 import { RISK_LEVEL_COPY, type RiskLevel } from './types';
@@ -11,11 +11,6 @@ import { RISK_LEVEL_COPY, type RiskLevel } from './types';
  * never sees a failure.
  */
 
-function getGroqClient(): Groq | null {
-  const apiKey = process.env.GROQ_API_KEY?.trim();
-  if (!apiKey) return null;
-  return new Groq({ apiKey });
-}
 
 export interface ExplainInput {
   redactedText: string;

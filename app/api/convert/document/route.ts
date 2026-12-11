@@ -18,6 +18,7 @@ import { attachmentDisposition } from '@/lib/http/content-disposition';
 import { errorResponse } from '@/lib/http/errors';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 const DEFAULT_MAX_UPLOAD_MB = 4;
 const MAX_UPLOAD_MB = Number.parseFloat(process.env.DOCUMENT_CONVERTER_MAX_MB ?? '') || DEFAULT_MAX_UPLOAD_MB;

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Groq from 'groq-sdk';
+import { getGroqClient } from '@/lib/groq-client';
 import { GROQ_MODEL } from '@/lib/groq-model';
 import {
   BODY_LIMITS,
@@ -12,15 +12,11 @@ import {
 } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 export const dynamic = 'force-dynamic';
 
 const MAX_CHARS = 8000;
 
-function getGroqClient(): Groq | null {
-  const apiKey = process.env.GROQ_API_KEY?.trim();
-  if (!apiKey) return null;
-  return new Groq({ apiKey });
-}
 
 export async function POST(req: NextRequest) {
   if (exceedsBodyLimit(req, BODY_LIMITS.cv)) {

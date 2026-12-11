@@ -19,6 +19,8 @@ import {
 } from '@/lib/rate-limit';
 import { attachmentDisposition } from '@/lib/http/content-disposition';
 
+export const maxDuration = 60;
+
 type ExportPayload = {
   content: string;
   templateId: CVTemplateId;

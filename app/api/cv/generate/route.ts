@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Groq from 'groq-sdk';
+import { requireGroqClient } from '@/lib/groq-client';
 import { GROQ_MODEL } from '@/lib/groq-model';
 import {
   BODY_LIMITS,
@@ -12,11 +12,8 @@ import {
 } from '@/lib/rate-limit';
 import { errorResponse } from '@/lib/http/errors';
 
-let groqClient: Groq | null = null;
-function getGroq(): Groq {
-  if (!groqClient) groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
-  return groqClient;
-}
+export const maxDuration = 60;
+
 
 interface CVPayload {
   name: string;
@@ -155,7 +152,7 @@ export async function POST(req: NextRequest) {
     // The builder now has one template-controlled output path. Generating three
     // alternative drafts here added large, unused Groq requests and delayed the
     // template library from opening.
-    const result = await getGroq().chat.completions.create({
+    const result = await requireGroqClient().chat.completions.create({
       model: GROQ_MODEL,
       messages: [{ role: 'user', content: buildPrompt({ ...payload, style: 'classic' }) }],
       temperature: 0.25,

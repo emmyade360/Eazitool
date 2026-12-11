@@ -14,6 +14,7 @@ import { SHARP_INPUT_OPTIONS, clampQuality } from '@/lib/image/server-limits';
 import { errorResponse } from '@/lib/http/errors';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 const MIME: Record<string, string> = {
   jpeg: 'image/jpeg',
