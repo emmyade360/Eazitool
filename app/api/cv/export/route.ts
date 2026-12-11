@@ -17,6 +17,7 @@ import {
   readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { attachmentDisposition } from '@/lib/http/content-disposition';
 
 type ExportPayload = {
   content: string;
@@ -26,9 +27,6 @@ type ExportPayload = {
   passportPhoto?: string;
 };
 
-function sanitizeFilename(value: string) {
-  return value.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_') || 'CV';
-}
 
 type PassportPhoto = {
   data: Buffer;
@@ -740,14 +738,14 @@ export async function POST(req: NextRequest) {
     }
 
     const resume = parseResumeMarkdown(payload.content);
-    const fileBaseName = sanitizeFilename(payload.fileBaseName ?? resume.header.name ?? 'CV');
+    const fileBaseName = payload.fileBaseName ?? resume.header.name ?? 'CV';
 
     if (payload.format === 'docx') {
       const buffer = await exportDocx(payload, resume);
       return new NextResponse(new Uint8Array(buffer), {
         headers: {
           'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-          'Content-Disposition': `attachment; filename="${fileBaseName}.docx"`,
+          'Content-Disposition': attachmentDisposition(`${fileBaseName}.docx`),
         },
       });
     }
@@ -757,7 +755,7 @@ export async function POST(req: NextRequest) {
       return new NextResponse(new Uint8Array(buffer), {
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="${fileBaseName}.pdf"`,
+          'Content-Disposition': attachmentDisposition(`${fileBaseName}.pdf`),
         },
       });
     }

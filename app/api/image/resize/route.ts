@@ -9,6 +9,9 @@ import {
   readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { attachmentDisposition } from '@/lib/http/content-disposition';
+import { SHARP_INPUT_OPTIONS, clampQuality, outputSizeError, predictResizeOutput, type ResizeFit } from '@/lib/image/server-limits';
+import { errorResponse } from '@/lib/http/errors';
 
 const MIME: Record<string, string> = {
   jpeg: 'image/jpeg',
@@ -35,12 +38,6 @@ const VALID_INPUT_TYPES = new Set([
 
 const VALID_FIT = new Set<string>(['contain', 'cover', 'fill', 'inside', 'outside']);
 
-function sanitizeFilename(filename: string): string {
-  return filename
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, '')
-    .replace(/\r/g, '');
-}
 
 async function normalizeToExactSize(
   inputBuffer: Buffer,
@@ -109,7 +106,7 @@ export async function POST(req: NextRequest) {
     const heightRaw = form.get('height') as string | null;
     const fit     = (form.get('fit')    as string | null) ?? 'contain';
     const format  = (form.get('format') as string | null)?.toLowerCase() ?? 'png';
-    const quality = parseInt((form.get('quality') as string | null) ?? '90', 10);
+    const quality = clampQuality(parseInt((form.get('quality') as string | null) ?? '90', 10), 90);
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided.' }, { status: 400 });
@@ -133,9 +130,6 @@ export async function POST(req: NextRequest) {
     if (width === undefined && height === undefined) {
       return NextResponse.json({ error: 'Provide at least one of width or height.' }, { status: 400 });
     }
-    if ((width ?? 0) > 16000 || (height ?? 0) > 16000) {
-      return NextResponse.json({ error: 'Dimensions cannot exceed 16 000 px.' }, { status: 422 });
-    }
     if (!VALID_FIT.has(fit)) {
       return NextResponse.json({ error: `Invalid fit mode: ${fit}` }, { status: 400 });
     }
@@ -145,9 +139,23 @@ export async function POST(req: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
+    const sourceMeta = await sharp(buffer, { ...SHARP_INPUT_OPTIONS, density: 150 }).metadata();
+    if (!sourceMeta.width || !sourceMeta.height) {
+      return NextResponse.json({ error: 'Could not read image dimensions.' }, { status: 422 });
+    }
+    const predicted = predictResizeOutput(
+      { width: sourceMeta.width, height: sourceMeta.height },
+      { width, height },
+      fit as ResizeFit,
+    );
+    const sizeError = outputSizeError(predicted.width, predicted.height);
+    if (sizeError) {
+      return NextResponse.json({ error: sizeError }, { status: 422 });
+    }
+
     // Lanczos3 for both up- and down-scaling; it minimises aliasing and
     // preserves edge sharpness better than bilinear or bicubic.
-    let pipeline = sharp(buffer, { density: 150 }).resize(width, height, {
+    let pipeline = sharp(buffer, { ...SHARP_INPUT_OPTIONS, density: 150 }).resize(width, height, {
       kernel: sharp.kernel.lanczos3,
       fit:    fit as keyof FitEnum,
       withoutEnlargement: false,
@@ -182,21 +190,17 @@ export async function POST(req: NextRequest) {
     const baseName  = file.name.replace(/\.[^.]+$/, '');
     const suffix    = [width, height].filter(Boolean).join('x');
     const filename  = `${baseName}_${suffix}.${EXT[format]}`;
-    const safeName = sanitizeFilename(filename);
+    const safeName = filename;
 
     return new NextResponse(new Uint8Array(outBuffer), {
       headers: {
         'Content-Type': MIME[format],
-        'Content-Disposition': `attachment; filename="${safeName}"`,
+        'Content-Disposition': attachmentDisposition(safeName),
         'X-Output-Width':  String(outMeta.width  ?? ''),
         'X-Output-Height': String(outMeta.height ?? ''),
       },
     });
   } catch (err) {
-    console.error('Resize error:', err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Resize failed' },
-      { status: 500 }
-    );
+    return errorResponse(err, { context: 'image/resize', fallback: 'Could not resize this image. It may be damaged or in an unsupported format.' });
   }
 }

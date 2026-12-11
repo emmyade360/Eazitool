@@ -10,6 +10,7 @@ import {
   readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { errorResponse } from '@/lib/http/errors';
 
 let groqClient: Groq | null = null;
 function getGroq(): Groq {
@@ -116,7 +117,6 @@ ${htmlTemplate}
 
     return NextResponse.json({ htmlTemplate });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Template generation failed';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return errorResponse(error, { context: 'cv/generate-template', fallback: 'Could not generate the template right now. Please try again.' });
   }
 }

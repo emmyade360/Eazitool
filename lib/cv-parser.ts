@@ -1,4 +1,5 @@
 import mammoth from 'mammoth';
+import { UserFacingError } from '@/lib/http/errors';
 
 export type ParsedCV = {
   text: string;
@@ -21,7 +22,7 @@ export async function parseDocxFile(buffer: Buffer): Promise<ParsedCV> {
       fileType: 'docx',
     };
   } catch (error) {
-    throw new Error('Failed to parse DOCX file: ' + (error instanceof Error ? error.message : 'Unknown error'));
+    throw new UserFacingError('We could not read this DOCX file. It may be damaged or password-protected.', 422, { cause: error });
   }
 }
 
@@ -70,7 +71,7 @@ export async function parsePdfFile(buffer: Buffer): Promise<ParsedCV> {
       fileType: 'pdf',
     };
   } catch (error) {
-    throw new Error('Failed to parse PDF file: ' + (error instanceof Error ? error.message : 'Unknown error'));
+    throw new UserFacingError('We could not read this PDF. It may be damaged or password-protected.', 422, { cause: error });
   }
 }
 
@@ -84,9 +85,9 @@ export async function parseCVFile(buffer: Buffer, filename: string): Promise<Par
   } else if (ext.endsWith('.docx') || ext.endsWith('.docm')) {
     return parseDocxFile(buffer);
   } else if (ext.endsWith('.doc')) {
-    throw new Error('Legacy .doc files not supported. Please save as .docx or .pdf.');
+    throw new UserFacingError('Legacy .doc files are not supported. Please save as .docx or .pdf.', 415);
   } else {
-    throw new Error('Unsupported file type. Please upload a PDF or DOCX file.');
+    throw new UserFacingError('Unsupported file type. Please upload a PDF or DOCX file.', 415);
   }
 }
 

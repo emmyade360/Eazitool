@@ -9,6 +9,9 @@ import {
   readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { attachmentDisposition } from '@/lib/http/content-disposition';
+import { SHARP_INPUT_OPTIONS, clampQuality, outputSizeError } from '@/lib/image/server-limits';
+import { errorResponse } from '@/lib/http/errors';
 
 const MIME: Record<string, string> = {
   jpeg: 'image/jpeg',
@@ -31,12 +34,6 @@ const VALID_INPUT_TYPES = new Set([
   'image/tiff', 'image/heif', 'image/heic',
 ]);
 
-function sanitizeFilename(filename: string): string {
-  return filename
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, '')
-    .replace(/\r/g, '');
-}
 
 export async function POST(req: NextRequest) {
 
@@ -58,7 +55,7 @@ export async function POST(req: NextRequest) {
     const file    = form.get('file')    as File | null;
     const scale   = parseInt((form.get('scale')   as string | null) ?? '2', 10);
     const format  = (form.get('format') as string | null)?.toLowerCase() ?? 'png';
-    const quality = parseInt((form.get('quality') as string | null) ?? '90', 10);
+    const quality = clampQuality(parseInt((form.get('quality') as string | null) ?? '90', 10), 90);
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided.' }, { status: 400 });
@@ -77,7 +74,7 @@ export async function POST(req: NextRequest) {
     }
 
     const buffer   = Buffer.from(await file.arrayBuffer());
-    const meta     = await sharp(buffer).metadata();
+    const meta     = await sharp(buffer, SHARP_INPUT_OPTIONS).metadata();
     const origW    = meta.width  ?? 0;
     const origH    = meta.height ?? 0;
 
@@ -85,19 +82,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Could not read image dimensions.' }, { status: 422 });
     }
 
-    // Guard against absurdly large outputs (>16000px on either axis)
     const newW = origW * scale;
     const newH = origH * scale;
-    if (newW > 16000 || newH > 16000) {
-      return NextResponse.json(
-        { error: `Upscaled dimensions (${newW}×${newH}) exceed the 16 000 px limit. Use a smaller scale factor.` },
-        { status: 422 }
-      );
+    const sizeError = outputSizeError(newW, newH);
+    if (sizeError) {
+      return NextResponse.json({ error: `${sizeError} Use a smaller scale factor.` }, { status: 422 });
     }
 
     // Lanczos3 is the gold-standard resampling kernel for upscaling:
     // it preserves fine detail and sharpness better than bilinear or bicubic.
-    let pipeline = sharp(buffer).resize(newW, newH, {
+    let pipeline = sharp(buffer, SHARP_INPUT_OPTIONS).resize(newW, newH, {
       kernel: sharp.kernel.lanczos3,
       withoutEnlargement: false,
     });
@@ -115,12 +109,12 @@ export async function POST(req: NextRequest) {
     const outBuffer = await pipeline.toBuffer();
     const baseName  = file.name.replace(/\.[^.]+$/, '');
     const filename  = `${baseName}_${scale}x.${EXT[format]}`;
-    const safeName = sanitizeFilename(filename);
+    const safeName = filename;
 
     return new NextResponse(new Uint8Array(outBuffer), {
       headers: {
         'Content-Type': MIME[format],
-        'Content-Disposition': `attachment; filename="${safeName}"`,
+        'Content-Disposition': attachmentDisposition(safeName),
         'X-Original-Width':  String(origW),
         'X-Original-Height': String(origH),
         'X-Output-Width':    String(newW),
@@ -128,10 +122,6 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
-    console.error('Upscale error:', err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Upscale failed' },
-      { status: 500 }
-    );
+    return errorResponse(err, { context: 'image/upscale', fallback: 'Could not enlarge this image. It may be damaged or in an unsupported format.' });
   }
 }

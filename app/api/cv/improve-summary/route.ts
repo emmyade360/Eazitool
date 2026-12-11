@@ -10,6 +10,7 @@ import {
   readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { errorResponse } from '@/lib/http/errors';
 
 let groqClient: Groq | null = null;
 function getGroq(): Groq {
@@ -68,7 +69,6 @@ Output the improved summary now:`;
     const summary = result.choices[0]?.message?.content?.trim() ?? '';
     return NextResponse.json({ summary });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Improvement failed';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return errorResponse(error, { context: 'cv/improve-summary', fallback: 'Could not improve your summary right now. Please try again.' });
   }
 }

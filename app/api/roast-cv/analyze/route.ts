@@ -21,6 +21,7 @@ import {
   readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { errorResponse } from '@/lib/http/errors';
 
 export const runtime = 'nodejs';
 
@@ -98,11 +99,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Analysis error:', error);
-    return NextResponse.json(
-      { error: 'Failed to analyze CV: ' + (error instanceof Error ? error.message : 'Unknown error') },
-      { status: 500 }
-    );
+    return errorResponse(error, { context: 'roast-cv/analyze', fallback: 'Could not analyse your CV right now. Please try again.' });
   }
 }
 

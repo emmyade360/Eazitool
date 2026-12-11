@@ -3,6 +3,17 @@ import { NextRequest } from 'next/server';
 import { ADMIN_SESSION_COOKIE, hasAdminSession } from '@/lib/admin-auth';
 import { POST } from './route';
 
+/** Reads a cookie from Set-Cookie, as a browser would receive it. */
+function setCookie(res: Response, name: string) {
+  const header = res.headers.getSetCookie().find((c) => c.startsWith(`${name}=`));
+  if (!header) return undefined;
+  const [pair, ...attrs] = header.split(';').map((part) => part.trim());
+  return {
+    value: decodeURIComponent(pair.slice(name.length + 1)),
+    httpOnly: attrs.some((a) => a.toLowerCase() === 'httponly'),
+  };
+}
+
 let ipCounter = 0;
 function login(password: unknown, ip = `203.0.113.${++ipCounter}`) {
   return POST(
@@ -21,7 +32,7 @@ describe('POST /api/admin/session', () => {
   it('sets a valid, expiring session cookie on the right password', async () => {
     const res = await login('letmein-please');
     expect(res.status).toBe(200);
-    const cookie = res.cookies.get(ADMIN_SESSION_COOKIE);
+    const cookie = setCookie(res, ADMIN_SESSION_COOKIE);
     expect(cookie?.value).toMatch(/^\d+\./);
     expect(hasAdminSession(cookie?.value)).toBe(true);
     expect(cookie?.httpOnly).toBe(true);
@@ -30,7 +41,7 @@ describe('POST /api/admin/session', () => {
   it('rejects a wrong password with 401 and no cookie', async () => {
     const res = await login('nope');
     expect(res.status).toBe(401);
-    expect(res.cookies.get(ADMIN_SESSION_COOKIE)).toBeUndefined();
+    expect(setCookie(res, ADMIN_SESSION_COOKIE)).toBeUndefined();
   });
 
   it('rejects a non-string password', async () => {

@@ -14,6 +14,8 @@ import {
   readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { attachmentDisposition } from '@/lib/http/content-disposition';
+import { errorResponse } from '@/lib/http/errors';
 
 export const runtime = 'nodejs';
 
@@ -263,9 +265,6 @@ async function renderDocxToPdf(buffer: Buffer): Promise<Buffer> {
 
 // ── Misc helpers ─────────────────────────────────────────────────────────────
 
-function sanitizeFilename(filename: string): string {
-  return filename.replace(/"/g, '\\"').replace(/[\n\r]/g, '');
-}
 
 // ── Route handler ─────────────────────────────────────────────────────────────
 
@@ -378,12 +377,12 @@ export async function POST(req: NextRequest) {
       });
 
       const docxBuffer = await Packer.toBuffer(doc);
-      const safeName = sanitizeFilename(file.name.replace(/\.pdf$/i, '') + '.docx');
+      const safeName = file.name.replace(/\.pdf$/i, '') + '.docx';
 
       return new NextResponse(new Uint8Array(docxBuffer), {
         headers: {
           'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-          'Content-Disposition': `attachment; filename="${safeName}"`,
+          'Content-Disposition': attachmentDisposition(safeName),
         },
       });
     }
@@ -392,12 +391,12 @@ export async function POST(req: NextRequest) {
 
     if (from === 'pdf' && to === 'txt') {
       const text = await parsePDFText(buffer);
-      const safeName = sanitizeFilename(file.name.replace(/\.pdf$/i, '') + '.txt');
+      const safeName = file.name.replace(/\.pdf$/i, '') + '.txt';
 
       return new NextResponse(text, {
         headers: {
           'Content-Type': 'text/plain; charset=utf-8',
-          'Content-Disposition': `attachment; filename="${safeName}"`,
+          'Content-Disposition': attachmentDisposition(safeName),
         },
       });
     }
@@ -415,12 +414,12 @@ export async function POST(req: NextRequest) {
           { status: 422 },
         );
       }
-      const safeName = sanitizeFilename(file.name.replace(/\.docx?$/i, '') + '.pdf');
+      const safeName = file.name.replace(/\.docx?$/i, '') + '.pdf';
 
       return new NextResponse(new Uint8Array(pdfBuffer), {
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="${safeName}"`,
+          'Content-Disposition': attachmentDisposition(safeName),
         },
       });
     }
@@ -443,12 +442,12 @@ export async function POST(req: NextRequest) {
       });
 
       const pdfBuffer = Buffer.concat(chunks);
-      const safeName = sanitizeFilename(file.name.replace(/\.txt$/i, '') + '.pdf');
+      const safeName = file.name.replace(/\.txt$/i, '') + '.pdf';
 
       return new NextResponse(new Uint8Array(pdfBuffer), {
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="${safeName}"`,
+          'Content-Disposition': attachmentDisposition(safeName),
         },
       });
     }
@@ -458,12 +457,12 @@ export async function POST(req: NextRequest) {
     if (from === 'docx' && to === 'txt') {
       const mammoth = await import('mammoth');
       const result = await mammoth.extractRawText({ buffer });
-      const safeName = sanitizeFilename(file.name.replace(/\.docx?$/i, '') + '.txt');
+      const safeName = file.name.replace(/\.docx?$/i, '') + '.txt';
 
       return new NextResponse(result.value || '', {
         headers: {
           'Content-Type': 'text/plain; charset=utf-8',
-          'Content-Disposition': `attachment; filename="${safeName}"`,
+          'Content-Disposition': attachmentDisposition(safeName),
         },
       });
     }
@@ -485,12 +484,12 @@ export async function POST(req: NextRequest) {
       });
 
       const docxBuffer = await Packer.toBuffer(doc);
-      const safeName = sanitizeFilename(file.name.replace(/\.txt$/i, '') + '.docx');
+      const safeName = file.name.replace(/\.txt$/i, '') + '.docx';
 
       return new NextResponse(new Uint8Array(docxBuffer), {
         headers: {
           'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-          'Content-Disposition': `attachment; filename="${safeName}"`,
+          'Content-Disposition': attachmentDisposition(safeName),
         },
       });
     }
@@ -501,10 +500,6 @@ export async function POST(req: NextRequest) {
     );
 
   } catch (error) {
-    console.error('Document conversion error:', error);
-    return NextResponse.json(
-      { error: 'Conversion failed: ' + (error as Error).message },
-      { status: 500 }
-    );
+    return errorResponse(error, { context: 'convert/document', fallback: 'Could not convert this document. It may be damaged, password-protected or in an unsupported format.' });
   }
 }

@@ -9,6 +9,9 @@ import {
   readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { attachmentDisposition } from '@/lib/http/content-disposition';
+import { SHARP_INPUT_OPTIONS, clampQuality } from '@/lib/image/server-limits';
+import { errorResponse } from '@/lib/http/errors';
 
 export const runtime = 'nodejs';
 
@@ -36,17 +39,7 @@ const EXT: Record<string, string> = {
   heif: 'heif',
 };
 
-function clampQuality(value: number): number {
-  if (Number.isNaN(value)) return 85;
-  return Math.max(1, Math.min(100, value));
-}
 
-function sanitizeFilename(filename: string): string {
-  return filename
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, '')
-    .replace(/\r/g, '');
-}
 
 function isHeicInput(file: File): boolean {
   return file.type === 'image/heic' || /\.(heic|heif)$/i.test(file.name);
@@ -65,17 +58,17 @@ async function decodeHeicWithFallback(buffer: Buffer): Promise<Buffer> {
 
 async function buildPipeline(buffer: Buffer, file: File) {
   if (!isHeicInput(file)) {
-    return sharp(buffer, { density: 150 });
+    return sharp(buffer, { ...SHARP_INPUT_OPTIONS, density: 150 });
   }
 
   try {
-    const nativePipeline = sharp(buffer, { density: 150 });
+    const nativePipeline = sharp(buffer, { ...SHARP_INPUT_OPTIONS, density: 150 });
     await nativePipeline.metadata();
     return nativePipeline;
   } catch {}
 
   const decoded = await decodeHeicWithFallback(buffer);
-  return sharp(decoded);
+  return sharp(decoded, SHARP_INPUT_OPTIONS);
 }
 
 export async function POST(req: NextRequest) {
@@ -97,7 +90,7 @@ export async function POST(req: NextRequest) {
     const form    = await limited.formData();
     const file    = form.get('file')    as File | null;
     const to      = (form.get('to')     as string | null)?.toLowerCase();
-    const quality = clampQuality(parseInt((form.get('quality') as string | null) ?? '85', 10));
+    const quality = clampQuality(parseInt((form.get('quality') as string | null) ?? '85', 10), 85);
 
     if (!file || !to) {
       return NextResponse.json({ error: 'Missing file or target format' }, { status: 400 });
@@ -138,16 +131,15 @@ export async function POST(req: NextRequest) {
     const outBuffer = await pipeline.toBuffer();
     const baseName  = file.name.replace(/\.[^.]+$/, '');
     const filename  = `${baseName}.${EXT[to]}`;
-    const safeName = sanitizeFilename(filename);
+    const safeName = filename;
 
     return new NextResponse(new Uint8Array(outBuffer), {
       headers: {
         'Content-Type': MIME[to],
-        'Content-Disposition': `attachment; filename="${safeName}"`,
+        'Content-Disposition': attachmentDisposition(safeName),
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Conversion failed';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return errorResponse(err, { context: 'convert/image', fallback: 'Could not convert this image. It may be damaged or in an unsupported format.' });
   }
 }

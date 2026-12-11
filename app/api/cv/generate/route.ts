@@ -10,6 +10,7 @@ import {
   readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { errorResponse } from '@/lib/http/errors';
 
 let groqClient: Groq | null = null;
 function getGroq(): Groq {
@@ -172,7 +173,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ variants });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Generation failed';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return errorResponse(error, { context: 'cv/generate', fallback: 'Could not generate your CV right now. Please try again.' });
   }
 }
