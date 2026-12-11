@@ -16,6 +16,7 @@ import {
 } from '@/components/cv-preview';
 import dynamic from 'next/dynamic';
 import { submitReview } from '@/lib/reviews';
+import { printHtml } from '@/lib/print-html';
 
 const copy = {
   title: "ATS CV Builder",
@@ -1259,17 +1260,9 @@ export default function CVBuilderPage() {
                         setExporting(true);
                         try {
                           if (profExportFormat === 'pdf') {
-                            const printWindow = window.open('', '_blank');
-                            if (printWindow) {
-                              printWindow.document.write(selectedProfessionalTemplate.html);
-                              printWindow.document.close();
-                              setTimeout(() => {
-                                printWindow.print();
-                                setExporting(false);
-                                setReviewData(prev => ({ ...prev, documentType: `cv-professional-pdf` }));
-                                setShowReviewModal(true);
-                              }, 500);
-                            }
+                            await printHtml(selectedProfessionalTemplate.html);
+                            setReviewData(prev => ({ ...prev, documentType: `cv-professional-pdf` }));
+                            setShowReviewModal(true);
                           } else {
                             const response = await fetch('/api/cv/export', {
                               method: 'POST',
@@ -1298,9 +1291,7 @@ export default function CVBuilderPage() {
                         } catch (err) {
                           setError(err instanceof Error ? err.message : 'Export failed');
                         } finally {
-                          if (profExportFormat === 'docx') {
-                            setExporting(false);
-                          }
+                          setExporting(false);
                         }
                       }}
                       disabled={exporting}

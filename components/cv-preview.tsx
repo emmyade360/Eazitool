@@ -13,7 +13,6 @@ import {
   type ResumeDocument,
   type ResumeSection,
 } from '@/lib/cv-document';
-import { sanitizeHtml } from '@/lib/sanitize';
 
 export {
   CV_TEMPLATE_CATALOG,
@@ -192,8 +191,9 @@ function TemplatePreview({ resume, templateId, passportPhoto, compact }: { resum
 }
 
 export function HtmlTemplatePreview({ htmlTemplate, compact = false }: { htmlTemplate: string; compact?: boolean }) {
-  const sanitizedHtml = sanitizeHtml(htmlTemplate);
-  return <div className={`h-full rounded-[1.75rem] border border-slate-200 bg-white shadow-sm ${compact ? 'scale-[0.62] origin-top' : ''}`} style={{ overflow: 'auto' }}><iframe srcDoc={sanitizedHtml} title="CV Template Preview" className="h-full w-full rounded-[1.75rem]" style={{ border: 'none', minHeight: compact ? '800px' : '1000px' }} /></div>;
+  // The HTML is sanitized on the server (lib/sanitize.ts); the empty sandbox
+  // is the second layer: no scripts, forms, popups or same-origin access.
+  return <div className={`h-full rounded-[1.75rem] border border-slate-200 bg-white shadow-sm ${compact ? 'scale-[0.62] origin-top' : ''}`} style={{ overflow: 'auto' }}><iframe srcDoc={htmlTemplate} sandbox="" title="CV Template Preview" className="h-full w-full rounded-[1.75rem]" style={{ border: 'none', minHeight: compact ? '800px' : '1000px' }} /></div>;
 }
 
 export function CVPreviewCard({ variant, templateId = 'executive', compact = false, htmlTemplate, passportPhoto }: { variant: CVVariant; templateId?: CVTemplateId; compact?: boolean; htmlTemplate?: string; passportPhoto?: string }) {

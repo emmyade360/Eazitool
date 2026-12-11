@@ -11,6 +11,7 @@ import {
   tooManyRequests,
 } from '@/lib/rate-limit';
 import { errorResponse } from '@/lib/http/errors';
+import { sanitizeTemplateDocument } from '@/lib/sanitize';
 
 export const maxDuration = 60;
 
@@ -96,21 +97,7 @@ export async function POST(req: NextRequest) {
     const htmlMatch = htmlTemplate.match(/```(?:html)?\s*([\s\S]*?)```/);
     if (htmlMatch) htmlTemplate = htmlMatch[1];
 
-    htmlTemplate = htmlTemplate.replace(/<script[\s\S]*?<\/script>/gi, '');
-
-    if (!htmlTemplate.includes('<html') && !htmlTemplate.includes('<!DOCTYPE')) {
-      htmlTemplate = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CV - ${templateId}</title>
-</head>
-<body>
-${htmlTemplate}
-</body>
-</html>`;
-    }
+    htmlTemplate = sanitizeTemplateDocument(htmlTemplate, `CV - ${TEMPLATE_META[templateId].label}`);
 
     return NextResponse.json({ htmlTemplate });
   } catch (error) {

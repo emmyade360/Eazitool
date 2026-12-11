@@ -11,31 +11,12 @@ import {
   tooManyRequests,
 } from '@/lib/rate-limit';
 import { errorResponse } from '@/lib/http/errors';
+import { cvGenerateSchema, describeIssue, type CVGeneratePayload } from '@/lib/cv/generate-schema';
 
 export const maxDuration = 60;
 
 
-interface CVPayload {
-  name: string;
-  email: string;
-  phone: string;
-  location?: string;
-  linkedin?: string;
-  website?: string;
-  sections: string[];
-  summary?: string;
-  experience?: Array<{ company: string; role: string; duration: string; bullets: string }>;
-  education?: Array<{ institution: string; degree: string; year: string }>;
-  skills?: string;
-  certifications?: string;
-  projects?: string;
-  languages?: string;
-  volunteer?: string;
-  awards?: string;
-  publications?: string;
-  references?: string;
-  style: 'classic' | 'impact' | 'story';
-}
+type CVPayload = CVGeneratePayload;
 
 const STYLE_INSTRUCTION: Record<string, string> = {
   classic: `
@@ -148,7 +129,11 @@ export async function POST(req: NextRequest) {
     return payloadTooLarge('Upload is too large.');
   }
   try {
-    const payload = (await limited.json()) as CVPayload;
+    const parsed = cvGenerateSchema.safeParse(await limited.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json({ error: describeIssue(parsed.error) }, { status: 400 });
+    }
+    const payload: CVPayload = parsed.data;
     // The builder now has one template-controlled output path. Generating three
     // alternative drafts here added large, unused Groq requests and delayed the
     // template library from opening.
