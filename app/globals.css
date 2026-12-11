@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Collapsed sidebar is set on <html> before first paint (see app/layout.tsx). */
+@custom-variant sidebar-collapsed (html[data-sidebar="collapsed"] &);
+
 :root {
   --background: #ffffff;
   --foreground: #1e3a8a;
@@ -9,6 +12,13 @@
   --brand-hover: #1d4ed8;
   --font-geist-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-geist-mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --topbar-h: 3.5rem;
+  --sidebar-w: 15.5rem;
+  --sidebar-w-collapsed: 4.5rem;
+}
+
+html[data-sidebar="collapsed"] {
+  --sidebar-w: var(--sidebar-w-collapsed);
 }
 
 @theme inline {
@@ -46,13 +56,6 @@ main,
 aside,
 [data-scroll] {
   -webkit-overflow-scrolling: touch;
-}
-
-/* GPU-accelerate fixed positioned layers */
-nav,
-aside {
-  will-change: transform;
-  transform: translateZ(0);
 }
 
 /* Ensure interactive elements are touch-friendly (min 44×44px) */
@@ -100,4 +103,47 @@ input[type="file"] {
 /* ─── Range input ───────────────────────────────────────── */
 input[type="range"] {
   cursor: pointer;
+}
+
+/* ─── Skeletons ─────────────────────────────────────────── */
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+/* ─── Native dialogs (Dialog / Sheet) ───────────────────── */
+dialog.ez-dialog::backdrop {
+  background: rgb(15 23 42 / 0.45);
+  backdrop-filter: blur(2px);
+}
+dialog.ez-dialog[open] {
+  animation: fade-in 0.15s ease-out both;
+}
+dialog.ez-sheet[open] {
+  animation: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

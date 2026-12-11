@@ -6,7 +6,7 @@ export const siteConfig = {
   name: "Eazitool",
   shortName: "Eazitool",
   description:
-    "Eazitool helps you resize, convert, upscale, and optimize documents, images, and CVs from one fast online workspace.",
+    "Free online PDF editor plus image, document and CV tools. Edit, sign, convert and compress files in your browser — no signup, no watermark.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL,
   keywords: [
     "image converter",

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import MobileNav from "@/components/MobileNav";
+import { AppShell } from "@/components/layout/AppShell";
+import { SIDEBAR_STORAGE_KEY } from "@/lib/ui/sidebar";
 import VisitorTracker from "@/components/VisitorTracker";
 import { absoluteUrl, siteConfig } from "./seo";
 
@@ -15,7 +15,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: "Eazitool | Online File Conversion, Image Editing, and CV Tools",
+    default: "Eazitool | Free PDF Editor, Image & Document Tools Online",
     template: "%s | Eazitool",
   },
   description: siteConfig.description,
@@ -33,16 +33,16 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: "Eazitool | Online File Conversion, Image Editing, and CV Tools",
+    title: "Eazitool | Free PDF Editor, Image & Document Tools Online",
     description: siteConfig.description,
     url: siteConfig.url,
     siteName: siteConfig.name,
     type: "website",
-    locale: "en_US",
+    locale: "en_NG",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Eazitool | Online File Conversion, Image Editing, and CV Tools",
+    title: "Eazitool | Free PDF Editor, Image & Document Tools Online",
     description: siteConfig.description,
   },
 };
@@ -70,8 +70,22 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        {/* Applies the saved sidebar width before first paint, so it never jumps. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem(${JSON.stringify(SIDEBAR_STORAGE_KEY)})==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-white">
+        <a
+          href="#main"
+          className="sr-only z-[100] rounded-lg bg-blue-600 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        >
+          Skip to content
+        </a>
         <VisitorTracker />
         <script
           type="application/ld+json"
@@ -81,12 +95,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
-        <Navbar />
-        {/* pt-16 clears fixed navbar; pb-16 md:pb-0 clears mobile bottom nav */}
-        <main className="pt-16 pb-16 md:pb-0">
-          {children}
-        </main>
-        <MobileNav />
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

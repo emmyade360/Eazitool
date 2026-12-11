@@ -1,5 +1,24 @@
 import type { NextConfig } from "next";
 
+// Tools retired in the sidebar restructure. Old links and search results land
+// on the closest live section instead of a 404.
+const RETIRED_TOOLS: Record<string, string> = {
+  "salary-calculator": "/tools",
+  "cgpa-calculator": "/tools",
+  "aptitude-practice": "/cv-tools",
+  "sop-writer": "/cv-tools",
+  "application-pack": "/pdf-tools",
+  "tenancy-agreement": "/pdf-tools",
+  "affidavit-generator": "/pdf-tools",
+  "employment-letter": "/pdf-tools",
+  "invoice-generator": "/pdf-tools",
+  "receipt-generator": "/pdf-tools",
+  "quotation-generator": "/pdf-tools",
+  "flyer-maker": "/image-tools",
+  // Merged into the PDF editor, which opens with its signature tool.
+  "sign-pdf": "/tools/pdf-editor?tool=sign",
+};
+
 const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
@@ -28,8 +47,15 @@ const nextConfig: NextConfig = {
   },
 
   experimental: {
-    optimizePackageImports: ["groq-sdk"],
+    optimizePackageImports: ["groq-sdk", "lucide-react"],
   },
+
+  redirects: async () =>
+    Object.entries(RETIRED_TOOLS).map(([slug, destination]) => ({
+      source: `/tools/${slug}`,
+      destination,
+      permanent: true,
+    })),
 
   headers: async () => [
     {

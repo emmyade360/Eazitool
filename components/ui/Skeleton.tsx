@@ -1,0 +1,42 @@
+export function Skeleton({ className = '' }: { className?: string }) {
+  return <div aria-hidden className={`skeleton rounded-lg ${className}`} />;
+}
+
+/** Placeholder shaped like a standard tool page: header, drop zone, options. */
+export function ToolSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading tool"
+      className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10"
+    >
+      <div className="mb-8 flex items-center gap-3">
+        <Skeleton className="h-11 w-11 rounded-xl" />
+        <div className="space-y-2">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-4 w-72 max-w-[60vw]" />
+        </div>
+      </div>
+      <Skeleton className="h-48 w-full rounded-2xl" />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+      </div>
+      <Skeleton className="mt-6 h-12 w-40 rounded-xl" />
+      <span className="sr-only">Loading…</span>
+    </div>
+  );
+}
+
+export function TileGridSkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-hidden>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="flex flex-col items-center gap-2 rounded-2xl p-3">
+          <Skeleton className="h-12 w-12 rounded-2xl" />
+          <Skeleton className="h-3 w-20" />
+        </div>
+      ))}
+    </div>
+  );
+}

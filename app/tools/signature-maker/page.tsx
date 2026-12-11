@@ -206,7 +206,7 @@ export default function SignatureMakerPage() {
 
             <p className="px-1 text-xs leading-5 text-slate-400">
               Need it on a document? Use{' '}
-              <a href="/tools/sign-pdf" className="font-semibold text-emerald-600 hover:underline">Sign PDF</a>{' '}
+              <a href="/tools/pdf-editor?tool=sign" className="font-semibold text-emerald-600 hover:underline">PDF Editor</a>{' '}
               to place your signature directly onto a PDF page.
             </p>
           </div>

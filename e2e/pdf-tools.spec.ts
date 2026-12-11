@@ -42,17 +42,6 @@ test('PDF Compressor detects text and produces a valid smaller-or-equal PDF', as
   expect(text).toContain('Adéọlá Ògúnlẹ́yẹ');
 });
 
-test('Sign PDF renders page previews with pdf.js', async ({ page }) => {
-  await page.goto('/tools/sign-pdf');
-  await page.locator('input[type="file"][accept*="pdf"]').setInputFiles({ name: 'contract.pdf', mimeType: 'application/pdf', buffer: cvPdf });
-  const firstPage = page.getByRole('img', { name: 'Page 1' });
-  await expect(firstPage).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole('img', { name: 'Page 2' })).toBeVisible();
-  const size = await firstPage.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
-  expect(size[0]).toBeGreaterThan(100);
-  expect(size[1]).toBeGreaterThan(size[0]); // A4 portrait
-});
-
 test('CV Tailor extracts text from an uploaded PDF CV', async ({ page }) => {
   await page.goto('/tools/cv-tailor');
   await page.locator('input[type="file"][accept=".pdf"]').setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: cvPdf });

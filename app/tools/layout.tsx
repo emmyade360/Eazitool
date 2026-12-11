@@ -4,7 +4,7 @@ import { buildMetadata } from "@/app/seo";
 export const metadata = buildMetadata({
   title: "All Free Online Tools | PDF, Image, CV and Job Safety | Eazitool",
   description:
-    "Browse every Eazitool tool: convert PDFs and images, resize and upscale photos, build an ATS CV, and check suspicious job offers. Free, no signup.",
+    "Browse every Eazitool tool: edit, sign, merge and compress PDFs, convert documents, compress and resize photos, build an ATS CV and check job offers. Free, no signup.",
   path: "/tools",
   keywords: [
     "free online tools",

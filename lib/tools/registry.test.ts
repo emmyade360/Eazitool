@@ -4,7 +4,12 @@ import {
   TOOLS,
   TOOL_VARIANTS,
   getListing,
-  getMobileNavItems,
+  getAllTiles,
+  getCategoryIdForPath,
+  getCategoryTiles,
+  getHubSitemapEntries,
+  getSortedCategories,
+  searchTiles,
   getRelatedTools,
   getSitemapEntries,
   getTool,
@@ -110,18 +115,6 @@ describe('derived views', () => {
     }
   });
 
-  it('starts mobile nav with Home and marks the active route', () => {
-    const items = getMobileNavItems();
-    expect(items[0].href).toBe('/');
-    expect(items[0].isActive('/')).toBe(true);
-    expect(items[0].isActive('/tools')).toBe(false);
-  });
-
-  it('treats image-upscaler as part of the Images nav slot', () => {
-    const images = getMobileNavItems().find((i) => i.label === 'Images');
-    expect(images?.isActive('/tools/image-upscaler')).toBe(true);
-  });
-
   it('resolves related tools to real links', () => {
     const related = getRelatedTools('image-resizer');
     expect(related.length).toBeGreaterThan(0);
@@ -146,5 +139,81 @@ describe('toolMetadata', () => {
 
   it('throws on an unknown tool id rather than rendering empty metadata', () => {
     expect(() => toolMetadata('does-not-exist')).toThrow(/Unknown tool id/);
+  });
+});
+
+describe('sections (sidebar launcher)', () => {
+  it('has exactly the PDF, Image, Docs, CV and Job Safety sections, in that order', () => {
+    expect(getSortedCategories().map((c) => c.id)).toEqual(['pdf', 'images', 'documents', 'cv', 'job-safety']);
+  });
+
+  it('no longer contains the retired career, legal, business or pack tools', () => {
+    const ids = TOOLS.map((t) => t.id);
+    for (const gone of [
+      'salary-calculator',
+      'cgpa-calculator',
+      'aptitude-practice',
+      'sop-writer',
+      'tenancy-agreement',
+      'affidavit-generator',
+      'employment-letter',
+      'invoice-generator',
+      'receipt-generator',
+      'quotation-generator',
+      'flyer-maker',
+      'application-pack',
+      'sign-pdf', // merged into the PDF editor
+    ]) {
+      expect(ids).not.toContain(gone);
+    }
+  });
+
+  it('gives every section at least one tile and puts the PDF editor first under PDF', () => {
+    for (const category of CATEGORIES) {
+      expect(getCategoryTiles(category.id).length, category.id).toBeGreaterThan(0);
+    }
+    const pdf = getCategoryTiles('pdf').map((t) => t.key);
+    expect(pdf.slice(0, 3)).toEqual(['pdf-editor', 'variant:pdf-sign', 'variant:pdf-fill']);
+  });
+
+  it('lists every live tool in its own section exactly once', () => {
+    for (const tool of TOOLS.filter((t) => t.status === 'live')) {
+      const hits = CATEGORIES.flatMap((c) => getCategoryTiles(c.id)).filter((t) => t.key === tool.id);
+      expect(hits.length, tool.id).toBe(1);
+      expect(hits[0].categoryId).toBe(tool.category);
+    }
+  });
+
+  it('shows cross-listed shortcuts in both sections but only once in search', () => {
+    const pdfKeys = getCategoryTiles('pdf').map((t) => t.key);
+    const docKeys = getCategoryTiles('documents').map((t) => t.key);
+    expect(pdfKeys).toContain('variant:pdf-docx');
+    expect(docKeys).toContain('variant:pdf-docx');
+    const all = getAllTiles().map((t) => t.key);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('highlights the right section for tool pages, query variants and hub pages', () => {
+    expect(getCategoryIdForPath('/tools/pdf-editor')).toBe('pdf');
+    expect(getCategoryIdForPath('/tools/image-upscaler')).toBe('images');
+    expect(getCategoryIdForPath('/tools/document-converter')).toBe('documents');
+    expect(getCategoryIdForPath('/roast-cv')).toBe('cv');
+    expect(getCategoryIdForPath('/pdf-tools')).toBe('pdf');
+    expect(getCategoryIdForPath('/')).toBeNull();
+    expect(getCategoryIdForPath('/tools')).toBeNull();
+  });
+
+  it('finds tools by title, keyword and multiple words', () => {
+    expect(searchTiles('edit pdf')[0].key).toBe('pdf-editor');
+    expect(searchTiles('sign').map((t) => t.key)).toContain('variant:pdf-sign');
+    expect(searchTiles('passport').map((t) => t.key)).toContain('passport-photo');
+    expect(searchTiles('JPG').map((t) => t.key)).toContain('variant:jpeg-png');
+    expect(searchTiles('zzzz-no-such-tool')).toEqual([]);
+    expect(searchTiles('   ').length).toBe(getAllTiles().length);
+  });
+
+  it('puts each hub page in the sitemap with a unique path', () => {
+    const paths = getHubSitemapEntries().map((e) => e.path);
+    expect(paths).toEqual(['/pdf-tools', '/image-tools', '/document-tools', '/cv-tools', '/job-safety-tools']);
   });
 });

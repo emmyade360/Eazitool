@@ -1,14 +1,9 @@
 import type { FaqItem } from '@/app/seo';
+import type { IconKey } from './icon-keys';
 
-export type ToolCategoryId =
-  | 'job-safety'
-  | 'cv'
-  | 'documents'
-  | 'images'
-  | 'career'
-  | 'legal'
-  | 'business'
-  | 'packs';
+export type { IconKey } from './icon-keys';
+
+export type ToolCategoryId = 'pdf' | 'images' | 'documents' | 'cv' | 'job-safety';
 
 /** `hybrid` works offline but produces a richer result when online. */
 export type ToolRuntime = 'client' | 'server' | 'hybrid';
@@ -32,13 +27,6 @@ export interface ToolSitemapConfig {
   changeFrequency?: 'weekly' | 'monthly';
 }
 
-export interface ToolMobileNavConfig {
-  order: number;
-  label: string;
-  iconPath: string;
-  matchPrefixes?: string[];
-}
-
 export interface ToolDef {
   /** Stable key. Also the review-gate key, so it must never be reused. */
   id: string;
@@ -48,17 +36,18 @@ export interface ToolDef {
   shortDescription: string;
   runtime: ToolRuntime;
   badges?: ToolBadge[];
-  iconPath?: string;
+  icon: IconKey;
   status: 'live' | 'planned';
+  /** Surfaced first in search and on the home page. */
+  popular?: boolean;
   seo: ToolSeo;
   sitemap?: ToolSitemapConfig;
-  mobileNav?: ToolMobileNavConfig;
 }
 
 /**
  * A query-string preset of an existing tool (e.g. ?from=pdf&to=docx).
- * Listed on /tools but never given its own sitemap entry — the parent tool's
- * layout sets a canonical URL that variants would otherwise duplicate.
+ * Listed in launchers but never given its own sitemap entry — the parent
+ * tool's layout sets a canonical URL that variants would otherwise duplicate.
  */
 export interface ToolVariant {
   id: string;
@@ -66,14 +55,33 @@ export interface ToolVariant {
   href: string;
   title: string;
   shortDescription: string;
+  icon: IconKey;
+  /** Extra sections the shortcut also appears in, besides its tool's own. */
+  alsoIn?: ToolCategoryId[];
 }
 
 export interface CategoryDef {
   id: ToolCategoryId;
   label: string;
-  iconPath: string;
+  /** Fits under an icon in the mobile tab bar. */
+  shortLabel: string;
+  icon: IconKey;
   color: CategoryColor;
   order: number;
+  /** Indexable landing page listing the section's tools. */
+  hubHref: `/${string}`;
+  description: string;
+}
+
+/** One launcher entry: a tool or a conversion shortcut. */
+export interface ToolTile {
+  key: string;
+  href: string;
+  title: string;
+  description: string;
+  icon: IconKey;
+  badge?: ToolBadge;
+  categoryId: ToolCategoryId;
 }
 
 export type ListingEntry =

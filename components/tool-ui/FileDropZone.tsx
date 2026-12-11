@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, type DragEvent } from 'react';
+import { useEffect, useId, useRef, type DragEvent } from 'react';
 
 export type FileRejection = 'type' | 'size' | 'count';
 
@@ -80,6 +80,20 @@ export function FileDropZone({
     const kept = accepts(Array.from(incoming));
     if (kept.length > 0) onFiles(kept);
   }
+
+  // On a slow connection someone can pick a file before the page's script has
+  // loaded; the browser keeps it on the input but no change handler saw it.
+  const handleRef = useRef(handle);
+  useEffect(() => {
+    handleRef.current = handle;
+  });
+  useEffect(() => {
+    const input = inputRef.current;
+    if (input?.files?.length) {
+      handleRef.current(input.files);
+      input.value = '';
+    }
+  }, []);
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
