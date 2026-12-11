@@ -32,12 +32,14 @@ interface ToolButtonDef {
   icon: LucideIcon;
   hint: string;
   shortcut?: string;
+  /** Edit and Fill sit with Sign as the editor's main, always-labelled tools. */
+  primary?: boolean;
 }
 
 export const TOOL_BUTTONS: ToolButtonDef[] = [
   { id: 'select', label: 'Select', icon: MousePointer2, hint: 'Click an item to select it, drag to move it.', shortcut: 'V' },
-  { id: 'edit-text', label: 'Edit text', icon: TextCursorInput, hint: 'Click any line of the PDF’s text to change it.', shortcut: 'E' },
-  { id: 'text', label: 'Add text', icon: Type, hint: 'Click anywhere on a page to type. Form fields can be typed into directly.', shortcut: 'T' },
+  { id: 'edit-text', label: 'Edit text', icon: TextCursorInput, hint: 'Click any line of the PDF’s text to change it.', shortcut: 'E', primary: true },
+  { id: 'text', label: 'Fill', icon: Type, hint: 'Type straight into form fields, or click anywhere on a page to add text.', shortcut: 'T', primary: true },
   { id: 'check', label: 'Tick', icon: Check, hint: 'Click to place a tick mark (✓).' },
   { id: 'cross', label: 'Cross', icon: X, hint: 'Click to place a cross (✗).' },
   { id: 'draw', label: 'Draw', icon: Pencil, hint: 'Drag to draw freehand.', shortcut: 'D' },
@@ -75,20 +77,22 @@ export function Toolbar({
   return (
     <div className="flex items-center gap-1 border-b border-slate-200 bg-white px-2 py-1.5">
       <div role="toolbar" aria-label="Editing tools" className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
-        {TOOL_BUTTONS.slice(0, 3).map((def) => (
+        <ToolButton def={TOOL_BUTTONS[0]} active={tool === 'select'} onClick={() => setTool('select')} />
+        <span className="mx-1 h-6 w-px shrink-0 bg-slate-200" aria-hidden />
+        {TOOL_BUTTONS.filter((d) => d.primary).map((def) => (
           <ToolButton key={def.id} def={def} active={tool === def.id} onClick={() => setTool(def.id)} />
         ))}
         <button type="button" onClick={onSign} className={iconButton} title="Sign: draw or upload your signature">
           <Signature className="h-[18px] w-[18px]" aria-hidden />
-          <span className="hidden 2xl:inline">Sign</span>
-          <span className="sr-only 2xl:hidden">Sign</span>
+          <span>Sign</span>
         </button>
+        <span className="mx-1 h-6 w-px shrink-0 bg-slate-200" aria-hidden />
         <button type="button" onClick={onImage} className={iconButton} title="Insert a picture (JPG, PNG…)">
           <ImagePlus className="h-[18px] w-[18px]" aria-hidden />
           <span className="hidden 2xl:inline">Image</span>
           <span className="sr-only 2xl:hidden">Image</span>
         </button>
-        {TOOL_BUTTONS.slice(3).map((def) => (
+        {TOOL_BUTTONS.filter((d) => d.id !== 'select' && !d.primary).map((def) => (
           <ToolButton key={def.id} def={def} active={tool === def.id} onClick={() => setTool(def.id)} />
         ))}
 
@@ -132,7 +136,7 @@ export function Toolbar({
         className="flex h-9 shrink-0 items-center gap-2 rounded-lg bg-blue-600 px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-70 sm:px-4"
       >
         {saving ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" aria-hidden />}
-        <span>{saving ? 'Saving…' : 'Download'}</span>
+        <span className="sr-only sm:not-sr-only">{saving ? 'Saving…' : 'Download'}</span>
       </button>
     </div>
   );
@@ -145,12 +149,18 @@ function ToolButton({ def, active, onClick }: { def: ToolButtonDef; active: bool
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      title={`${def.label}${def.shortcut ? ` (${def.shortcut})` : ''}`}
+      title={`${def.id === 'text' ? 'Fill forms & add text' : def.label}${def.shortcut ? ` (${def.shortcut})` : ''}`}
       className={`${iconButton} ${active ? 'bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800' : ''}`}
     >
       <Icon className="h-[18px] w-[18px]" aria-hidden />
-      <span className="hidden 2xl:inline">{def.label}</span>
-      <span className="sr-only 2xl:hidden">{def.label}</span>
+      {def.primary ? (
+        <span>{def.label}</span>
+      ) : (
+        <>
+          <span className="hidden 2xl:inline">{def.label}</span>
+          <span className="sr-only 2xl:hidden">{def.label}</span>
+        </>
+      )}
     </button>
   );
 }

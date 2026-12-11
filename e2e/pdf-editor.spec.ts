@@ -62,7 +62,7 @@ test('edits text, fills the form, adds text, signs, rotates a page and downloads
   await first.locator('[data-field="agree"]').check();
 
   // 3. Add new text by clicking on the page.
-  await page.getByRole('button', { name: 'Add text', exact: true }).click();
+  await page.getByRole('button', { name: 'Fill', exact: true }).click();
   await first.locator('[data-page-surface]').click({ position: { x: 80, y: 330 } });
   await page.keyboard.type('Added note ₦5,000');
   await page.keyboard.press('Escape');
@@ -168,7 +168,7 @@ test('opens a password-protected PDF after the right password', async ({ page })
   await dialog.getByRole('button', { name: 'Open PDF' }).click();
   await waitForPagesRendered(page);
 
-  await page.getByRole('button', { name: 'Add text', exact: true }).click();
+  await page.getByRole('button', { name: 'Fill', exact: true }).click();
   await page.getByRole('region', { name: 'Page 1' }).locator('[data-page-surface]').click({ position: { x: 100, y: 300 } });
   await page.keyboard.type('Unlocked edit');
   await page.keyboard.press('Escape');
@@ -197,7 +197,7 @@ test.describe('on a phone', () => {
     const width = (await first.boundingBox())!.width;
     expect(width).toBeLessThanOrEqual(390);
     expect(width).toBeGreaterThan(250);
-    await page.getByRole('button', { name: 'Add text', exact: true }).click();
+    await page.getByRole('button', { name: 'Fill', exact: true }).click();
     const box = (await first.locator('[data-page-surface]').boundingBox())!;
     await page.touchscreen.tap(box.x + 60, box.y + 200);
     await page.keyboard.type('From my phone');
@@ -209,7 +209,7 @@ test.describe('on a phone', () => {
 test('asks before leaving through a site link with unsaved edits', async ({ page }) => {
   await openInEditor(page, await sourcePdf());
   const first = await waitForPagesRendered(page);
-  await page.getByRole('button', { name: 'Add text', exact: true }).click();
+  await page.getByRole('button', { name: 'Fill', exact: true }).click();
   await first.locator('[data-page-surface]').click({ position: { x: 100, y: 300 } });
   await page.keyboard.type('Unsaved');
   await page.keyboard.press('Escape');

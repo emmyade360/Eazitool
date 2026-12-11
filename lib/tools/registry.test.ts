@@ -173,7 +173,9 @@ describe('sections (sidebar launcher)', () => {
       expect(getCategoryTiles(category.id).length, category.id).toBeGreaterThan(0);
     }
     const pdf = getCategoryTiles('pdf').map((t) => t.key);
-    expect(pdf.slice(0, 3)).toEqual(['pdf-editor', 'variant:pdf-sign', 'variant:pdf-fill']);
+    expect(pdf[0]).toBe('pdf-editor');
+    // Sign and fill are tools inside the editor, not separate tiles.
+    expect(pdf.some((k) => /sign|fill/.test(k))).toBe(false);
   });
 
   it('lists every live tool in its own section exactly once', () => {
@@ -205,7 +207,8 @@ describe('sections (sidebar launcher)', () => {
 
   it('finds tools by title, keyword and multiple words', () => {
     expect(searchTiles('edit pdf')[0].key).toBe('pdf-editor');
-    expect(searchTiles('sign').map((t) => t.key)).toContain('variant:pdf-sign');
+    expect(searchTiles('sign pdf')[0].key).toBe('pdf-editor');
+    expect(searchTiles('fill form')[0].key).toBe('pdf-editor');
     expect(searchTiles('passport').map((t) => t.key)).toContain('passport-photo');
     expect(searchTiles('JPG').map((t) => t.key)).toContain('variant:jpeg-png');
     expect(searchTiles('zzzz-no-such-tool')).toEqual([]);

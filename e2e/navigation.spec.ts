@@ -20,9 +20,11 @@ test.describe('desktop sidebar', () => {
     const flyout = page.getByRole('dialog', { name: 'PDF Tools' });
     await expect(flyout).toBeVisible();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    for (const name of ['PDF Editor', 'Sign PDF', 'Fill PDF Form', 'Merge PDF', 'Compress PDF', 'PDF to Word']) {
+    for (const name of ['PDF Editor', 'Merge PDF', 'Compress PDF', 'PDF to Word']) {
       await expect(flyout.getByRole('link', { name: new RegExp(name, 'i') }).first()).toBeVisible();
     }
+    // Sign and fill live inside the PDF editor, not as separate tiles.
+    await expect(flyout.getByRole('link', { name: /Sign PDF|Fill PDF/i })).toHaveCount(0);
     // Focus lands on the first tool for keyboard users.
     await expect(flyout.getByRole('link').first()).toBeFocused();
     await page.keyboard.press('Escape');
@@ -72,7 +74,7 @@ test('Ctrl+K search finds and opens a tool with the keyboard', async ({ page }) 
   await page.keyboard.press('Control+k');
   await expect(page.getByPlaceholder(/Search tools/)).toBeFocused();
   await page.keyboard.type('sign pdf');
-  await expect(page.getByRole('option').first()).toContainText(/Sign PDF|PDF Editor/);
+  await expect(page.getByRole('option').first()).toContainText('PDF Editor');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/tools\/pdf-editor/);
 });

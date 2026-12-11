@@ -728,10 +728,6 @@ export const TOOLS: ToolDef[] = [
 ];
 
 export const TOOL_VARIANTS: ToolVariant[] = [
-  // Sign, fill and edit are tools inside the one PDF editor; these shortcuts
-  // open it with that tool ready, so people searching for them land there.
-  { id: 'pdf-sign', toolId: 'pdf-editor', href: '/tools/pdf-editor?tool=sign', title: 'Sign PDF', shortDescription: 'Draw or upload your signature and place it on any page.', icon: 'signature' },
-  { id: 'pdf-fill', toolId: 'pdf-editor', href: '/tools/pdf-editor?tool=fill', title: 'Fill PDF Form', shortDescription: 'Type into form fields, tick boxes and add text anywhere.', icon: 'form' },
   { id: 'pdf-docx', toolId: 'document-converter', href: '/tools/document-converter?from=pdf&to=docx', title: 'PDF to Word', shortDescription: 'Turn a PDF into an editable Word document.', icon: 'file-type', alsoIn: ['pdf'] },
   { id: 'docx-pdf', toolId: 'document-converter', href: '/tools/document-converter?from=docx&to=pdf', title: 'Word to PDF', shortDescription: 'Convert a Word document to PDF.', icon: 'file-output', alsoIn: ['pdf'] },
   { id: 'pdf-txt', toolId: 'document-converter', href: '/tools/document-converter?from=pdf&to=txt', title: 'PDF to Text', shortDescription: 'Extract plain text from a PDF.', icon: 'file-text' },
