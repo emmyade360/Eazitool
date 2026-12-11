@@ -8,6 +8,7 @@ import {
   checkRateLimit,
   exceedsBodyLimit,
   payloadTooLarge,
+  readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
 
@@ -32,13 +33,18 @@ export async function POST(req: NextRequest) {
     return payloadTooLarge('The application details are too long.');
   }
 
-  const limit = checkRateLimit(req, RATE_LIMITS.applicationLetter);
+  const limit = await checkRateLimit(req, RATE_LIMITS.applicationLetter);
   if (!limit.ok) {
     return tooManyRequests(limit.retryAfterSec, 'Too many letter requests — try again in a few minutes.');
   }
 
+  const limited = await readBodyWithinLimit(req, BODY_LIMITS.applicationLetter);
+  if (!limited) {
+    return payloadTooLarge('The application details are too long.');
+  }
+
   try {
-    const payload = await req.json();
+    const payload = await limited.json();
     const applicantName = text(payload.applicantName, MAX_SHORT_FIELD_CHARS);
     const applicantEmail = text(payload.applicantEmail, MAX_SHORT_FIELD_CHARS);
     const applicantPhone = text(payload.applicantPhone, MAX_SHORT_FIELD_CHARS);

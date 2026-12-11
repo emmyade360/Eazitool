@@ -7,6 +7,7 @@ import {
   checkRateLimit,
   exceedsBodyLimit,
   payloadTooLarge,
+  readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
 
@@ -26,13 +27,18 @@ export async function POST(req: NextRequest) {
   if (exceedsBodyLimit(req, BODY_LIMITS.cv)) {
     return payloadTooLarge('Input is too large.');
   }
-  const limit = checkRateLimit(req, RATE_LIMITS.cv);
+  const limit = await checkRateLimit(req, RATE_LIMITS.cv);
   if (!limit.ok) {
     return tooManyRequests(limit.retryAfterSec, 'Too many requests — try again in a few minutes.');
   }
 
+  const limited = await readBodyWithinLimit(req, BODY_LIMITS.cv);
+  if (!limited) {
+    return payloadTooLarge('Input is too large.');
+  }
+
   try {
-    const body = await req.json();
+    const body = await limited.json();
     const cvText = typeof body.cvText === 'string' ? body.cvText.slice(0, MAX_CV_CHARS) : '';
     const advert = typeof body.advert === 'string' ? body.advert.slice(0, MAX_ADVERT_CHARS) : '';
     const missing = Array.isArray(body.missingKeywords)

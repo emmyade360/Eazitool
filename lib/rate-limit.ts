@@ -1,9 +1,12 @@
 /**
- * Fixed-window rate limiting held in process memory.
+ * Fixed-window rate limiting.
  *
- * On serverless this is per-instance and therefore best-effort: it stops a
- * single client hammering one instance, not a distributed attack. Upgrade path
- * is a shared rate-limit service with an atomic increment operation.
+ * When UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set, counters
+ * live in Upstash Redis (one INCR/PEXPIRE/PTTL round trip over its REST API),
+ * so limits hold across every serverless instance. Without them — local dev,
+ * tests — or if Redis is unreachable, counters fall back to process memory,
+ * which is per-instance and best-effort. The limiter fails open: an outage of
+ * the counter store never blocks real users.
  */
 
 export interface RateLimitRule {
@@ -20,16 +23,25 @@ export interface RateLimitResult {
 }
 
 const MAX_TRACKED_KEYS = 5000;
+const REDIS_TIMEOUT_MS = 1500;
+const KEY_PREFIX = 'eazitool:rl:';
 
 const buckets = new Map<string, { count: number; resetAt: number }>();
 
+/**
+ * Identifies the client. Vercel sets x-real-ip (and overwrites any
+ * client-supplied x-forwarded-for), so x-real-ip is preferred: on other
+ * proxies the first x-forwarded-for hop can be forged by the caller.
+ */
 export function clientKey(req: Request): string {
+  const real = req.headers.get('x-real-ip')?.trim();
+  if (real) return real;
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) {
     const first = forwarded.split(',')[0]?.trim();
     if (first) return first;
   }
-  return req.headers.get('x-real-ip')?.trim() || 'anon';
+  return 'anon';
 }
 
 function evictExpired(now: number) {
@@ -38,9 +50,7 @@ function evictExpired(now: number) {
   }
 }
 
-export function checkRateLimit(req: Request, rule: RateLimitRule): RateLimitResult {
-  const now = Date.now();
-  const key = `${rule.key}:${clientKey(req)}`;
+function memoryHit(key: string, rule: RateLimitRule, now: number): RateLimitResult {
   const bucket = buckets.get(key);
 
   if (!bucket || bucket.resetAt <= now) {
@@ -55,19 +65,116 @@ export function checkRateLimit(req: Request, rule: RateLimitRule): RateLimitResu
   }
 
   bucket.count += 1;
-  const retryAfterSec = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+  return toResult(bucket.count, bucket.resetAt - now, rule);
+}
 
-  if (bucket.count > rule.max) {
+function toResult(count: number, ttlMs: number, rule: RateLimitRule): RateLimitResult {
+  if (count > rule.max) {
+    const retryAfterSec = Math.max(1, Math.ceil(Math.max(ttlMs, 0) / 1000));
     return { ok: false, remaining: 0, retryAfterSec };
   }
+  return { ok: true, remaining: rule.max - count, retryAfterSec: 0 };
+}
 
-  return { ok: true, remaining: rule.max - bucket.count, retryAfterSec: 0 };
+interface RedisConfig {
+  url: string;
+  token: string;
+}
+
+function redisConfig(): RedisConfig | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  return url && token ? { url: url.replace(/\/+$/, ''), token } : null;
+}
+
+async function redisHit(
+  config: RedisConfig,
+  key: string,
+  rule: RateLimitRule,
+): Promise<RateLimitResult> {
+  const redisKey = `${KEY_PREFIX}${key}`;
+  const res = await fetch(`${config.url}/pipeline`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify([
+      ['INCR', redisKey],
+      // NX: only the request that opens the window sets its expiry.
+      ['PEXPIRE', redisKey, String(rule.windowMs), 'NX'],
+      ['PTTL', redisKey],
+    ]),
+    signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
+    cache: 'no-store',
+  });
+
+  if (!res.ok) throw new Error(`Upstash responded ${res.status}`);
+
+  const replies = (await res.json()) as Array<{ result?: unknown; error?: string }>;
+  const count = Number(replies[0]?.result);
+  const ttlMs = Number(replies[2]?.result);
+  if (!Number.isFinite(count) || replies.some((r) => r?.error)) {
+    throw new Error('Unexpected Upstash reply');
+  }
+
+  return toResult(count, Number.isFinite(ttlMs) && ttlMs > 0 ? ttlMs : rule.windowMs, rule);
+}
+
+export async function checkRateLimit(req: Request, rule: RateLimitRule): Promise<RateLimitResult> {
+  const key = `${rule.key}:${clientKey(req)}`;
+  const config = redisConfig();
+
+  if (config) {
+    try {
+      return await redisHit(config, key, rule);
+    } catch (error) {
+      console.warn('[rate-limit] Redis unavailable, using in-memory limiter:', (error as Error).message);
+    }
+  }
+
+  return memoryHit(key, rule, Date.now());
 }
 
 /** Rejects oversized bodies using Content-Length before they are parsed. */
 export function exceedsBodyLimit(req: Request, maxBytes: number): boolean {
   const declared = Number(req.headers.get('content-length'));
   return Number.isFinite(declared) && declared > maxBytes;
+}
+
+/**
+ * Reads the body while counting bytes, so a chunked upload without (or with
+ * a false) Content-Length cannot exceed the limit. Returns a fresh Request
+ * carrying the buffered body for `.json()` / `.formData()`, or null when the
+ * body is over `maxBytes`.
+ */
+export async function readBodyWithinLimit(req: Request, maxBytes: number): Promise<Request | null> {
+  if (exceedsBodyLimit(req, maxBytes)) return null;
+  if (!req.body) return req;
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return new Request(req.url, { method: req.method, headers: req.headers, body });
 }
 
 export function tooManyRequests(retryAfterSec: number, message: string): Response {
@@ -95,6 +202,7 @@ export const RATE_LIMITS = {
   applicationLetter: { key: 'application-letter', windowMs: 10 * 60 * 1000, max: 10 },
   media: { key: 'media', windowMs: 10 * 60 * 1000, max: 30 },
   safety: { key: 'safety', windowMs: 10 * 60 * 1000, max: 10 },
+  adminLogin: { key: 'admin-login', windowMs: 15 * 60 * 1000, max: 5 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export const BODY_LIMITS = {
@@ -105,4 +213,5 @@ export const BODY_LIMITS = {
   roastCv: 10 * 1024 * 1024,
   media: 15 * 1024 * 1024,
   safety: 8 * 1024,
+  adminLogin: 1024,
 } as const;

@@ -6,6 +6,7 @@ import {
   checkRateLimit,
   exceedsBodyLimit,
   payloadTooLarge,
+  readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
 
@@ -43,12 +44,17 @@ export async function POST(req: NextRequest) {
     return payloadTooLarge('Upload is too large.');
   }
 
-  const rateLimit = checkRateLimit(req, RATE_LIMITS.media);
+  const rateLimit = await checkRateLimit(req, RATE_LIMITS.media);
   if (!rateLimit.ok) {
     return tooManyRequests(rateLimit.retryAfterSec, 'Too many images processed. Try again shortly.');
   }
+
+  const limited = await readBodyWithinLimit(req, BODY_LIMITS.media);
+  if (!limited) {
+    return payloadTooLarge('Upload is too large.');
+  }
   try {
-    const form    = await req.formData();
+    const form    = await limited.formData();
     const file    = form.get('file')    as File | null;
     const scale   = parseInt((form.get('scale')   as string | null) ?? '2', 10);
     const format  = (form.get('format') as string | null)?.toLowerCase() ?? 'png';

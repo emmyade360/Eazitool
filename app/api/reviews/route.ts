@@ -5,6 +5,7 @@ import {
   checkRateLimit,
   exceedsBodyLimit,
   payloadTooLarge,
+  readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
 import { recordReview } from '@/lib/feedback-store';
@@ -21,13 +22,18 @@ export async function POST(req: NextRequest) {
     return payloadTooLarge('Review payload is too large.');
   }
 
-  const limit = checkRateLimit(req, RATE_LIMITS.reviews);
+  const limit = await checkRateLimit(req, RATE_LIMITS.reviews);
   if (!limit.ok) {
     return tooManyRequests(limit.retryAfterSec, 'Too many reviews submitted. Try again later.');
   }
 
+  const limited = await readBodyWithinLimit(req, BODY_LIMITS.reviews);
+  if (!limited) {
+    return payloadTooLarge('Review payload is too large.');
+  }
+
   try {
-    const body = await req.json();
+    const body = await limited.json();
     const { document_type, rating, comment, user_email } = body;
 
     if (

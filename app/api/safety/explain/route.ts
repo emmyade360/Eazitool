@@ -8,6 +8,7 @@ import {
   checkRateLimit,
   exceedsBodyLimit,
   payloadTooLarge,
+  readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
 
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
     return payloadTooLarge('Message is too long.');
   }
 
-  const limit = checkRateLimit(req, RATE_LIMITS.safety);
+  const limit = await checkRateLimit(req, RATE_LIMITS.safety);
   if (!limit.ok) {
     return tooManyRequests(
       limit.retryAfterSec,
@@ -30,8 +31,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const limited = await readBodyWithinLimit(req, BODY_LIMITS.safety);
+  if (!limited) {
+    return payloadTooLarge('Message is too long.');
+  }
+
   try {
-    const body = await req.json();
+    const body = await limited.json();
     const redactedText = typeof body.redactedText === 'string' ? body.redactedText : '';
     const level = body.level as RiskLevel;
     const signalIds = Array.isArray(body.signalIds)

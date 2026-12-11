@@ -5,6 +5,7 @@ import {
   checkRateLimit,
   exceedsBodyLimit,
   payloadTooLarge,
+  readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
 import { recordVisitorVisit } from '@/lib/feedback-store';
@@ -26,13 +27,18 @@ export async function POST(req: NextRequest) {
     return payloadTooLarge('Visit payload is too large.');
   }
 
-  const limit = checkRateLimit(req, RATE_LIMITS.visits);
+  const limit = await checkRateLimit(req, RATE_LIMITS.visits);
   if (!limit.ok) {
     return tooManyRequests(limit.retryAfterSec, 'Too many visit updates.');
   }
 
+  const limited = await readBodyWithinLimit(req, BODY_LIMITS.visits);
+  if (!limited) {
+    return payloadTooLarge('Visit payload is too large.');
+  }
+
   try {
-    const body = await req.json();
+    const body = await limited.json();
     const path = validPath(body.path);
     if (!path) {
       return NextResponse.json({ error: 'Invalid visit path.' }, { status: 400 });
