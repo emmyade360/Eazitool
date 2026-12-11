@@ -38,7 +38,8 @@ async function loadPdfjs() {
 /** True when any page carries real text content (so rasterizing would hurt). */
 export async function pdfHasText(bytes: Uint8Array): Promise<boolean> {
   const pdfjs = await loadPdfjs();
-  const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+  const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
+  const doc = await loadingTask.promise;
   try {
     const pagesToProbe = Math.min(doc.numPages, 10);
     for (let i = 1; i <= pagesToProbe; i++) {
@@ -48,7 +49,7 @@ export async function pdfHasText(bytes: Uint8Array): Promise<boolean> {
     }
     return false;
   } finally {
-    await doc.destroy();
+    await loadingTask.destroy();
   }
 }
 
@@ -77,7 +78,8 @@ async function renderPages(
   onProgress?: (page: number, total: number) => void,
 ): Promise<RenderedPage[]> {
   const pdfjs = await loadPdfjs();
-  const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+  const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
+  const doc = await loadingTask.promise;
   const pages: RenderedPage[] = [];
 
   try {
@@ -108,7 +110,7 @@ async function renderPages(
       pages.push({ blob, widthPt: base.width, heightPt: base.height });
     }
   } finally {
-    await doc.destroy();
+    await loadingTask.destroy();
   }
 
   return pages;

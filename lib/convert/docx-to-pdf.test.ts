@@ -4,7 +4,7 @@ import {
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { docxToPdf } from './docx-to-pdf';
-import { extractPdfText } from './pdf-to-docx';
+import { extractPdfText } from './pdf-text';
 
 async function sampleDocx() {
   const png = await sharp({ create: { width: 120, height: 60, channels: 3, background: '#2563eb' } }).png().toBuffer();

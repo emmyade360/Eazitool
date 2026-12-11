@@ -46,7 +46,8 @@ export default function SignPdfPage() {
       const pdfjs = await import('pdfjs-dist');
       pdfjs.GlobalWorkerOptions.workerSrc = '/pdf/pdf.worker.min.mjs';
       const bytes = new Uint8Array(await picked.arrayBuffer());
-      const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+      const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
+      const doc = await loadingTask.promise;
 
       const rendered: PageRender[] = [];
       for (let i = 1; i <= Math.min(doc.numPages, 30); i++) {
@@ -62,7 +63,7 @@ export default function SignPdfPage() {
         await page.render({ canvasContext: ctx, viewport, canvas }).promise;
         rendered.push({ index: i - 1, dataUrl: canvas.toDataURL('image/jpeg', 0.7), width: canvas.width, height: canvas.height });
       }
-      await doc.destroy();
+      await loadingTask.destroy();
 
       setFile(picked);
       setPages(rendered);

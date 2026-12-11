@@ -3,7 +3,7 @@ import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
-import { extractPdfText } from '@/lib/convert/pdf-to-docx';
+import { extractPdfText } from '@/lib/convert/pdf-text';
 import { makePdf, sampleCvPdf } from '@/test/fixtures/make-pdf';
 import { downloadName, formRequest } from '@/test/route-helpers';
 import { POST } from './route';

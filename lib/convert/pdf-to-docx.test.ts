@@ -2,7 +2,8 @@ import mammoth from 'mammoth';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { makePdf, sampleCvPdf } from '@/test/fixtures/make-pdf';
-import { parsePdfFontName, pdfToDocx } from './pdf-to-docx';
+import { pdfToDocx } from './pdf-to-docx';
+import { parsePdfFontName } from './pdf-text';
 
 async function docxHtml(buffer: Buffer) {
   return (await mammoth.convertToHtml({ buffer })).value;

@@ -31,7 +31,8 @@ export default function CvTailorPage() {
     try {
       const pdfjs = await import('pdfjs-dist');
       pdfjs.GlobalWorkerOptions.workerSrc = '/pdf/pdf.worker.min.mjs';
-      const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+      const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() });
+      const doc = await loadingTask.promise;
       const parts: string[] = [];
       for (let i = 1; i <= doc.numPages; i++) {
         const page = await doc.getPage(i);
@@ -42,7 +43,7 @@ export default function CvTailorPage() {
             .join(' '),
         );
       }
-      await doc.destroy();
+      await loadingTask.destroy();
       const text = parts.join('\n').replace(/\s+/g, ' ').trim();
       if (text.length < 100) {
         setError('Could not read text from this PDF — it may be a scan. Paste your CV text instead.');

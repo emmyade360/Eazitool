@@ -12,7 +12,8 @@ import {
 import { attachmentDisposition } from '@/lib/http/content-disposition';
 import { UserFacingError, errorResponse } from '@/lib/http/errors';
 import { docxToPdf } from '@/lib/convert/docx-to-pdf';
-import { MAX_PDF_PAGES, PdfTooLongError, pdfToDocx } from '@/lib/convert/pdf-to-docx';
+import { pdfToDocx } from '@/lib/convert/pdf-to-docx';
+import { MAX_PDF_PAGES, PdfTooLongError } from '@/lib/convert/pdf-text';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
