@@ -7,6 +7,7 @@ import { ErrorBanner, LoadingBanner, SuccessBanner } from '@/components/tool-ui/
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import type { EnhanceMode, Point } from '@/lib/scanner/pipeline';
+import { canvasToBlob } from '@/lib/canvas/encode';
 
 const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
 
@@ -172,12 +173,8 @@ export default function DocumentScannerPage() {
       canvas.getContext('2d')!.putImageData(output, 0, 0);
 
       // Keep whichever encoding is smaller — bilevel scans usually win as PNG.
-      const jpeg: Blob = await new Promise((res, rej) =>
-        canvas.toBlob((b) => (b ? res(b) : rej(new Error('Encoding failed.'))), 'image/jpeg', 0.8),
-      );
-      const png: Blob = await new Promise((res, rej) =>
-        canvas.toBlob((b) => (b ? res(b) : rej(new Error('Encoding failed.'))), 'image/png'),
-      );
+      const jpeg = await canvasToBlob(canvas, 'image/jpeg', 0.8);
+      const png = await canvasToBlob(canvas, 'image/png');
       const blob = mode === 'scan' && png.size < jpeg.size ? png : jpeg;
 
       setPages((prev) => [

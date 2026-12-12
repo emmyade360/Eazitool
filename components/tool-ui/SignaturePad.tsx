@@ -1,6 +1,7 @@
 'use client';
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { canvasToBlob } from '@/lib/canvas/encode';
 
 /**
  * Reusable signature drawing pad. Exposes a trimmed transparent-PNG export via
@@ -92,9 +93,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, SignaturePadProps>(
         trimmed.height = Math.max(1, Math.round(bounds.h));
         trimmed.getContext('2d')!.drawImage(full, bounds.x, bounds.y, bounds.w, bounds.h, 0, 0, trimmed.width, trimmed.height);
 
-        const blob: Blob = await new Promise((resolve, reject) =>
-          trimmed.toBlob((b) => (b ? resolve(b) : reject(new Error('Export failed.'))), 'image/png'),
-        );
+        const blob = await canvasToBlob(trimmed, 'image/png');
         return { blob, width: trimmed.width, height: trimmed.height };
       },
       clear() {

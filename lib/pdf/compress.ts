@@ -9,6 +9,8 @@
  * large savings for scans, but text stops being selectable.
  */
 
+import { canvasToBlob } from '@/lib/canvas/encode';
+
 export type CompressMode = 'lossless' | 'rasterize';
 
 export interface CompressOptions {
@@ -104,9 +106,7 @@ async function renderPages(
 
       await page.render({ canvasContext: ctx, viewport, canvas }).promise;
 
-      const blob: Blob = await new Promise((resolve, reject) =>
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Encoding failed.'))), 'image/jpeg', quality),
-      );
+      const blob = await canvasToBlob(canvas, 'image/jpeg', quality);
       pages.push({ blob, widthPt: base.width, heightPt: base.height });
     }
   } finally {

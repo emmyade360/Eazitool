@@ -7,6 +7,7 @@ import { SignaturePad, type SignaturePadHandle } from '@/components/tool-ui/Sign
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import { NigerianGuide } from '@/components/NigerianGuide';
+import { canvasToBlob } from '@/lib/canvas/encode';
 
 const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
 
@@ -56,9 +57,7 @@ export default function SignatureMakerPage() {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(bitmap, 0, 0);
         bitmap.close();
-        blob = await new Promise<Blob>((resolve, reject) =>
-          canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Export failed.'))), 'image/jpeg', 0.92),
-        );
+        blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
       }
 
       if (limit && blob.size > limit * 1024) {

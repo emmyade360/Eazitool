@@ -20,11 +20,11 @@ test.describe('desktop sidebar', () => {
     const flyout = page.getByRole('dialog', { name: 'PDF Tools' });
     await expect(flyout).toBeVisible();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    for (const name of ['PDF Editor', 'Merge PDF', 'Compress PDF', 'PDF to Word']) {
+    for (const name of ['PDF Editor', 'Merge PDF', 'Compress PDF', 'Document Converter']) {
       await expect(flyout.getByRole('link', { name: new RegExp(name, 'i') }).first()).toBeVisible();
     }
     // Sign and fill live inside the PDF editor, not as separate tiles.
-    await expect(flyout.getByRole('link', { name: /Sign PDF|Fill PDF/i })).toHaveCount(0);
+    await expect(flyout.getByRole('link', { name: /Sign PDF|Fill PDF|PDF to Word|Word to PDF/i })).toHaveCount(0);
     // Focus lands on the first tool for keyboard users.
     await expect(flyout.getByRole('link').first()).toBeFocused();
     await page.keyboard.press('Escape');
@@ -46,8 +46,8 @@ test.describe('desktop sidebar', () => {
   test('opening a tool from the launcher navigates and highlights its section', async ({ page }) => {
     await page.goto('/');
     await page.locator('button[data-category="images"]').click();
-    await page.getByRole('dialog', { name: 'Image Tools' }).getByRole('link', { name: /Image Compressor/ }).click();
-    await expect(page).toHaveURL(/\/tools\/image-compressor$/);
+    await page.getByRole('dialog', { name: 'Image Tools' }).getByRole('link', { name: /Image Resizer/ }).click();
+    await expect(page).toHaveURL(/\/tools\/image-resizer$/);
     await expect(page.getByRole('dialog', { name: 'Image Tools' })).toBeHidden();
     await expect(page.locator('button[data-category="images"]')).toHaveClass(/bg-slate-100/);
   });
@@ -56,8 +56,9 @@ test.describe('desktop sidebar', () => {
     await page.goto('/tools');
     await page.getByRole('button', { name: 'Collapse sidebar' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'collapsed');
-    const width = await page.getByRole('complementary', { name: 'Tool sections' }).evaluate((el) => el.getBoundingClientRect().width);
-    expect(width).toBeLessThan(90);
+    // The rail animates its width, so wait for it to settle.
+    const sidebar = page.getByRole('complementary', { name: 'Tool sections' });
+    await expect.poll(() => sidebar.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(90);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'collapsed');
     // Sections still open their launcher from the rail.
@@ -92,6 +93,8 @@ test.describe('retired and merged tools', () => {
     ['/tools/salary-calculator', /\/tools$/],
     ['/tools/sop-writer', /\/cv-tools$/],
     ['/tools/sign-pdf', /\/tools\/pdf-editor\?tool=sign$/],
+    ['/tools/image-compressor', /\/tools\/image-resizer\?mode=compress$/],
+    ['/tools/image-upscaler', /\/tools\/image-resizer\?mode=enlarge$/],
   ] as const) {
     test(`${from} redirects`, async ({ page }) => {
       const response = await page.goto(from);

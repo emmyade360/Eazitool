@@ -1,4 +1,5 @@
 /** Passport-photo presets and exact-pixel cropping via canvas. */
+import { canvasToBlob } from '@/lib/canvas/encode';
 
 export interface PassportPreset {
   id: string;
@@ -56,7 +57,5 @@ export async function renderPassportPhoto(
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(source, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, width, height);
 
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Export failed.'))), 'image/jpeg', 0.92),
-  );
+  return canvasToBlob(canvas, 'image/jpeg', 0.92);
 }

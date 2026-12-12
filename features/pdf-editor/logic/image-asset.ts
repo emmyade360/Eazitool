@@ -1,12 +1,11 @@
 import type { ImageAsset } from '../model/types';
+import { canvasToBlob } from '@/lib/canvas/encode';
 
 /** Longest side kept for inserted pictures: sharp in print, light in the file. */
 export const MAX_IMAGE_SIDE = 2000;
 
 async function canvasToBytes(canvas: HTMLCanvasElement, type: 'image/png' | 'image/jpeg') {
-  const blob: Blob = await new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not read the image.'))), type, 0.9),
-  );
+  const blob = await canvasToBlob(canvas, type, 0.9);
   return new Uint8Array(await blob.arrayBuffer());
 }
 
