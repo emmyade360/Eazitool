@@ -6,6 +6,8 @@
  * misses the target, scale dimensions down and search again.
  */
 
+import { canvasToBlob } from '@/lib/canvas/encode';
+
 export interface CompressToSizeOptions {
   targetBytes: number;
   mimeType?: 'image/jpeg' | 'image/webp';
@@ -29,13 +31,7 @@ const MAX_DOWNSCALE_STEPS = 5;
 const MIN_EDGE_PX = 100;
 
 function encodeCanvas(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Image encoding failed.'))),
-      type,
-      quality,
-    );
-  });
+  return canvasToBlob(canvas, type, quality);
 }
 
 function drawToCanvas(source: ImageBitmap, width: number, height: number): HTMLCanvasElement {

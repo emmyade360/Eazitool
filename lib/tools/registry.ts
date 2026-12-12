@@ -6,7 +6,6 @@ import type {
   ToolCategoryId,
   ToolDef,
   ToolTile,
-  ToolVariant,
 } from './types';
 
 /**
@@ -216,26 +215,36 @@ export const TOOLS: ToolDef[] = [
     id: 'document-converter',
     href: '/tools/document-converter',
     category: 'documents',
+    alsoIn: ['pdf'],
     title: 'Document Converter',
-    shortDescription: 'Convert between PDF, DOCX and TXT.',
+    shortDescription: 'Convert between PDF, Word and text in any direction.',
     runtime: 'server',
     icon: 'file-output',
     status: 'live',
     seo: {
-      metaTitle: 'Free PDF to DOCX Converter Online | Document Converter | Eazitool',
+      metaTitle: 'Free Document Converter | PDF to Word, Word to PDF, PDF to Text | Eazitool',
       metaDescription:
-        'Convert PDF to DOCX, DOCX to PDF, PDF to TXT instantly. 100% free, no signup required. Fast document conversion tool for job applications and workflows.',
+        'Convert PDF to Word, Word to PDF, PDF to text, text to PDF and Word to text in one place. 100% free, no signup required.',
       keywords: [
-        'free PDF to DOCX converter',
+        'document converter',
         'PDF to Word',
+        'Word to PDF',
+        'PDF to DOCX',
         'DOCX to PDF',
+        'PDF to text',
+        'text to PDF',
+        'Word to text',
         'convert PDF to editable document',
-        'PDF to TXT converter',
-        'document conversion online',
+        'free PDF to DOCX converter',
       ],
       overview:
         'Convert documents between PDF, Word and plain text. Useful when a job portal insists on one format and you only have the other. Files are converted and streamed straight back — nothing is stored.',
       faqs: [
+        {
+          question: 'Which conversions can I do?',
+          answer:
+            'All of them between PDF, Word (DOCX) and plain text: PDF to Word, Word to PDF, PDF to text, text to PDF, Word to text and text to Word. Pick the file, choose what it should become, and download.',
+        },
         {
           question: 'Will my formatting survive the conversion?',
           answer:
@@ -259,38 +268,47 @@ export const TOOLS: ToolDef[] = [
     href: '/tools/image-converter',
     category: 'images',
     title: 'Image Converter',
-    shortDescription: 'Convert between PNG, JPEG, WebP, AVIF, TIFF and HEIF.',
+    shortDescription: 'Convert any image to JPG, PNG, WebP, AVIF, GIF, TIFF or HEIF.',
     runtime: 'server',
     icon: 'image-convert',
     status: 'live',
     seo: {
-      metaTitle: 'Free Image Format Converter Online | PNG, JPEG, WebP | Eazitool',
+      metaTitle: 'Free Image Converter Online | JPG, PNG, WebP, HEIC, AVIF | Eazitool',
       metaDescription:
-        'Convert images between PNG, JPEG, WebP, AVIF, TIFF, and HEIF instantly. 100% free, no signup required. Batch convert images online.',
+        'Convert any image to JPG, PNG, WebP, AVIF, GIF, TIFF or HEIF in one place — PNG to JPG, JPG to PNG, WebP to JPG, HEIC to JPG and more. Free, no signup.',
       keywords: [
+        'image converter',
+        'png to jpg',
+        'jpg to png',
+        'webp to jpg',
+        'jpg to webp',
+        'png to webp',
+        'heic to jpg',
+        'avif to jpg',
+        'convert image to jpg',
         'image format converter',
-        'PNG to JPEG',
-        'JPEG to PNG',
-        'WebP converter',
-        'convert image to WebP',
-        'image conversion online',
         'free image converter',
       ],
       overview:
-        'Convert images between the formats sites and application portals actually accept. HEIF photos straight from an iPhone are a common blocker — converting to JPEG fixes most upload rejections.',
+        'One converter for every common format: pick any image — JPG, PNG, WebP, AVIF, GIF, TIFF, HEIC/HEIF or SVG — and choose what it should become. HEIC photos straight from an iPhone are a common upload blocker; converting them to JPG fixes most portal rejections.',
       faqs: [
         {
-          question: 'Which format should I upload to a job portal?',
+          question: 'Which formats can I convert between?',
           answer:
-            'JPEG for photographs and PNG for anything with text or sharp edges. Both are accepted essentially everywhere. WebP and AVIF are smaller but still rejected by some older portals.',
+            'Upload JPG, PNG, WebP, AVIF, GIF, TIFF, HEIC/HEIF or SVG and convert it to JPG, PNG, WebP, AVIF, GIF, TIFF or HEIF. That covers PNG to JPG, JPG to PNG, WebP to JPG, HEIC to JPG, image to WebP and every other pair.',
+        },
+        {
+          question: 'Which format should I upload to a job or exam portal?',
+          answer:
+            'JPG for photographs and PNG for anything with text or sharp edges. Both are accepted essentially everywhere. WebP and AVIF are smaller but still rejected by some older portals.',
         },
         {
           question: 'Does converting lose quality?',
           answer:
-            'Converting to PNG is lossless. Converting to JPEG, WebP or AVIF re-compresses the image, so quality drops slightly — raise the quality setting if it matters.',
+            'Converting to PNG or TIFF is lossless. Converting to JPG, WebP, AVIF or HEIF re-compresses the image, so quality drops slightly — raise the quality setting if it matters.',
         },
       ],
-      relatedToolIds: ['image-resizer', 'image-upscaler'],
+      relatedToolIds: ['image-resizer', 'passport-photo'],
     },
   },
   {
@@ -298,119 +316,56 @@ export const TOOLS: ToolDef[] = [
     href: '/tools/image-resizer',
     category: 'images',
     title: 'Image Resizer',
-    shortDescription: 'Resize images to exact dimensions with fit controls.',
-    runtime: 'server',
+    shortDescription: 'Resize, enlarge, or compress a photo to an exact KB size.',
+    runtime: 'hybrid',
     icon: 'scaling',
     status: 'live',
+    popular: true,
     seo: {
-      metaTitle: 'Free Image Resizer Online | Resize Images to Exact Dimensions | Eazitool',
+      metaTitle: 'Free Image Resizer | Resize, Enlarge & Compress to 20KB, 50KB | Eazitool',
       metaDescription:
-        'Resize images to exact dimensions with fit controls. Supports PNG, JPEG, WebP, AVIF, TIFF. Preserve aspect ratio or stretch. No quality loss.',
+        'Resize images to exact pixels, enlarge them up to 4x, or compress a photo to an exact size like 20KB, 50KB or 100KB for JAMB, NYSC and job portals. Free, no signup.',
       keywords: [
         'resize image online',
         'image resizer',
-        'resize for social media',
         'resize image to exact size',
+        'compress image to 50kb',
+        'compress image to 20kb',
+        'compress image to 100kb',
+        'reduce image size in kb',
+        'reduce image size for jamb',
+        'nysc passport photo size',
+        'image enlarger',
+        'enlarge image without pixelation',
+        'upscale image online',
+        'increase image resolution',
         'photo resizer online',
-        'resize image without losing quality',
       ],
       overview:
-        'Resize to an exact pixel size with control over how the image fits the box — preserve the aspect ratio, crop to fill, or pad the edges. Useful for portals that demand a precise photo size.',
+        'Three jobs in one tool. Resize changes the pixel size, with control over how the image fits the box. Enlarge makes a small image up to 4x bigger with high-quality resampling. Compress to KB shrinks a photo until it fits an exact limit such as 50KB — the rule JAMB, NYSC and most recruitment portals enforce — and runs entirely in your browser.',
       faqs: [
+        {
+          question: 'How do I compress a photo to 50KB for JAMB or NYSC?',
+          answer:
+            'Open Image Resizer, choose Compress to KB, pick 50KB (or type the exact limit the portal shows) and press Compress. The tool finds the highest quality that fits, only shrinking the dimensions if it has to.',
+        },
+        {
+          question: 'Can I make a small image bigger?',
+          answer:
+            'Yes — choose Enlarge and pick 2x, 3x or 4x. It uses Lanczos resampling, which keeps edges cleaner than a plain stretch, but it cannot invent detail the original never captured.',
+        },
         {
           question: 'What is the difference between Cover and Contain?',
           answer:
             'Cover fills the whole box and crops whatever overflows. Contain fits the entire image inside the box and pads the leftover space. Use Cover for profile photos and Contain when nothing may be cut off.',
         },
         {
-          question: 'Can I enlarge a small image here?',
+          question: 'Is my photo uploaded?',
           answer:
-            'You can, but resizing up just stretches the existing pixels. Use the Image Upscaler instead — it resamples for a noticeably sharper result.',
+            'Compress to KB runs entirely in your browser, so the photo never leaves your device. Resize and Enlarge process the image on our server only to produce your download and do not keep it.',
         },
       ],
-      relatedToolIds: ['image-upscaler', 'image-converter'],
-    },
-  },
-  {
-    id: 'image-upscaler',
-    href: '/tools/image-upscaler',
-    category: 'images',
-    title: 'Image Enlarger',
-    shortDescription: 'Enlarge images up to 4x with high-quality resampling.',
-    runtime: 'server',
-    icon: 'zoom-in',
-    status: 'live',
-    seo: {
-      metaTitle:
-        'Free Image Enlarger Online | Enlarge Images with High-Quality Resampling | Eazitool',
-      metaDescription:
-        'Enlarge images up to 4x with high-quality Lanczos resampling. The result has cleaner edges, but the tool does not invent missing detail. Supports PNG, JPEG, WebP and more. 100% free.',
-      keywords: [
-        'image enlarger',
-        'enlarge image without pixelation',
-        'upscale image online',
-        'increase image resolution',
-        'image enlarger',
-        'free image upscaler',
-      ],
-      overview:
-        'Enlarge an image up to 4x using Lanczos resampling, which keeps edges cleaner than a plain stretch. This is high-quality resampling, not generative AI enhancement, so it cannot recreate detail that the original never captured.',
-      faqs: [
-        {
-          question: 'Can upscaling recover detail that is not there?',
-          answer:
-            'No. Upscaling reconstructs a larger image from the pixels you already have — it cannot invent detail the original never captured. It removes the blocky look, but a very low-resolution source stays soft.',
-        },
-        {
-          question: 'How much can I enlarge an image?',
-          answer: 'Up to 4x the original width and height.',
-        },
-      ],
-      relatedToolIds: ['image-resizer', 'image-converter'],
-    },
-  },
-  {
-    id: 'image-compressor',
-    href: '/tools/image-compressor',
-    category: 'images',
-    title: 'Image Compressor (to exact KB)',
-    shortDescription: 'Compress a photo to fit a portal limit like 50KB or 100KB.',
-    runtime: 'client',
-    badges: ['NEW'],
-    icon: 'minimize',
-    status: 'live',
-    seo: {
-      metaTitle: 'Compress Image to 20KB, 50KB or 100KB Online Free | Eazitool',
-      metaDescription:
-        'Compress a passport photo or picture to an exact size like 20KB, 50KB or 100KB for JAMB, NYSC and job portals. Works offline in your browser — nothing is uploaded.',
-      keywords: [
-        'compress image to 50kb',
-        'compress image to 20kb',
-        'reduce image size for jamb',
-        'nysc passport photo size',
-        'compress passport photograph online',
-        'image size reducer kb',
-      ],
-      overview:
-        'Registration portals such as JAMB, NYSC and government recruitment sites reject photos above a strict size limit — often 50KB or less. This tool compresses your image to fit the exact limit you choose, adjusting quality and dimensions automatically. Everything runs in your browser, so the photo never leaves your device and it works even without internet.',
-      faqs: [
-        {
-          question: 'How do I compress a photo to 50KB for JAMB or NYSC?',
-          answer:
-            'Upload the photo, choose the 50KB target (or type a custom limit), and press Compress. The tool lowers JPEG quality first and only shrinks dimensions if the quality floor is not enough, then gives you a download that fits the limit.',
-        },
-        {
-          question: 'Does compressing reduce my photo quality?',
-          answer:
-            'Some quality is always traded for a smaller file. The tool searches for the highest quality that still fits your target, which usually looks fine at the sizes portals ask for.',
-        },
-        {
-          question: 'Is my photo uploaded to a server?',
-          answer:
-            'No. Compression happens entirely in your browser, so it works offline and your photo never leaves your device.',
-        },
-      ],
-      relatedToolIds: ['image-resizer', 'signature-maker', 'passport-photo'],
+      relatedToolIds: ['image-converter', 'passport-photo', 'signature-maker'],
     },
   },
   {
@@ -449,7 +404,7 @@ export const TOOLS: ToolDef[] = [
             'Yes — choose PNG for a transparent background, or JPEG for a white background, which is what most registration portals expect.',
         },
       ],
-      relatedToolIds: ['image-compressor', 'passport-photo'],
+      relatedToolIds: ['image-resizer', 'passport-photo'],
     },
   },
   {
@@ -682,7 +637,7 @@ export const TOOLS: ToolDef[] = [
             'Common presets including the ICAO 35×45mm standard, US 2×2 inches, and the square formats Nigerian portals like JAMB and NYSC accept, plus custom sizes.',
         },
       ],
-      relatedToolIds: ['image-compressor', 'image-resizer'],
+      relatedToolIds: ['image-resizer', 'image-converter'],
     },
   },
   {
@@ -725,18 +680,6 @@ export const TOOLS: ToolDef[] = [
     },
   },
 
-];
-
-export const TOOL_VARIANTS: ToolVariant[] = [
-  { id: 'pdf-docx', toolId: 'document-converter', href: '/tools/document-converter?from=pdf&to=docx', title: 'PDF to Word', shortDescription: 'Turn a PDF into an editable Word document.', icon: 'file-type', alsoIn: ['pdf'] },
-  { id: 'docx-pdf', toolId: 'document-converter', href: '/tools/document-converter?from=docx&to=pdf', title: 'Word to PDF', shortDescription: 'Convert a Word document to PDF.', icon: 'file-output', alsoIn: ['pdf'] },
-  { id: 'pdf-txt', toolId: 'document-converter', href: '/tools/document-converter?from=pdf&to=txt', title: 'PDF to Text', shortDescription: 'Extract plain text from a PDF.', icon: 'file-text' },
-  { id: 'txt-pdf', toolId: 'document-converter', href: '/tools/document-converter?from=txt&to=pdf', title: 'Text to PDF', shortDescription: 'Convert a plain text file to PDF.', icon: 'file-output' },
-  { id: 'docx-txt', toolId: 'document-converter', href: '/tools/document-converter?from=docx&to=txt', title: 'Word to Text', shortDescription: 'Extract plain text from a Word document.', icon: 'file-text' },
-  { id: 'png-jpeg', toolId: 'image-converter', href: '/tools/image-converter?from=png&to=jpeg', title: 'PNG to JPG', shortDescription: 'Convert PNG images to smaller JPGs.', icon: 'image-convert' },
-  { id: 'jpeg-png', toolId: 'image-converter', href: '/tools/image-converter?from=jpeg&to=png', title: 'JPG to PNG', shortDescription: 'Convert JPG to lossless PNG.', icon: 'image-convert' },
-  { id: 'any-webp', toolId: 'image-converter', href: '/tools/image-converter?from=any&to=webp', title: 'Image to WebP', shortDescription: 'Convert any image to modern WebP.', icon: 'image-convert' },
-  { id: 'webp-jpeg', toolId: 'image-converter', href: '/tools/image-converter?from=webp&to=jpeg', title: 'WebP to JPG', shortDescription: 'Convert WebP images to JPG.', icon: 'image-convert' },
 ];
 
 const TOOLS_BY_ID = new Map(TOOLS.map((tool) => [tool.id, tool]));
@@ -789,13 +732,10 @@ export function getListing(): { category: CategoryDef; entries: ListingEntry[] }
       const inCategory = TOOLS.filter((tool) => tool.category === category.id);
       const entries: ListingEntry[] = [];
 
-      // Live tools (with their variants) first, planned tools after as
-      // coming-soon cards, so every category's structure is visible.
+      // Live tools first, planned tools after as coming-soon cards, so every
+      // category's structure is visible.
       for (const tool of inCategory.filter((t) => t.status === 'live')) {
         entries.push({ kind: 'tool', tool });
-        for (const variant of TOOL_VARIANTS) {
-          if (variant.toolId === tool.id) entries.push({ kind: 'variant', variant });
-        }
       }
       for (const tool of inCategory.filter((t) => t.status === 'planned')) {
         entries.push({ kind: 'tool', tool });
@@ -807,52 +747,34 @@ export function getListing(): { category: CategoryDef; entries: ListingEntry[] }
 }
 
 /**
- * The launcher tiles for one section: its live tools, then the conversion
- * shortcuts that belong to it (a variant can appear in several sections, e.g.
- * "PDF to Word" under both PDF and Docs).
+ * The launcher tiles for one section: its own live tools, then tools from
+ * other sections that are also listed here (Document Converter under PDF).
+ * Each tool is one tile; its options (formats, modes) live inside the tool.
  */
 export function getCategoryTiles(categoryId: ToolCategoryId): ToolTile[] {
-  const tiles: ToolTile[] = [];
-  const variantTile = (variant: ToolVariant): ToolTile => ({
-    key: `variant:${variant.id}`,
-    href: variant.href,
-    title: variant.title,
-    description: variant.shortDescription,
-    icon: variant.icon,
+  const tile = (tool: ToolDef): ToolTile => ({
+    key: tool.id,
+    href: tool.href,
+    title: tool.title,
+    description: tool.shortDescription,
+    icon: tool.icon,
+    badge: tool.badges?.[0],
     categoryId,
   });
-  // Each tool is followed by its own shortcuts (Edit PDF → Sign, Fill)…
-  for (const tool of TOOLS) {
-    if (tool.status !== 'live' || tool.category !== categoryId) continue;
-    tiles.push({
-      key: tool.id,
-      href: tool.href,
-      title: tool.title,
-      description: tool.shortDescription,
-      icon: tool.icon,
-      badge: tool.badges?.[0],
-      categoryId,
-    });
-    for (const variant of TOOL_VARIANTS) {
-      if (variant.toolId === tool.id) tiles.push(variantTile(variant));
-    }
-  }
-  // …then shortcuts borrowed from other sections (PDF to Word under PDF).
-  for (const variant of TOOL_VARIANTS) {
-    const parent = TOOLS_BY_ID.get(variant.toolId);
-    if (!parent || parent.status !== 'live' || parent.category === categoryId) continue;
-    if (variant.alsoIn?.includes(categoryId)) tiles.push(variantTile(variant));
-  }
-  return tiles;
+  const live = TOOLS.filter((tool) => tool.status === 'live');
+  return [
+    ...live.filter((tool) => tool.category === categoryId).map(tile),
+    ...live.filter((tool) => tool.category !== categoryId && tool.alsoIn?.includes(categoryId)).map(tile),
+  ];
 }
 
-/** Every launcher tile once, for search. Variants keep their home section. */
+/** Every launcher tile once, for search. Cross-listed tools keep their home section. */
 export function getAllTiles(): ToolTile[] {
   const seen = new Set<string>();
   const tiles: ToolTile[] = [];
   for (const category of getSortedCategories()) {
     for (const tile of getCategoryTiles(category.id)) {
-      if (seen.has(tile.key)) continue;
+      if (seen.has(tile.key) || TOOLS_BY_ID.get(tile.key)?.category !== category.id) continue;
       seen.add(tile.key);
       tiles.push(tile);
     }

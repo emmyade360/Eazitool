@@ -38,7 +38,7 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
   images: {
     metaTitle: 'Free Image Tools Online | Compress, Resize, Convert Photos | Eazitool',
     metaDescription:
-      'Compress images to an exact KB size, resize, convert JPG/PNG/WebP/HEIC, upscale, make passport photos and digital signatures. Free, no signup.',
+      'Resize, enlarge or compress images to an exact KB size, convert between JPG, PNG, WebP and HEIC, and make passport photos and digital signatures. Free, no signup.',
     keywords: ['image tools online', 'compress image to 20kb', 'resize photo', 'jpg to png', 'passport photo maker'],
     heading: 'Free image tools',
     intro:
@@ -47,11 +47,11 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
       {
         question: 'How do I compress a photo to 20 KB or 50 KB for JAMB or NYSC?',
         answer:
-          'Open the Image Compressor, type the target size in KB and download. It searches for the best quality that still fits under the limit.',
+          'Open the Image Resizer, choose Compress to KB, pick the size the portal asks for and download. It keeps the best quality that still fits under the limit.',
       },
       {
         question: 'Can I convert iPhone HEIC photos?',
-        answer: 'Yes. The Image Converter accepts HEIC/HEIF and outputs JPG, PNG or WebP.',
+        answer: 'Yes. The Image Converter turns HEIC/HEIF photos into JPG, PNG, WebP or any other common format.',
       },
     ],
   },

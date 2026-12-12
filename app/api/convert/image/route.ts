@@ -12,6 +12,8 @@ import {
 import { attachmentDisposition } from '@/lib/http/content-disposition';
 import { SHARP_INPUT_OPTIONS, clampQuality } from '@/lib/image/server-limits';
 import { errorResponse } from '@/lib/http/errors';
+import { isSupportedImage } from '@/lib/image/formats';
+import { readableImageBuffer } from '@/lib/image/decode';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -42,36 +44,6 @@ const EXT: Record<string, string> = {
 
 
 
-function isHeicInput(file: File): boolean {
-  return file.type === 'image/heic' || /\.(heic|heif)$/i.test(file.name);
-}
-
-async function decodeHeicWithFallback(buffer: Buffer): Promise<Buffer> {
-  const convert = (await import('heic-convert')).default;
-
-  return Buffer.from(
-    await convert({
-      buffer,
-      format: 'PNG',
-    })
-  );
-}
-
-async function buildPipeline(buffer: Buffer, file: File) {
-  if (!isHeicInput(file)) {
-    return sharp(buffer, { ...SHARP_INPUT_OPTIONS, density: 150 });
-  }
-
-  try {
-    const nativePipeline = sharp(buffer, { ...SHARP_INPUT_OPTIONS, density: 150 });
-    await nativePipeline.metadata();
-    return nativePipeline;
-  } catch {}
-
-  const decoded = await decodeHeicWithFallback(buffer);
-  return sharp(decoded, SHARP_INPUT_OPTIONS);
-}
-
 export async function POST(req: NextRequest) {
 
   if (exceedsBodyLimit(req, BODY_LIMITS.media)) {
@@ -97,21 +69,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing file or target format' }, { status: 400 });
     }
 
-    const VALID_IMAGE_TYPES = new Set([
-      'image/jpeg', 'image/png', 'image/webp', 'image/avif',
-      'image/gif',  'image/tiff', 'image/heif', 'image/heic',
-      'image/svg+xml',
-    ]);
-    if (!VALID_IMAGE_TYPES.has(file.type)) {
-      return NextResponse.json({ error: 'Only image files are accepted (JPEG, PNG, WebP, AVIF, GIF, TIFF, HEIF, SVG).' }, { status: 415 });
+    if (!isSupportedImage(file)) {
+      return NextResponse.json({ error: 'Only image files are accepted (JPEG, PNG, WebP, AVIF, GIF, TIFF, HEIC/HEIF, SVG).' }, { status: 415 });
     }
 
     if (!MIME[to]) {
       return NextResponse.json({ error: `Unsupported output format: ${to}` }, { status: 400 });
     }
 
-    const buffer   = Buffer.from(await file.arrayBuffer());
-    let pipeline = await buildPipeline(buffer, file);
+    const buffer   = await readableImageBuffer(Buffer.from(await file.arrayBuffer()), file);
+    let pipeline = sharp(buffer, { ...SHARP_INPUT_OPTIONS, density: 150 });
 
     if (to === 'jpeg' || to === 'jpg') {
       pipeline = pipeline.jpeg({ quality, mozjpeg: true });

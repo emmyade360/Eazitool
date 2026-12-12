@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
@@ -13,15 +13,23 @@ type Format = typeof FORMATS[number];
 
 const LABELS: Record<Format, string> = {
   pdf: 'PDF',
-  docx: 'DOCX',
-  txt: 'TXT',
+  docx: 'Word',
+  txt: 'Text',
 };
 
-const ACCEPT_BY_FORMAT: Record<Format, string> = {
-  pdf: '.pdf',
-  docx: '.docx',
-  txt: '.txt',
-};
+const ACCEPT_ALL = '.pdf,.docx,.txt';
+
+/** The format of a picked file, so users can drop anything and just choose the target. */
+function detectFormat(file: File): Format | null {
+  const name = file.name.toLowerCase();
+  if (file.type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
+  if (name.endsWith('.docx') || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') return 'docx';
+  if (file.type === 'text/plain' || name.endsWith('.txt')) return 'txt';
+  return null;
+}
+
+/** What a file of each format is most often converted to. */
+const DEFAULT_TARGET: Record<Format, Format> = { pdf: 'docx', docx: 'pdf', txt: 'pdf' };
 
 const DEFAULT_MAX_UPLOAD_MB = 4;
 const MAX_UPLOAD_MB = Number.parseFloat(process.env.NEXT_PUBLIC_DOCUMENT_CONVERTER_MAX_MB ?? '') || DEFAULT_MAX_UPLOAD_MB;
@@ -29,11 +37,11 @@ const MAX_UPLOAD_BYTES = Math.floor(MAX_UPLOAD_MB * 1024 * 1024);
 
 const copy = {
   title: 'Document Converter',
-  subtitle: 'Convert PDF, DOCX, and TXT files online in a few clicks.',
+  subtitle: 'Convert between PDF, Word and text in any direction.',
   from: 'From',
   to: 'To',
   upload: 'Upload your file',
-  accepted: 'PDF, DOCX, and TXT files are supported',
+  accepted: 'PDF, Word (.docx) and text (.txt) files are supported',
   change: 'Click to change',
   button: 'Convert file',
   loading: 'Converting...',
@@ -42,7 +50,7 @@ const copy = {
   scanned:
     'This PDF is a scan (pictures of pages), so it has no text to edit. Each page was placed in the Word file as an image.',
   safeLimit: `Safe upload limit: ${MAX_UPLOAD_MB} MB per file.`,
-  acceptedWithLimit: `PDF, DOCX, and TXT files are supported up to ${MAX_UPLOAD_MB} MB.`,
+  acceptedWithLimit: `PDF, Word (.docx) and text (.txt) files up to ${MAX_UPLOAD_MB} MB.`,
 } as const;
 
 function DocumentConverterInner() {
@@ -60,7 +68,6 @@ function DocumentConverterInner() {
   const [reviewDocType, setReviewDocType] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const acceptedInput = useMemo(() => ACCEPT_BY_FORMAT[from], [from]);
   const isOversized = !!file && file.size > MAX_UPLOAD_BYTES;
 
   async function getErrorMessage(res: Response): Promise<string> {
@@ -156,13 +163,15 @@ function DocumentConverterInner() {
                       <button
                         key={format}
                         type="button"
+                        aria-pressed={from === format}
                         onClick={() => {
                           setFrom(format);
-                          if (format === to) {
-                            setTo(format === 'pdf' ? 'docx' : 'pdf');
+                          if (format === to) setTo(DEFAULT_TARGET[format]);
+                          // A file of another type no longer matches.
+                          if (file && detectFormat(file) !== format) {
+                            setFile(null);
+                            if (inputRef.current) inputRef.current.value = '';
                           }
-                          setFile(null);
-                          if (inputRef.current) inputRef.current.value = '';
                         }}
                         className={`rounded-xl border py-2.5 text-sm font-bold transition-all ${
                           from === format
@@ -184,6 +193,7 @@ function DocumentConverterInner() {
                         key={format}
                         type="button"
                         disabled={format === from}
+                        aria-pressed={to === format}
                         onClick={() => setTo(format)}
                         className={`rounded-xl border py-2.5 text-sm font-bold transition-all ${
                           to === format
@@ -208,7 +218,7 @@ function DocumentConverterInner() {
                 id="document-file-upload"
                 name="document-file-upload"
                 type="file"
-                accept={acceptedInput}
+                accept={ACCEPT_ALL}
                 className="hidden"
                 aria-label="Upload document"
                 onChange={(event) => {
@@ -220,6 +230,18 @@ function DocumentConverterInner() {
                       setError(`This file is ${Math.ceil(nextFile.size / (1024 * 1024))} MB. The safe upload limit is ${MAX_UPLOAD_MB} MB.`);
                       event.target.value = '';
                       return;
+                    }
+                    const detected = detectFormat(nextFile);
+                    if (!detected) {
+                      setFile(null);
+                      setDone(false);
+                      setError(`"${nextFile.name}" is not a PDF, Word (.docx) or text file.`);
+                      event.target.value = '';
+                      return;
+                    }
+                    if (detected !== from) {
+                      setFrom(detected);
+                      if (detected === to) setTo(DEFAULT_TARGET[detected]);
                     }
                     setFile(nextFile);
                     setDone(false);

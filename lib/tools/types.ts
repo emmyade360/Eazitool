@@ -40,24 +40,10 @@ export interface ToolDef {
   status: 'live' | 'planned';
   /** Surfaced first in search and on the home page. */
   popular?: boolean;
+  /** Other sections that also show this tool (Document Converter under PDF). */
+  alsoIn?: ToolCategoryId[];
   seo: ToolSeo;
   sitemap?: ToolSitemapConfig;
-}
-
-/**
- * A query-string preset of an existing tool (e.g. ?from=pdf&to=docx).
- * Listed in launchers but never given its own sitemap entry — the parent
- * tool's layout sets a canonical URL that variants would otherwise duplicate.
- */
-export interface ToolVariant {
-  id: string;
-  toolId: string;
-  href: string;
-  title: string;
-  shortDescription: string;
-  icon: IconKey;
-  /** Extra sections the shortcut also appears in, besides its tool's own. */
-  alsoIn?: ToolCategoryId[];
 }
 
 export interface CategoryDef {
@@ -73,7 +59,7 @@ export interface CategoryDef {
   description: string;
 }
 
-/** One launcher entry: a tool or a conversion shortcut. */
+/** One launcher entry for a tool, in its own section or one it is also listed in. */
 export interface ToolTile {
   key: string;
   href: string;
@@ -84,6 +70,4 @@ export interface ToolTile {
   categoryId: ToolCategoryId;
 }
 
-export type ListingEntry =
-  | { kind: 'tool'; tool: ToolDef }
-  | { kind: 'variant'; variant: ToolVariant };
+export type ListingEntry = { kind: 'tool'; tool: ToolDef };

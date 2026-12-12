@@ -13,7 +13,7 @@ function toolKey(documentType: string): string {
   if (match && getTool(match[1])) return match[1];
 
   // Legacy action prefixes that predate the registry.
-  if (documentType.startsWith('image-upscale')) return 'image-upscaler';
+  if (documentType.startsWith('image-upscale') || documentType.startsWith('image-compressor')) return 'image-resizer';
   if (documentType.startsWith('image-resize')) return 'image-resizer';
   if (documentType.startsWith('image-')) return 'image-converter';
   if (documentType.startsWith('document-')) return 'document-converter';

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   CATEGORIES,
   TOOLS,
-  TOOL_VARIANTS,
   getListing,
   getAllTiles,
   getCategoryIdForPath,
@@ -48,12 +47,6 @@ describe('registry integrity', () => {
     }
   });
 
-  it('attaches every variant to a real tool', () => {
-    for (const variant of TOOL_VARIANTS) {
-      expect(getTool(variant.toolId), variant.id).toBeDefined();
-    }
-  });
-
   it('gives every tool SEO copy and at least one FAQ', () => {
     for (const tool of TOOLS) {
       expect(tool.seo.metaTitle.length, tool.id).toBeGreaterThan(0);
@@ -71,14 +64,12 @@ describe('registry integrity', () => {
 });
 
 describe('derived views', () => {
-  it('includes every live tool in the sitemap and excludes variants', () => {
+  it('includes every live tool in the sitemap and no query-string pages', () => {
     const paths = getSitemapEntries().map((e) => e.path);
     for (const tool of TOOLS.filter((t) => t.status === 'live')) {
       expect(paths).toContain(tool.href);
     }
-    for (const variant of TOOL_VARIANTS) {
-      expect(paths).not.toContain(variant.href);
-    }
+    expect(paths.filter((path) => path.includes('?'))).toEqual([]);
   });
 
   it('covers the previously missing /roast-cv route', () => {
@@ -129,7 +120,7 @@ describe('toolMetadata', () => {
   it('builds an absolute title so the root template is not appended twice', () => {
     const meta = toolMetadata('image-resizer');
     expect(meta.title).toEqual({
-      absolute: 'Free Image Resizer Online | Resize Images to Exact Dimensions | Eazitool',
+      absolute: 'Free Image Resizer | Resize, Enlarge & Compress to 20KB, 50KB | Eazitool',
     });
   });
 
@@ -163,6 +154,8 @@ describe('sections (sidebar launcher)', () => {
       'flyer-maker',
       'application-pack',
       'sign-pdf', // merged into the PDF editor
+      'image-upscaler', // merged into the Image Resizer
+      'image-compressor', // merged into the Image Resizer
     ]) {
       expect(ids).not.toContain(gone);
     }
@@ -178,26 +171,35 @@ describe('sections (sidebar launcher)', () => {
     expect(pdf.some((k) => /sign|fill/.test(k))).toBe(false);
   });
 
-  it('lists every live tool in its own section exactly once', () => {
+  it('lists every live tool in its own section once, plus only the sections it is cross-listed in', () => {
     for (const tool of TOOLS.filter((t) => t.status === 'live')) {
-      const hits = CATEGORIES.flatMap((c) => getCategoryTiles(c.id)).filter((t) => t.key === tool.id);
-      expect(hits.length, tool.id).toBe(1);
-      expect(hits[0].categoryId).toBe(tool.category);
+      const sections = CATEGORIES.filter((c) => getCategoryTiles(c.id).some((t) => t.key === tool.id)).map((c) => c.id);
+      expect(sections.sort(), tool.id).toEqual([tool.category, ...(tool.alsoIn ?? [])].sort());
+      for (const id of sections) {
+        expect(getCategoryTiles(id).filter((t) => t.key === tool.id).length, `${tool.id} in ${id}`).toBe(1);
+      }
     }
   });
 
-  it('shows cross-listed shortcuts in both sections but only once in search', () => {
-    const pdfKeys = getCategoryTiles('pdf').map((t) => t.key);
-    const docKeys = getCategoryTiles('documents').map((t) => t.key);
-    expect(pdfKeys).toContain('variant:pdf-docx');
-    expect(docKeys).toContain('variant:pdf-docx');
+  it('has one tile per tool: formats and modes live inside the tools, not as extra tiles', () => {
+    expect(getCategoryTiles('images').map((t) => t.key)).toEqual(['image-converter', 'image-resizer', 'signature-maker', 'passport-photo']);
+    expect(getCategoryTiles('documents').map((t) => t.key)).toEqual(['document-converter', 'document-scanner']);
+    expect(getCategoryTiles('pdf').map((t) => t.key)).toEqual(['pdf-editor', 'pdf-merge', 'pdf-split', 'pdf-compress', 'document-converter']);
+    for (const tile of getAllTiles()) {
+      expect(tile.href, tile.key).not.toContain('?');
+    }
+  });
+
+  it('shows the cross-listed Document Converter under PDF and Docs but only once in search', () => {
+    expect(getCategoryTiles('pdf').map((t) => t.key)).toContain('document-converter');
     const all = getAllTiles().map((t) => t.key);
     expect(new Set(all).size).toBe(all.length);
+    expect(getAllTiles().find((t) => t.key === 'document-converter')!.categoryId).toBe('documents');
   });
 
   it('highlights the right section for tool pages, query variants and hub pages', () => {
     expect(getCategoryIdForPath('/tools/pdf-editor')).toBe('pdf');
-    expect(getCategoryIdForPath('/tools/image-upscaler')).toBe('images');
+    expect(getCategoryIdForPath('/tools/image-resizer')).toBe('images');
     expect(getCategoryIdForPath('/tools/document-converter')).toBe('documents');
     expect(getCategoryIdForPath('/roast-cv')).toBe('cv');
     expect(getCategoryIdForPath('/pdf-tools')).toBe('pdf');
@@ -210,7 +212,12 @@ describe('sections (sidebar launcher)', () => {
     expect(searchTiles('sign pdf')[0].key).toBe('pdf-editor');
     expect(searchTiles('fill form')[0].key).toBe('pdf-editor');
     expect(searchTiles('passport').map((t) => t.key)).toContain('passport-photo');
-    expect(searchTiles('JPG').map((t) => t.key)).toContain('variant:jpeg-png');
+    expect(searchTiles('png to jpg')[0].key).toBe('image-converter');
+    expect(searchTiles('heic to jpg')[0].key).toBe('image-converter');
+    expect(searchTiles('compress image to 50kb')[0].key).toBe('image-resizer');
+    expect(searchTiles('enlarge image')[0].key).toBe('image-resizer');
+    expect(searchTiles('pdf to word')[0].key).toBe('document-converter');
+    expect(searchTiles('word to pdf')[0].key).toBe('document-converter');
     expect(searchTiles('zzzz-no-such-tool')).toEqual([]);
     expect(searchTiles('   ').length).toBe(getAllTiles().length);
   });

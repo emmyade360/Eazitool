@@ -17,6 +17,9 @@ const RETIRED_TOOLS: Record<string, string> = {
   "flyer-maker": "/image-tools",
   // Merged into the PDF editor, which opens with its signature tool.
   "sign-pdf": "/tools/pdf-editor?tool=sign",
+  // Merged into the Image Resizer, which opens on the matching tab.
+  "image-upscaler": "/tools/image-resizer?mode=enlarge",
+  "image-compressor": "/tools/image-resizer?mode=compress",
 };
 
 const nextConfig: NextConfig = {

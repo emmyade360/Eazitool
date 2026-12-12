@@ -12,6 +12,8 @@ import {
 import { attachmentDisposition } from '@/lib/http/content-disposition';
 import { SHARP_INPUT_OPTIONS, clampQuality, outputSizeError } from '@/lib/image/server-limits';
 import { errorResponse } from '@/lib/http/errors';
+import { isSupportedImage } from '@/lib/image/formats';
+import { readableImageBuffer } from '@/lib/image/decode';
 
 export const maxDuration = 60;
 
@@ -30,11 +32,6 @@ const EXT: Record<string, string> = {
   webp: 'webp',
   avif: 'avif',
 };
-
-const VALID_INPUT_TYPES = new Set([
-  'image/jpeg', 'image/png', 'image/webp', 'image/avif',
-  'image/tiff', 'image/heif', 'image/heic',
-]);
 
 
 export async function POST(req: NextRequest) {
@@ -62,9 +59,9 @@ export async function POST(req: NextRequest) {
     if (!file) {
       return NextResponse.json({ error: 'No file provided.' }, { status: 400 });
     }
-    if (!VALID_INPUT_TYPES.has(file.type)) {
+    if (!isSupportedImage(file)) {
       return NextResponse.json(
-        { error: 'Only JPEG, PNG, WebP, AVIF, TIFF, or HEIF images are accepted.' },
+        { error: 'Please upload a JPEG, PNG, WebP, AVIF, GIF, TIFF, HEIC or SVG image.' },
         { status: 415 }
       );
     }
@@ -75,7 +72,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Unsupported output format: ${format}` }, { status: 400 });
     }
 
-    const buffer   = Buffer.from(await file.arrayBuffer());
+    const buffer   = await readableImageBuffer(Buffer.from(await file.arrayBuffer()), file);
     const meta     = await sharp(buffer, SHARP_INPUT_OPTIONS).metadata();
     const origW    = meta.width  ?? 0;
     const origH    = meta.height ?? 0;
