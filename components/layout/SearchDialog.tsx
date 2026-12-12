@@ -52,7 +52,7 @@ function SearchBody({ onClose }: { onClose: () => void }) {
               go(results[activeIndex].href);
             }
           }}
-          placeholder="Search tools — e.g. edit pdf, compress, passport"
+          placeholder="Search tools — e.g. edit pdf, compress to 50kb, heic to jpg"
           aria-label="Search tools"
           aria-controls="ez-search-results"
           aria-activedescendant={results[activeIndex] ? `ez-search-${activeIndex}` : undefined}

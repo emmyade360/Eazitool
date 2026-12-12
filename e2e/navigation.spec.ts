@@ -3,12 +3,12 @@ import { expect, test } from '@playwright/test';
 /** Site chrome: sidebar sections, tool launchers, search, mobile tabs, redirects. */
 
 test.describe('desktop sidebar', () => {
-  test('lists exactly the five sections, without the retired ones', async ({ page }) => {
+  test('lists exactly the four sections, without the retired ones', async ({ page }) => {
     await page.goto('/');
     const sidebar = page.getByRole('complementary', { name: 'Tool sections' });
     const sections = sidebar.locator('button[data-category]');
-    await expect(sections).toHaveText([/PDF Tools/, /Image Tools/, /Document Tools/, /CV & Jobs/, /Job Safety/]);
-    for (const gone of ['Career & Student Tools', 'Legal & Official Documents', 'Business Documents', 'Guided Packs']) {
+    await expect(sections).toHaveText([/PDF Tools/, /Image Tools/, /Document Tools/, /CV & Jobs/]);
+    for (const gone of ['Career & Student Tools', 'Legal & Official Documents', 'Business Documents', 'Guided Packs', 'Job Safety']) {
       await expect(page.getByText(gone)).toHaveCount(0);
     }
   });
@@ -38,7 +38,7 @@ test.describe('desktop sidebar', () => {
     await page.locator('button[data-category="images"]').click();
     await expect(page.getByRole('dialog', { name: 'PDF Tools' })).toBeHidden();
     const images = page.getByRole('dialog', { name: 'Image Tools' });
-    await expect(images.getByRole('link', { name: /Passport/ })).toBeVisible();
+    await expect(images.getByRole('link', { name: /Image Resizer/ })).toBeVisible();
     await page.mouse.click(1200, 600);
     await expect(images).toBeHidden();
   });
@@ -95,6 +95,12 @@ test.describe('retired and merged tools', () => {
     ['/tools/sign-pdf', /\/tools\/pdf-editor\?tool=sign$/],
     ['/tools/image-compressor', /\/tools\/image-resizer\?mode=compress$/],
     ['/tools/image-upscaler', /\/tools\/image-resizer\?mode=enlarge$/],
+    ['/tools/signature-maker', /\/tools\/pdf-editor\?tool=sign$/],
+    ['/tools/passport-photo', /\/tools\/image-resizer$/],
+    ['/tools/scam-checker', /\/tools$/],
+    ['/tools/verify-employer', /\/tools$/],
+    ['/tools/job-offer-checklist', /\/tools$/],
+    ['/job-safety-tools', /\/tools$/],
   ] as const) {
     test(`${from} redirects`, async ({ page }) => {
       const response = await page.goto(from);
@@ -112,11 +118,13 @@ test('section hub pages are indexable pages with their tools and schema', async 
   expect(schemas.some((s) => s.includes('"BreadcrumbList"'))).toBe(true);
   expect(schemas.some((s) => s.includes('"ItemList"'))).toBe(true);
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
-  for (const hub of ['/pdf-tools', '/image-tools', '/document-tools', '/cv-tools', '/job-safety-tools', '/tools/pdf-editor']) {
+  for (const hub of ['/pdf-tools', '/image-tools', '/document-tools', '/cv-tools', '/tools/pdf-editor']) {
     expect(sitemap).toContain(hub);
   }
   expect(sitemap).not.toContain('invoice-generator');
-  expect(sitemap).not.toContain('sign-pdf');
+  for (const gone of ['sign-pdf', 'job-safety', 'scam-checker', 'signature-maker', 'passport-photo']) {
+    expect(sitemap).not.toContain(gone);
+  }
 });
 
 test.describe('mobile', () => {
@@ -139,7 +147,7 @@ test.describe('mobile', () => {
     await page.getByRole('navigation', { name: 'Tool sections' }).getByRole('button', { name: 'More' }).click();
     const more = page.getByRole('dialog', { name: 'More' });
     await expect(more.getByRole('region', { name: 'CV & Jobs' })).toBeVisible();
-    await expect(more.getByRole('region', { name: 'Job Safety' })).toBeVisible();
+    await expect(more.getByRole('region', { name: 'Job Safety' })).toHaveCount(0);
     await expect(more.getByRole('link', { name: 'Privacy' })).toBeVisible();
   });
 

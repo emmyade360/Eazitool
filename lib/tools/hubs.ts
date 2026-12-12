@@ -38,11 +38,11 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
   images: {
     metaTitle: 'Free Image Tools Online | Compress, Resize, Convert Photos | Eazitool',
     metaDescription:
-      'Resize, enlarge or compress images to an exact KB size, convert between JPG, PNG, WebP and HEIC, and make passport photos and digital signatures. Free, no signup.',
-    keywords: ['image tools online', 'compress image to 20kb', 'resize photo', 'jpg to png', 'passport photo maker'],
+      'Resize, enlarge or compress images to an exact KB size, and convert between JPG, PNG, WebP, HEIC and more. Free, no signup.',
+    keywords: ['image tools online', 'compress image to 20kb', 'resize photo', 'jpg to png', 'heic to jpg'],
     heading: 'Free image tools',
     intro:
-      'Get photos ready for exam portals, visa forms and websites: hit an exact file size, change dimensions, convert formats, enlarge small images and make passport photos and transparent signatures.',
+      'Get photos ready for exam portals, visa forms and websites: hit an exact file size, change dimensions, convert formats and enlarge small images.',
     faqs: [
       {
         question: 'How do I compress a photo to 20 KB or 50 KB for JAMB or NYSC?',
@@ -83,22 +83,6 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
       {
         question: 'Are these CV tools really free?',
         answer: 'Yes. No signup, no watermark and no paywall on downloads.',
-      },
-    ],
-  },
-  'job-safety': {
-    metaTitle: 'Job Scam Checker & Employer Verification Tools | Eazitool',
-    metaDescription:
-      'Check a job offer or recruiter message for scam signs, verify an employer and go through a pre-acceptance checklist before you pay or share documents.',
-    keywords: ['job scam checker', 'fake job offer nigeria', 'verify employer', 'recruitment scam'],
-    heading: 'Job safety tools',
-    intro:
-      'Fake job offers cost applicants money and personal data. Paste a message to check it for known scam patterns, verify the company behind it and walk through the checks to do before accepting.',
-    faqs: [
-      {
-        question: 'Should I ever pay to get a job?',
-        answer:
-          'No. Requests for "processing", "training" or "medical" fees before you start are the most common sign of a recruitment scam.',
       },
     ],
   },

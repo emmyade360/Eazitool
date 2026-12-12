@@ -39,11 +39,11 @@ test.describe('sections list one tile per tool', () => {
     await page.goto('/');
     await page.locator('button[data-category="images"]').click();
     const flyout = page.getByRole('dialog', { name: 'Image Tools' });
-    await expect(flyout.locator('[data-tile]')).toHaveCount(4);
-    for (const name of ['Image Converter', 'Image Resizer', 'Signature Maker', 'Passport Photo']) {
+    await expect(flyout.locator('[data-tile]')).toHaveCount(2);
+    for (const name of ['Image Converter', 'Image Resizer']) {
       await expect(flyout.getByRole('link', { name: new RegExp(name) })).toBeVisible();
     }
-    await expect(flyout.getByRole('link', { name: /PNG to JPG|WebP to JPG|Image to WebP|Compressor|Enlarger/ })).toHaveCount(0);
+    await expect(flyout.getByRole('link', { name: /PNG to JPG|WebP to JPG|Image to WebP|Compressor|Enlarger|Signature Maker|Passport Photo/ })).toHaveCount(0);
   });
 
   test('Document Tools shows one converter, not per-pair shortcuts', async ({ page }) => {

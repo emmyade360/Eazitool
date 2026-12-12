@@ -20,6 +20,19 @@ const RETIRED_TOOLS: Record<string, string> = {
   // Merged into the Image Resizer, which opens on the matching tab.
   "image-upscaler": "/tools/image-resizer?mode=enlarge",
   "image-compressor": "/tools/image-resizer?mode=compress",
+  // Retired: drawn signatures live in the PDF editor's Sign tool, photo sizing
+  // in the Image Resizer.
+  "signature-maker": "/tools/pdf-editor?tool=sign",
+  "passport-photo": "/tools/image-resizer",
+  // The Job Safety section was removed.
+  "job-offer-checklist": "/tools",
+  "scam-checker": "/tools",
+  "verify-employer": "/tools",
+};
+
+// Retired section hub pages.
+const RETIRED_HUBS: Record<string, string> = {
+  "/job-safety-tools": "/tools",
 };
 
 const nextConfig: NextConfig = {
@@ -53,12 +66,18 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["groq-sdk", "lucide-react"],
   },
 
-  redirects: async () =>
-    Object.entries(RETIRED_TOOLS).map(([slug, destination]) => ({
+  redirects: async () => [
+    ...Object.entries(RETIRED_TOOLS).map(([slug, destination]) => ({
       source: `/tools/${slug}`,
       destination,
       permanent: true,
     })),
+    ...Object.entries(RETIRED_HUBS).map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: true,
+    })),
+  ],
 
   headers: async () => [
     {

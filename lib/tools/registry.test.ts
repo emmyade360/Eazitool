@@ -134,8 +134,8 @@ describe('toolMetadata', () => {
 });
 
 describe('sections (sidebar launcher)', () => {
-  it('has exactly the PDF, Image, Docs, CV and Job Safety sections, in that order', () => {
-    expect(getSortedCategories().map((c) => c.id)).toEqual(['pdf', 'images', 'documents', 'cv', 'job-safety']);
+  it('has exactly the PDF, Image, Docs and CV sections, in that order', () => {
+    expect(getSortedCategories().map((c) => c.id)).toEqual(['pdf', 'images', 'documents', 'cv']);
   });
 
   it('no longer contains the retired career, legal, business or pack tools', () => {
@@ -156,6 +156,11 @@ describe('sections (sidebar launcher)', () => {
       'sign-pdf', // merged into the PDF editor
       'image-upscaler', // merged into the Image Resizer
       'image-compressor', // merged into the Image Resizer
+      'signature-maker',
+      'passport-photo',
+      'job-offer-checklist', // Job Safety section removed
+      'scam-checker',
+      'verify-employer',
     ]) {
       expect(ids).not.toContain(gone);
     }
@@ -182,7 +187,7 @@ describe('sections (sidebar launcher)', () => {
   });
 
   it('has one tile per tool: formats and modes live inside the tools, not as extra tiles', () => {
-    expect(getCategoryTiles('images').map((t) => t.key)).toEqual(['image-converter', 'image-resizer', 'signature-maker', 'passport-photo']);
+    expect(getCategoryTiles('images').map((t) => t.key)).toEqual(['image-converter', 'image-resizer']);
     expect(getCategoryTiles('documents').map((t) => t.key)).toEqual(['document-converter', 'document-scanner']);
     expect(getCategoryTiles('pdf').map((t) => t.key)).toEqual(['pdf-editor', 'pdf-merge', 'pdf-split', 'pdf-compress', 'document-converter']);
     for (const tile of getAllTiles()) {
@@ -211,7 +216,7 @@ describe('sections (sidebar launcher)', () => {
     expect(searchTiles('edit pdf')[0].key).toBe('pdf-editor');
     expect(searchTiles('sign pdf')[0].key).toBe('pdf-editor');
     expect(searchTiles('fill form')[0].key).toBe('pdf-editor');
-    expect(searchTiles('passport').map((t) => t.key)).toContain('passport-photo');
+    expect(searchTiles('passport')[0].key).toBe('image-resizer');
     expect(searchTiles('png to jpg')[0].key).toBe('image-converter');
     expect(searchTiles('heic to jpg')[0].key).toBe('image-converter');
     expect(searchTiles('compress image to 50kb')[0].key).toBe('image-resizer');
@@ -224,6 +229,6 @@ describe('sections (sidebar launcher)', () => {
 
   it('puts each hub page in the sitemap with a unique path', () => {
     const paths = getHubSitemapEntries().map((e) => e.path);
-    expect(paths).toEqual(['/pdf-tools', '/image-tools', '/document-tools', '/cv-tools', '/job-safety-tools']);
+    expect(paths).toEqual(['/pdf-tools', '/image-tools', '/document-tools', '/cv-tools']);
   });
 });

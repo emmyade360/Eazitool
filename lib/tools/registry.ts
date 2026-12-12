@@ -31,7 +31,7 @@ export const CATEGORIES: CategoryDef[] = [
     color: 'emerald',
     order: 2,
     hubHref: '/image-tools',
-    description: 'Compress, resize, convert and upscale photos — passport photos and signatures too.',
+    description: 'Convert, resize, enlarge and compress photos to an exact KB size.',
   },
   {
     id: 'documents',
@@ -52,16 +52,6 @@ export const CATEGORIES: CategoryDef[] = [
     order: 4,
     hubHref: '/cv-tools',
     description: 'Build an ATS-ready CV, get it reviewed, tailor it to a job and write the cover letter.',
-  },
-  {
-    id: 'job-safety',
-    label: 'Job Safety',
-    shortLabel: 'Safety',
-    icon: 'cat-safety',
-    color: 'amber',
-    order: 5,
-    hubHref: '/job-safety-tools',
-    description: 'Check job offers, recruiters and employers for the signs of a scam before you pay or share anything.',
   },
 ];
 
@@ -124,7 +114,7 @@ export const TOOLS: ToolDef[] = [
             'There is no upload limit because nothing is uploaded. Very large files (hundreds of pages) depend on your device memory; pages are drawn only as you scroll to keep it fast on phones.',
         },
       ],
-      relatedToolIds: ['pdf-merge', 'pdf-compress', 'signature-maker'],
+      relatedToolIds: ['pdf-merge', 'pdf-compress', 'document-converter'],
     },
   },
   {
@@ -308,7 +298,7 @@ export const TOOLS: ToolDef[] = [
             'Converting to PNG or TIFF is lossless. Converting to JPG, WebP, AVIF or HEIF re-compresses the image, so quality drops slightly — raise the quality setting if it matters.',
         },
       ],
-      relatedToolIds: ['image-resizer', 'passport-photo'],
+      relatedToolIds: ['image-resizer', 'pdf-compress'],
     },
   },
   {
@@ -365,124 +355,7 @@ export const TOOLS: ToolDef[] = [
             'Compress to KB runs entirely in your browser, so the photo never leaves your device. Resize and Enlarge process the image on our server only to produce your download and do not keep it.',
         },
       ],
-      relatedToolIds: ['image-converter', 'passport-photo', 'signature-maker'],
-    },
-  },
-  {
-    id: 'signature-maker',
-    href: '/tools/signature-maker',
-    category: 'images',
-    title: 'Signature Maker',
-    shortDescription: 'Draw your signature and export it at the size portals accept.',
-    runtime: 'client',
-    badges: ['NEW'],
-    icon: 'pen-tool',
-    status: 'live',
-    seo: {
-      metaTitle: 'Free Online Signature Maker | Draw & Download for JAMB, NYSC | Eazitool',
-      metaDescription:
-        'Draw your signature, then download it as a clean JPEG or PNG under 20KB or 50KB for JAMB, NYSC, bank and job application portals. Runs offline in your browser.',
-      keywords: [
-        'signature maker online',
-        'draw signature for jamb',
-        'signature for nysc portal',
-        'scan signature online free',
-        'signature 20kb jpeg',
-        'e-signature drawing tool',
-      ],
-      overview:
-        'Many Nigerian portals ask for an image of your signature within a tight size range — commonly 10KB to 50KB. Instead of photographing paper and fighting shadows, draw your signature here with your finger or mouse, trim it automatically, and export a clean image that fits the required size. Nothing is uploaded.',
-      faqs: [
-        {
-          question: 'What signature size do JAMB and NYSC accept?',
-          answer:
-            'Requirements vary by portal and year, but most ask for a JPEG between about 10KB and 50KB. Check the exact figure on the portal, pick that target here, and the export will fit it.',
-        },
-        {
-          question: 'Can I get a transparent background?',
-          answer:
-            'Yes — choose PNG for a transparent background, or JPEG for a white background, which is what most registration portals expect.',
-        },
-      ],
-      relatedToolIds: ['image-resizer', 'passport-photo'],
-    },
-  },
-  {
-    id: 'job-offer-checklist',
-    href: '/tools/job-offer-checklist',
-    category: 'job-safety',
-    title: 'Job Offer Safety Checklist',
-    shortDescription: 'Score a job offer against common scam warning signs.',
-    runtime: 'client',
-    icon: 'clipboard-check',
-    status: 'live',
-    seo: {
-      metaTitle: 'Is This Job Offer Legit? Free Job Scam Checklist | Eazitool',
-      metaDescription:
-        'Answer quick questions about a job offer — fees, interviews, contact channels — and get a risk score with clear advice. Free and works offline.',
-      keywords: ['job scam checklist', 'is this job offer legit', 'fake job offer signs nigeria'],
-      overview:
-        'A guided checklist that scores a job offer against the warning signs used in real recruitment scams — upfront fees, WhatsApp-only contact, no interview — and tells you what to verify before responding.',
-      faqs: [
-        {
-          question: 'What is the biggest sign a job offer is a scam?',
-          answer:
-            'Any request for money — registration, training, medical or courier fees. Legitimate employers do not charge you to be hired.',
-        },
-      ],
-      relatedToolIds: ['scam-checker', 'verify-employer'],
-    },
-  },
-  {
-    id: 'scam-checker',
-    href: '/tools/scam-checker',
-    category: 'job-safety',
-    title: 'Scam Message Checker',
-    shortDescription: 'Paste a suspicious message and get an instant risk verdict.',
-    runtime: 'hybrid',
-    icon: 'shield-alert',
-    status: 'live',
-    seo: {
-      metaTitle: 'Job Scam Message Checker | Paste & Verify Suspicious Offers | Eazitool',
-      metaDescription:
-        'Paste a suspicious job message to see the scam signals it contains, with your personal information hidden on your device before any analysis. Free.',
-      keywords: ['job scam checker', 'check scam message', 'fake recruitment message nigeria'],
-      overview:
-        'Paste any suspicious job or recruitment message. Your personal details are redacted on your device first, then the message is scored against known scam patterns with a plain-language explanation of what was found.',
-      faqs: [
-        {
-          question: 'Is my message kept private?',
-          answer:
-            'Personal information like phone numbers, account numbers and names is hidden on your device before any analysis, and messages are never stored.',
-        },
-      ],
-      relatedToolIds: ['job-offer-checklist', 'verify-employer'],
-    },
-  },
-  {
-    id: 'verify-employer',
-    href: '/tools/verify-employer',
-    category: 'job-safety',
-    title: 'Employer Website Checker',
-    shortDescription: 'Check whether a careers link looks like the official site.',
-    runtime: 'client',
-    icon: 'badge-check',
-    status: 'live',
-    seo: {
-      metaTitle: 'Employer Website Checker | Spot Fake Careers Portals | Eazitool',
-      metaDescription:
-        'Paste a job link to check for lookalike domains, misleading subdomains and other signs of a fake careers portal, with steps to verify the real site.',
-      keywords: ['fake recruitment website check', 'verify company website', 'fake careers portal nigeria'],
-      overview:
-        'Scammers imitate well-known employers with lookalike web addresses. Paste a link to check for the patterns they use — brand names buried in subdomains, misspelt domains, suspicious endings — plus steps to find the official site yourself.',
-      faqs: [
-        {
-          question: 'Can this tell me a site is definitely fake?',
-          answer:
-            'No tool can. It flags suspicious patterns and shows you how to verify the official domain independently before entering any details.',
-        },
-      ],
-      relatedToolIds: ['scam-checker', 'job-offer-checklist'],
+      relatedToolIds: ['image-converter', 'document-scanner', 'pdf-compress'],
     },
   },
   {
@@ -612,32 +485,6 @@ export const TOOLS: ToolDef[] = [
         },
       ],
       relatedToolIds: ['pdf-merge', 'document-scanner'],
-    },
-  },
-  {
-    id: 'passport-photo',
-    href: '/tools/passport-photo',
-    category: 'images',
-    title: 'Passport Photo Maker',
-    shortDescription: 'Crop photos to NYSC, JAMB, ICAO and visa photo sizes.',
-    runtime: 'client',
-    icon: 'id-card',
-    status: 'live',
-    seo: {
-      metaTitle: 'Passport Photo Maker Online | NYSC, JAMB & Visa Sizes | Eazitool',
-      metaDescription:
-        'Crop a photo to exact passport sizes — Nigerian, ICAO 35×45mm, US 2×2in and more — with a face guide and correct print resolution. Free, in your browser.',
-      keywords: ['passport photo maker online', 'nysc passport photo', 'jamb passport photograph', '35x45 photo'],
-      overview:
-        'Crop any photo to the exact passport dimensions a portal or embassy demands, with a face-position guide and output at true print resolution — then compress it to the required file size.',
-      faqs: [
-        {
-          question: 'Which photo sizes are supported?',
-          answer:
-            'Common presets including the ICAO 35×45mm standard, US 2×2 inches, and the square formats Nigerian portals like JAMB and NYSC accept, plus custom sizes.',
-        },
-      ],
-      relatedToolIds: ['image-resizer', 'image-converter'],
     },
   },
   {

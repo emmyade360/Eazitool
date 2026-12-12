@@ -8,7 +8,6 @@ export const ICON_KEYS = [
   'cat-image',
   'cat-docs',
   'cat-cv',
-  'cat-safety',
   'file-pen',
   'combine',
   'scissors',
@@ -23,15 +22,10 @@ export const ICON_KEYS = [
   'scaling',
   'zoom-in',
   'minimize',
-  'pen-tool',
-  'id-card',
   'file-user',
   'flame',
   'wand',
   'mail',
-  'shield-alert',
-  'badge-check',
-  'clipboard-check',
 ] as const;
 
 export type IconKey = (typeof ICON_KEYS)[number];

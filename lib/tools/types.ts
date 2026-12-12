@@ -3,14 +3,14 @@ import type { IconKey } from './icon-keys';
 
 export type { IconKey } from './icon-keys';
 
-export type ToolCategoryId = 'pdf' | 'images' | 'documents' | 'cv' | 'job-safety';
+export type ToolCategoryId = 'pdf' | 'images' | 'documents' | 'cv';
 
 /** `hybrid` works offline but produces a richer result when online. */
 export type ToolRuntime = 'client' | 'server' | 'hybrid';
 
 export type ToolBadge = 'AI' | 'NEW' | 'BETA' | 'ROAST';
 
-export type CategoryColor = 'blue' | 'violet' | 'emerald' | 'amber' | 'rose';
+export type CategoryColor = 'blue' | 'violet' | 'emerald' | 'rose';
 
 export interface ToolSeo {
   metaTitle: string;

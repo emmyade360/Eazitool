@@ -50,12 +50,9 @@ export default function PrivacyPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900">AI processing</h2>
             <p className="text-sm leading-7 text-slate-600">
-              Some tools (the CV builder, Roast My CV, and the optional plain-language explanation in
-              the Scam Message Checker) send text to a third-party AI provider (Groq) to generate
-              their output. For the Scam Message Checker, personal information such as phone numbers,
-              account numbers and names is hidden in your browser before anything is sent, and you can
-              review exactly what will be shared. We do not store these requests, and request contents
-              are not written to our logs.
+              Some tools (the CV builder, Roast My CV, CV Tailor and the cover letter generator) send text to a
+              third-party AI provider (Groq) to generate their output. We do not store these
+              requests, and request contents are not written to our logs.
             </p>
             <p className="text-sm leading-7 text-slate-600">
               Tools marked &quot;Works offline&quot; process everything on your device — nothing is

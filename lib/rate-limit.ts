@@ -174,7 +174,6 @@ export const RATE_LIMITS = {
   cv: { key: 'cv', windowMs: 10 * 60 * 1000, max: 20 },
   applicationLetter: { key: 'application-letter', windowMs: 10 * 60 * 1000, max: 10 },
   media: { key: 'media', windowMs: 10 * 60 * 1000, max: 30 },
-  safety: { key: 'safety', windowMs: 10 * 60 * 1000, max: 10 },
   adminLogin: { key: 'admin-login', windowMs: 15 * 60 * 1000, max: 5 },
 } as const satisfies Record<string, RateLimitRule>;
 
@@ -185,6 +184,5 @@ export const BODY_LIMITS = {
   applicationLetter: 48 * 1024,
   roastCv: 10 * 1024 * 1024,
   media: 15 * 1024 * 1024,
-  safety: 8 * 1024,
   adminLogin: 1024,
 } as const;
