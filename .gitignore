@@ -49,3 +49,9 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# pdf.js decoder assets, copied from node_modules by scripts/sync-pdf-worker.mjs
+/public/pdf/wasm/
+/public/pdf/cmaps/
+/public/pdf/standard_fonts/
+/public/pdf/iccs/

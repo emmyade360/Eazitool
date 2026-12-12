@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { CATEGORY_TONES, ToolIcon } from "@/components/icons";
+import { ToolIcon } from "@/components/icons";
+import { TONES } from "@/components/ui/tones";
 import { ToolTileGrid } from "@/components/layout/ToolTileGrid";
 import { getCategoryTiles, getSortedCategories } from "@/lib/tools/registry";
 
@@ -23,7 +24,7 @@ export default function ToolsPage() {
                 href={`#${category.id}`}
                 className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300"
               >
-                <ToolIcon name={category.icon} className={`h-4 w-4 ${CATEGORY_TONES[category.color].text}`} />
+                <ToolIcon name={category.icon} className={`h-4 w-4 ${TONES[category.color].text}`} />
                 {category.label}
               </a>
             ))}
@@ -42,7 +43,7 @@ export default function ToolsPage() {
                 </div>
                 <Link
                   href={category.hubHref}
-                  className={`hidden shrink-0 items-center gap-1 text-sm font-semibold sm:flex ${CATEGORY_TONES[category.color].text}`}
+                  className={`hidden shrink-0 items-center gap-1 text-sm font-semibold sm:flex ${TONES[category.color].text}`}
                 >
                   Section page <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>

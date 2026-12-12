@@ -30,13 +30,13 @@ test('PDF Compressor detects text and produces a valid smaller-or-equal PDF', as
   const link = page.getByRole('link', { name: /Download .*_compressed\.pdf/ });
   await expect(link).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('text still selectable')).toBeVisible();
-  // The review prompt currently opens over the result and must be dismissed
-  // before the download link can be used (to be moved after download in Phase 1).
-  await page.getByRole('button', { name: 'Skip' }).click();
+  // The rating prompt waits until after the download, so the link is usable.
+  await expect(page.getByText('How would you rate this tool?')).toBeHidden();
 
   const downloadPromise = page.waitForEvent('download');
   await link.click();
   const data = await readFile((await (await downloadPromise).path())!);
+  await expect(page.getByText('How would you rate this tool?')).toBeVisible();
   expect(data.subarray(0, 5).toString()).toBe('%PDF-');
   const text = (await extractPdfText(new Uint8Array(data))).flatMap((p) => p.runs.map((r) => r.text)).join(' ');
   expect(text).toContain('Adéọlá Ògúnlẹ́yẹ');

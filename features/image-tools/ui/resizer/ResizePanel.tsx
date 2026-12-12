@@ -2,9 +2,14 @@
 
 import { useState } from 'react';
 import { Link2, Link2Off } from 'lucide-react';
-import { Spinner } from '@/components/ui/Spinner';
-import { baseName } from '../../formats';
-import { OptionGroup, QualitySlider, Section, postForImage, type ImageResult, type PickedImage } from '../parts';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { inputClass } from '@/components/ui/Field';
+import { OptionGroup } from '@/components/ui/OptionGroup';
+import { useTone } from '@/components/ui/ToneProvider';
+import { QualitySlider } from '@/components/ui/Slider';
+import { baseName } from '@/lib/format';
+import { postForImage, type ImageResult, type PickedImage } from '../parts';
 
 type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff';
 type Fit = 'cover' | 'contain' | 'fill';
@@ -31,9 +36,6 @@ export function defaultOutputFormat(picked: PickedImage | null): OutputFormat {
   if (format === 'gif' || format === 'svg') return 'png';
   return 'jpeg';
 }
-
-const inputClass =
-  'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100';
 
 export function ResizePanel({
   picked,
@@ -94,6 +96,8 @@ export function ResizePanel({
   // Proportional sizes are exact as typed; otherwise the chosen fit decides.
   const effectiveFit: Fit | 'inside' = !both ? 'inside' : locked || unit === 'percent' ? 'fill' : fit;
 
+  const tone = useTone();
+
   async function run() {
     if (!size) {
       onError(unit === 'percent' ? 'This image’s size can’t be read in the browser. Enter the width or height in pixels instead.' : 'Enter a width or a height.');
@@ -121,7 +125,7 @@ export function ResizePanel({
 
   return (
     <div className="space-y-4">
-      <Section
+      <Card
         title="New size"
         aside={
           <OptionGroup
@@ -147,7 +151,7 @@ export function ResizePanel({
               onClick={() => setLocked((v) => !v)}
               aria-pressed={locked}
               title={locked ? 'Proportions locked' : 'Proportions unlocked'}
-              className={`mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${locked ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 text-slate-500 hover:bg-slate-50'}`}
+              className={`mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${locked ? `border-transparent ${tone.soft}` : 'border-slate-200 text-slate-500 hover:bg-slate-50'}`}
             >
               {locked ? <Link2 className="h-4 w-4" aria-hidden /> : <Link2Off className="h-4 w-4" aria-hidden />}
               <span className="sr-only">Keep proportions</span>
@@ -159,9 +163,9 @@ export function ResizePanel({
           </div>
         ) : (
           <div>
-            <input type="range" min={5} max={100} value={percent} onChange={(e) => setPercent(Number(e.target.value))} className="w-full accent-emerald-600" aria-label="Percent of original size" />
+            <input type="range" min={5} max={100} value={percent} onChange={(e) => setPercent(Number(e.target.value))} className={`w-full ${tone.accent}`} aria-label="Percent of original size" />
             <p className="mt-2 text-sm text-slate-600">
-              <span className="font-semibold text-emerald-700">{percent}%</span> → {size?.width} × {size?.height} px
+              <span className={`font-semibold ${tone.text}`}>{percent}%</span> → {size?.width} × {size?.height} px
             </p>
             <p className="mt-1 text-xs text-slate-500">To make an image bigger, use Enlarge.</p>
           </div>
@@ -169,30 +173,23 @@ export function ResizePanel({
         {unit === 'px' && !known && (
           <p className="mt-2 text-xs text-slate-500">Fill in one side to keep proportions, or both for an exact size.</p>
         )}
-      </Section>
+      </Card>
 
       {unit === 'px' && both && !locked && (
-        <Section title="If the shape changes">
+        <Card title="If the shape changes">
           <OptionGroup label="Fit" value={fit} onChange={setFit} columns="grid-cols-3" options={FITS} />
           <p className="mt-3 text-sm text-slate-500">{FITS.find((f) => f.value === fit)!.hint}</p>
-        </Section>
+        </Card>
       )}
 
-      <Section title="Save as">
+      <Card title="Save as">
         <OptionGroup label="Output format" value={format} onChange={setFormat} columns="grid-cols-5" options={FORMATS} />
-      </Section>
+      </Card>
       {format !== 'png' && <QualitySlider value={quality} onChange={setQuality} />}
 
-      <button
-        type="button"
-        onClick={run}
-        disabled={busy || !size}
-        aria-busy={busy}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {busy && <Spinner className="h-4 w-4" />}
-        {busy ? 'Resizing…' : size?.width && size?.height ? `Resize to ${size.width} × ${size.height}` : 'Resize image'}
-      </button>
+      <Button size="lg" block onClick={run} disabled={busy || !size} loading={busy} loadingText="Resizing…">
+        {size?.width && size?.height ? `Resize to ${size.width} × ${size.height}` : 'Resize image'}
+      </Button>
     </div>
   );
 }

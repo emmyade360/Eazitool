@@ -5,13 +5,13 @@ import {
   extractExperienceBullets,
   getWordCount,
   parseCVFile,
-} from '@/lib/cv-parser';
-import { analyzeCV, matchRoleKeywords } from '@/lib/ats-scorer';
+} from '@/features/cv/server/cv-parser';
+import { analyzeCV, matchRoleKeywords } from '@/features/cv/server/ats-scorer';
 import {
   generateRoastSummary,
   improveBulletsWithAI,
   type ImprovedBullet,
-} from '@/lib/bullet-rewriter';
+} from '@/features/cv/server/bullet-rewriter';
 import {
   BODY_LIMITS,
   RATE_LIMITS,

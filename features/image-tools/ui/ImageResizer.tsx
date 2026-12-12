@@ -1,18 +1,16 @@
 'use client';
 
 import { useRef, useState, type KeyboardEvent } from 'react';
-import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { Maximize2, Minimize2, Scaling, type LucideIcon } from 'lucide-react';
-import { ErrorBanner } from '@/components/tool-ui/ToolStatus';
+import { ErrorBanner } from '@/components/tool/ToolStatus';
+import { useTone } from '@/components/ui/ToneProvider';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import { ImageDrop, PreviewPanel, usePickedImage, type ImageResult } from './parts';
 import { ResizePanel } from './resizer/ResizePanel';
 import { EnlargePanel } from './resizer/EnlargePanel';
 import { CompressPanel } from './resizer/CompressPanel';
-
-const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
 
 export type ResizerMode = 'resize' | 'enlarge' | 'compress';
 
@@ -38,8 +36,9 @@ export function ImageResizer() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<ImageResult | null>(null);
+  const tone = useTone();
   const download = useDownloadResult();
-  const { promptReview, reviewModalProps } = useReviewPrompt();
+  const { promptReview, reviewModal } = useReviewPrompt();
   const { picked, pick, clear } = usePickedImage();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -97,7 +96,7 @@ export function ImageResizer() {
               onClick={() => setMode(m.id)}
               onKeyDown={(event) => onTabKey(event, index)}
               className={`flex flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-sm font-semibold transition-colors sm:flex-row sm:justify-center sm:gap-2 ${
-                selected ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                selected ? `${tone.solid} shadow-sm` : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
               <Icon className="h-[18px] w-[18px]" aria-hidden />
@@ -143,7 +142,7 @@ export function ImageResizer() {
           }}
         />
       </div>
-      <ReviewModal {...reviewModalProps} />
+      {reviewModal}
     </>
   );
 }

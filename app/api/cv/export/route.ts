@@ -7,7 +7,7 @@ import {
   type CVTemplateId,
   type ResumeDocument,
   type ResumeSection,
-} from '@/lib/cv-document';
+} from '@/features/cv/shared/cv-document';
 import {
   BODY_LIMITS,
   RATE_LIMITS,

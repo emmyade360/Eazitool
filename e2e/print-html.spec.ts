@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import ts from 'typescript';
 
 // Runs lib/print-html.ts itself in the browser (transpiled, not copied).
-const source = readFileSync(join(__dirname, '../lib/print-html.ts'), 'utf8');
+const source = readFileSync(join(__dirname, '../features/cv/builder/logic/print-html.ts'), 'utf8');
 const printHtmlJs = ts
   .transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext } })
   .outputText.replace(/^export /gm, '');

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireGroqClient } from '@/lib/groq-client';
-import { GROQ_MODEL } from '@/lib/groq-model';
+import { GROQ_MODEL, requireGroqClient } from '@/lib/ai/groq';
 import {
   BODY_LIMITS,
   RATE_LIMITS,

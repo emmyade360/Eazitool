@@ -6,18 +6,15 @@ const STORAGE_KEY = 'eazitool_reviews_seen';
  * documentType is a per-action string like `image-resize-webp`. Resolve it to a
  * registry tool id so each tool gets its own once-per-day gate.
  */
-function toolKey(documentType: string): string {
+export function toolKey(documentType: string): string {
   if (getTool(documentType)) return documentType;
 
-  const match = documentType.match(/^(.*)-[^-]+$/);
-  if (match && getTool(match[1])) return match[1];
-
-  // Legacy action prefixes that predate the registry.
-  if (documentType.startsWith('image-upscale') || documentType.startsWith('image-compressor')) return 'image-resizer';
-  if (documentType.startsWith('image-resize')) return 'image-resizer';
-  if (documentType.startsWith('image-')) return 'image-converter';
-  if (documentType.startsWith('document-')) return 'document-converter';
-  if (documentType.startsWith('cv-')) return 'cv-builder';
+  // "cv-builder-professional-pdf": strip suffixes until a tool id remains.
+  const parts = documentType.split('-');
+  for (let end = parts.length - 1; end > 0; end--) {
+    const candidate = parts.slice(0, end).join('-');
+    if (getTool(candidate)) return candidate;
+  }
 
   return documentType;
 }

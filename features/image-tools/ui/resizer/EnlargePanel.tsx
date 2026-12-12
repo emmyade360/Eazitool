@@ -1,10 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { Spinner } from '@/components/ui/Spinner';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { OptionGroup } from '@/components/ui/OptionGroup';
+import { QualitySlider } from '@/components/ui/Slider';
 import { outputSizeError } from '@/lib/image/server-limits';
-import { baseName } from '../../formats';
-import { OptionGroup, QualitySlider, Section, postForImage, type ImageResult, type PickedImage } from '../parts';
+import { baseName } from '@/lib/format';
+import { postForImage, type ImageResult, type PickedImage } from '../parts';
 
 type Scale = 2 | 3 | 4;
 type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif';
@@ -54,7 +57,7 @@ export function EnlargePanel({
 
   return (
     <div className="space-y-4">
-      <Section title="How much bigger">
+      <Card title="How much bigger">
         <OptionGroup
           label="Scale"
           value={scale}
@@ -76,9 +79,9 @@ export function EnlargePanel({
             title: tooBig(s) ? 'Too large to process — pick a smaller scale' : undefined,
           }))}
         />
-      </Section>
+      </Card>
 
-      <Section title="Save as">
+      <Card title="Save as">
         <OptionGroup
           label="Output format"
           value={format}
@@ -91,19 +94,12 @@ export function EnlargePanel({
             { value: 'avif', label: 'AVIF' },
           ]}
         />
-      </Section>
+      </Card>
       {format !== 'png' && <QualitySlider value={quality} onChange={setQuality} />}
 
-      <button
-        type="button"
-        onClick={run}
-        disabled={busy || tooBig(scale)}
-        aria-busy={busy}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {busy && <Spinner className="h-4 w-4" />}
-        {busy ? 'Enlarging…' : `Enlarge ${scale}×`}
-      </button>
+      <Button size="lg" block onClick={run} disabled={busy || tooBig(scale)} loading={busy} loadingText="Enlarging…">
+        {`Enlarge ${scale}×`}
+      </Button>
     </div>
   );
 }

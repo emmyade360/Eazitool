@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, FilePenLine, LockKeyhole, WifiOff, Zap } from "lucide-react";
-import { CATEGORY_TONES, ToolIcon } from "@/components/icons";
+import { ToolIcon } from "@/components/icons";
+import { TONES } from "@/components/ui/tones";
 import { ToolTileGrid } from "@/components/layout/ToolTileGrid";
 import { getCategoryTiles, getSortedCategories } from "@/lib/tools/registry";
 
@@ -141,7 +142,7 @@ export default function Home() {
 
           <div className="mt-8 grid gap-5 lg:grid-cols-2">
             {categories.map((category) => {
-              const tone = CATEGORY_TONES[category.color];
+              const tone = TONES[category.color];
               return (
                 <section
                   key={category.id}

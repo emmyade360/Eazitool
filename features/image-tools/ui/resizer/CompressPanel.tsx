@@ -2,10 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Spinner } from '@/components/ui/Spinner';
-import { NigerianGuide } from '@/components/NigerianGuide';
-import { SOURCE_LABEL, baseName, isBrowserReadable } from '../../formats';
-import { OptionGroup, Section, type ImageResult, type PickedImage } from '../parts';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { inputClass } from '@/components/ui/Field';
+import { OptionGroup } from '@/components/ui/OptionGroup';
+import { NigerianGuide } from '@/components/tool/NigerianGuide';
+import { baseName } from '@/lib/format';
+import { SOURCE_LABEL, isBrowserReadable } from '@/lib/image/formats';
+import type { ImageResult, PickedImage } from '../parts';
 
 const PRESETS_KB = [20, 50, 100, 200, 500] as const;
 type Target = (typeof PRESETS_KB)[number] | 'custom';
@@ -57,7 +61,7 @@ export function CompressPanel({
         return;
       }
 
-      const { compressImageToSize } = await import('@/lib/image/compress-to-size');
+      const { compressImageToSize } = await import('../../logic/compress-to-size');
       const out = await compressImageToSize(picked.file, { targetBytes, mimeType: mime });
       onResult({
         blob: out.blob,
@@ -84,7 +88,7 @@ export function CompressPanel({
         pidgin="Use the exact size wey the portal show. If dem write 50KB, choose 50KB here and open the file once before you upload am."
       />
 
-      <Section title="Maximum file size">
+      <Card title="Maximum file size">
         <OptionGroup
           label="Maximum file size"
           value={target}
@@ -103,16 +107,16 @@ export function CompressPanel({
               value={customKB}
               onChange={(e) => setCustomKB(e.target.value)}
               placeholder="e.g. 40"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+              className={inputClass}
             />
           </label>
         )}
         <p className="mt-3 text-xs text-slate-500">
           Keeps the best quality that fits, and only shrinks the picture’s dimensions if it has to. Runs on your device — the photo is not uploaded.
         </p>
-      </Section>
+      </Card>
 
-      <Section title="Save as">
+      <Card title="Save as">
         <OptionGroup
           label="Output format"
           value={mime}
@@ -123,7 +127,7 @@ export function CompressPanel({
             { value: 'image/webp', label: 'WebP (smaller)' },
           ]}
         />
-      </Section>
+      </Card>
 
       {!readable ? (
         <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -134,16 +138,9 @@ export function CompressPanel({
           first, then compress the JPG here.
         </p>
       ) : (
-        <button
-          type="button"
-          onClick={run}
-          disabled={busy || !validTarget}
-          aria-busy={busy}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {busy && <Spinner className="h-4 w-4" />}
-          {busy ? 'Compressing…' : validTarget ? `Compress to ${targetKB} KB` : 'Compress'}
-        </button>
+        <Button size="lg" block onClick={run} disabled={busy || !validTarget} loading={busy} loadingText="Compressing…">
+          {validTarget ? `Compress to ${targetKB} KB` : 'Compress'}
+        </Button>
       )}
     </div>
   );

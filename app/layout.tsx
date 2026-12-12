@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
-import { SIDEBAR_STORAGE_KEY } from "@/lib/ui/sidebar";
-import VisitorTracker from "@/components/VisitorTracker";
+import { SIDEBAR_STORAGE_KEY } from "@/components/layout/sidebar-key";
+import { VisitorTracker } from "@/components/layout/VisitorTracker";
 import { absoluteUrl, siteConfig } from "./seo";
 
 export const viewport: Viewport = {

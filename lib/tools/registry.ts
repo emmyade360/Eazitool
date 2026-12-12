@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { buildMetadata } from '@/app/seo';
 import type {
   CategoryDef,
-  ListingEntry,
   ToolCategoryId,
   ToolDef,
   ToolTile,
@@ -164,7 +163,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     id: 'roast-cv',
-    href: '/roast-cv',
+    href: '/tools/roast-cv',
     category: 'cv',
     title: 'Roast My CV',
     shortDescription: 'A blunt ATS review of your CV, with AI-suggested fixes.',
@@ -541,16 +540,8 @@ export function requireTool(id: string): ToolDef {
   return tool;
 }
 
-export function getToolByPath(path: string): ToolDef | undefined {
-  return TOOLS.find((tool) => tool.href === path);
-}
-
 export function getLiveTools(): ToolDef[] {
   return TOOLS.filter((tool) => tool.status === 'live');
-}
-
-export function getOfflineTools(): ToolDef[] {
-  return getLiveTools().filter((tool) => tool.runtime !== 'server');
 }
 
 export function getSitemapEntries() {
@@ -571,26 +562,6 @@ export function getCategory(id: ToolCategoryId): CategoryDef {
 
 export function getSortedCategories(): CategoryDef[] {
   return [...CATEGORIES].sort((a, b) => a.order - b.order);
-}
-
-export function getListing(): { category: CategoryDef; entries: ListingEntry[] }[] {
-  return getSortedCategories()
-    .map((category) => {
-      const inCategory = TOOLS.filter((tool) => tool.category === category.id);
-      const entries: ListingEntry[] = [];
-
-      // Live tools first, planned tools after as coming-soon cards, so every
-      // category's structure is visible.
-      for (const tool of inCategory.filter((t) => t.status === 'live')) {
-        entries.push({ kind: 'tool', tool });
-      }
-      for (const tool of inCategory.filter((t) => t.status === 'planned')) {
-        entries.push({ kind: 'tool', tool });
-      }
-
-      return { category, entries };
-    })
-    .filter((group) => group.entries.length > 0);
 }
 
 /**

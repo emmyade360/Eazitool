@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { CloudUpload } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { FileDropZone } from '@/components/tool-ui/FileDropZone';
-import { ErrorBanner } from '@/components/tool-ui/ToolStatus';
+import { FileDropZone } from '@/components/tool/FileDropZone';
+import { ErrorBanner } from '@/components/tool/ToolStatus';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Spinner } from '@/components/ui/Spinner';
 import { PdfPasswordError } from '../logic/open';
@@ -11,7 +12,7 @@ import { PdfWrongPasswordError, type OpenedPdf } from '../logic/pdfjs';
 import { PasswordDialog } from './PasswordDialog';
 import type { StartTool } from './Workspace';
 
-const Workspace = dynamic(() => import('./Workspace'), {
+const Workspace = dynamic(() => import('./Workspace').then((m) => m.Workspace), {
   ssr: false,
   loading: () => <WorkspaceSkeleton />,
 });
@@ -132,8 +133,7 @@ export function PdfEditor({ intro }: { intro?: ReactNode }) {
         accept="application/pdf,.pdf"
         title="Choose a PDF or drop it here"
         hint="Opens instantly in your browser — nothing is uploaded"
-        accent="blue"
-        iconPath="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"
+        icon={<CloudUpload strokeWidth={1.5} />}
         onFiles={([file]) => void handleFile(file)}
         onReject={() => setError('That doesn’t look like a PDF. Choose a file ending in .pdf.')}
         disabled={opening}

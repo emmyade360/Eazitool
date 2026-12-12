@@ -1,9 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import { CircleCheck, LockKeyhole } from 'lucide-react';
-import { ErrorBanner } from '@/components/tool-ui/ToolStatus';
+import { ErrorBanner } from '@/components/tool/ToolStatus';
 import { saveBlob } from '@/lib/download';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import { clamp } from '../logic/geometry';
@@ -19,7 +18,6 @@ import { SignatureDialog } from './SignatureDialog';
 import { Thumbnails } from './Thumbnails';
 import { Toolbar } from './Toolbar';
 
-const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
 
 export type StartTool = 'sign' | 'fill' | 'edit' | null;
 
@@ -45,7 +43,7 @@ function initialDoc(opened: OpenedPdf): EditorDoc {
   };
 }
 
-export default function Workspace({
+export function Workspace({
   opened,
   bytes,
   password,
@@ -81,7 +79,7 @@ export default function Workspace({
   const idCounter = useRef(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
-  const { promptReview, reviewModalProps } = useReviewPrompt();
+  const { promptReview, reviewModal } = useReviewPrompt();
 
   const fitZoom = useCallback(() => {
     const el = scrollRef.current;
@@ -422,7 +420,7 @@ export default function Workspace({
         onClose={() => setSignOpen(false)}
         onUse={(blob) => placeImage(blob, 'signature')}
       />
-      <ReviewModal {...reviewModalProps} />
+      {reviewModal}
     </EditorContext.Provider>
   );
 }

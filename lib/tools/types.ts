@@ -69,5 +69,3 @@ export interface ToolTile {
   badge?: ToolBadge;
   categoryId: ToolCategoryId;
 }
-
-export type ListingEntry = { kind: 'tool'; tool: ToolDef };

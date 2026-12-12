@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { absoluteUrl, buildFaqSchema } from '@/app/seo';
-import { CATEGORY_TONES, ToolIcon } from '@/components/icons';
+import { ToolIcon } from '@/components/icons';
+import { TONES } from '@/components/ui/tones';
 import { HUB_COPY } from '@/lib/tools/hubs';
 import { getCategory, getCategoryTiles, getSortedCategories } from '@/lib/tools/registry';
 import type { ToolCategoryId } from '@/lib/tools/types';
@@ -12,7 +13,7 @@ export function CategoryHub({ id }: { id: ToolCategoryId }) {
   const category = getCategory(id);
   const copy = HUB_COPY[id];
   const tiles = getCategoryTiles(id);
-  const tone = CATEGORY_TONES[category.color];
+  const tone = TONES[category.color];
   const others = getSortedCategories().filter((c) => c.id !== id);
 
   const schemas = [
@@ -87,7 +88,7 @@ export function CategoryHub({ id }: { id: ToolCategoryId }) {
                 href={other.hubHref}
                 className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900"
               >
-                <ToolIcon name={other.icon} className={`h-4 w-4 ${CATEGORY_TONES[other.color].text}`} />
+                <ToolIcon name={other.icon} className={`h-4 w-4 ${TONES[other.color].text}`} />
                 {other.label}
               </Link>
             ))}

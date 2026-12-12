@@ -1,16 +1,13 @@
-import { Repeat } from 'lucide-react';
-import { ImageToolPage } from '@/features/image-tools/ui/ImageToolPage';
+import { ToolPage } from '@/components/tool/ToolPage';
 import { ImageConverter } from '@/features/image-tools/ui/ImageConverter';
+import { toolMetadata } from '@/lib/tools/registry';
+
+export const metadata = toolMetadata('image-converter');
 
 export default function ImageConverterPage() {
   return (
-    <ImageToolPage
-      icon={Repeat}
-      title="Image Converter"
-      subtitle="Convert any image to JPG, PNG, WebP, AVIF, GIF, TIFF or HEIF."
-      chips={['PNG ↔ JPG', 'HEIC to JPG', 'WebP to JPG', 'Any image to WebP', 'AVIF, GIF, TIFF, SVG']}
-    >
+    <ToolPage id="image-converter" width="xl" chips={['PNG ↔ JPG', 'HEIC to JPG', 'WebP to JPG', 'Any image to WebP', 'AVIF, GIF, TIFF, SVG']}>
       <ImageConverter />
-    </ImageToolPage>
+    </ToolPage>
   );
 }

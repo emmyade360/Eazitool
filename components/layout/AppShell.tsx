@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, LayoutGrid, LockKeyhole, TriangleAlert } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
-import { CATEGORY_TONES, ToolIcon } from '@/components/icons';
+import { ToolIcon } from '@/components/icons';
+import { TONES } from '@/components/ui/tones';
 import {
   getCategory,
   getCategoryIdForPath,
@@ -21,9 +22,9 @@ import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { ToolTileGrid } from './ToolTileGrid';
 
-const ReportIssueModal = dynamic(() => import('@/components/ReportIssueModal'), { ssr: false });
+const ReportIssueModal = dynamic(() => import('./ReportIssueModal').then((m) => m.ReportIssueModal), { ssr: false });
 
-import { SIDEBAR_STORAGE_KEY } from '@/lib/ui/sidebar';
+import { SIDEBAR_STORAGE_KEY } from '@/components/layout/sidebar-key';
 const MORE_CATEGORIES = getSortedCategories().filter(
   (category) => !TAB_CATEGORIES.some((tab) => tab.id === category.id),
 );
@@ -148,7 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               href={sheetCategory.hubHref}
               onClick={() => setSheet(null)}
               className={`mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold ${
-                CATEGORY_TONES[sheetCategory.color].text
+                TONES[sheetCategory.color].text
               }`}
             >
               See all {sheetCategory.label}
@@ -163,7 +164,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {MORE_CATEGORIES.map((category) => (
             <section key={category.id} aria-label={category.label}>
               <h3 className="mb-1 flex items-center gap-2 px-1 text-sm font-bold text-slate-900">
-                <ToolIcon name={category.icon} className={`h-4 w-4 ${CATEGORY_TONES[category.color].text}`} />
+                <ToolIcon name={category.icon} className={`h-4 w-4 ${TONES[category.color].text}`} />
                 {category.label}
               </h3>
               <ToolTileGrid

@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CornerDownLeft, Search } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
-import { CATEGORY_TONES, ToolIcon } from '@/components/icons';
+import { ToolIcon } from '@/components/icons';
+import { TONES } from '@/components/ui/tones';
 import { getCategory, searchTiles } from '@/lib/tools/registry';
 
 /** Ctrl/⌘+K tool finder. Arrow keys move, Enter opens. */
@@ -71,7 +72,7 @@ function SearchBody({ onClose }: { onClose: () => void }) {
         )}
         {results.map((tile, index) => {
           const category = getCategory(tile.categoryId);
-          const tone = CATEGORY_TONES[category.color];
+          const tone = TONES[category.color];
           const selected = index === activeIndex;
           return (
             <li

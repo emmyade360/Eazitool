@@ -4,19 +4,10 @@ import { normalizeRotation, type PdfBox } from './geometry';
 import { familyFromFontName, groupTextRuns, type DisplayTextItem, type TextRun } from './text-runs';
 import { PdfPasswordError } from './open';
 import { parsePdfFontName } from '@/lib/convert/pdf-text';
+import { PDFJS_ASSETS, loadPdfJs } from '@/lib/pdf/pdfjs-browser';
 
 type PdfJs = typeof import('pdfjs-dist');
 
-let pdfjsPromise: Promise<PdfJs> | null = null;
-
-/** pdf.js loads lazily: it is only needed once a file has been chosen. */
-export function loadPdfJs(): Promise<PdfJs> {
-  pdfjsPromise ??= import('pdfjs-dist').then((pdfjs) => {
-    pdfjs.GlobalWorkerOptions.workerSrc = '/pdf/pdf.worker.min.mjs';
-    return pdfjs;
-  });
-  return pdfjsPromise;
-}
 
 export class PdfWrongPasswordError extends PdfPasswordError {}
 
@@ -40,6 +31,7 @@ export async function openPdf(bytes: Uint8Array, password?: string): Promise<Ope
   const pdfjs = await loadPdfJs();
   const task = pdfjs.getDocument({
     // pdf.js transfers (detaches) the buffer it is given; keep ours intact for saving.
+    ...PDFJS_ASSETS,
     data: bytes.slice(),
     password,
     fontExtraProperties: true,

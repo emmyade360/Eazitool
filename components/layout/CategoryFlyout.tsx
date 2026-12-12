@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { ArrowRight, X } from 'lucide-react';
-import { CATEGORY_TONES, ToolIcon } from '@/components/icons';
+import { ToolIcon } from '@/components/icons';
+import { TONES } from '@/components/ui/tones';
 import { getCategory, getCategoryTiles } from '@/lib/tools/registry';
 import type { ToolCategoryId } from '@/lib/tools/types';
 import { ToolTileGrid } from './ToolTileGrid';
@@ -32,7 +33,7 @@ export function CategoryFlyout({
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const category = getCategory(categoryId);
   const tiles = getCategoryTiles(categoryId);
-  const tone = CATEGORY_TONES[category.color];
+  const tone = TONES[category.color];
 
   useLayoutEffect(() => {
     function place() {

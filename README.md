@@ -8,8 +8,23 @@ Live site: <https://eazitool.com>
 
 - **Next.js 16** (App Router) on **Vercel**, React 19, Tailwind CSS 4
 - **Tool registry**: [`lib/tools/registry.ts`](lib/tools/registry.ts) is the single source for every tool's route, category, SEO copy, FAQs, sitemap entry and navigation
-- **Processing**: most tools run in the browser (pdf-lib, pdfjs, canvas). Server routes in [`app/api`](app/api) handle image work (sharp), document conversion ([`lib/convert`](lib/convert)) and AI calls (Groq through [`lib/groq-client.ts`](lib/groq-client.ts))
+- **Processing**: most tools run in the browser (pdf-lib, pdfjs, canvas). Server routes in [`app/api`](app/api) handle image work (sharp), document conversion ([`lib/convert`](lib/convert)) and AI calls (Groq through [`lib/ai/groq.ts`](lib/ai/groq.ts))
 - **Storage**: Upstash Redis holds rate limits ([`lib/rate-limit.ts`](lib/rate-limit.ts)), reviews and visitor records ([`lib/feedback-store.ts`](lib/feedback-store.ts)), with a JSON-file fallback for local development
+
+## Project structure
+
+```
+app/            routes only: each tool page is ~10 lines (metadata + <ToolPage> + the tool)
+features/<tool> one folder per tool: ui/, logic/ (pure, unit-tested), server/ (server-only)
+components/
+  ui/           generic building blocks: Button, Card, OptionGroup, Field, Switch, Slider, Dialog…
+  tool/         the tool page shell: ToolPage, FileDropZone, ResultCard, ToolStatus, ReviewModal
+  layout/       site chrome: sidebar, top bar, mobile tabs, search
+lib/            code shared by several tools: registry, SEO, rate limits, AI client, pdf.js loader
+```
+
+- A tool never imports another tool (ESLint enforces it); shared code goes in `components/` or `lib/`.
+- Colours come from the tool's section in the registry via `ToolPage`, so a tool always matches its sidebar tile.
 
 ## Getting started
 

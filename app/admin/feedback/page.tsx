@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { ADMIN_SESSION_COOKIE, hasAdminSession } from '@/lib/admin-auth';
-import { AdminLoginForm } from '@/components/admin/AdminLoginForm';
+import { AdminLoginForm } from '@/features/admin/ui/AdminLoginForm';
 import { getFeedbackStore } from '@/lib/feedback-store';
 
 export const dynamic = 'force-dynamic';

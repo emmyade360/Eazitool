@@ -1,19 +1,21 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { Download, ImageIcon, RotateCcw } from 'lucide-react';
-import { FileDropZone } from '@/components/tool-ui/FileDropZone';
+import { useEffect, useState } from 'react';
+import { ImageIcon, RotateCcw } from 'lucide-react';
+import { FileDropZone } from '@/components/tool/FileDropZone';
+import { DownloadButton } from '@/components/tool/ResultCard';
+import { Button } from '@/components/ui/Button';
+import { useTone } from '@/components/ui/ToneProvider';
 import { filenameFromDisposition } from '@/lib/download';
+import { formatBytes, sizeChange } from '@/lib/format';
 import {
   IMAGE_INPUT_ACCEPT,
   SOURCE_LABEL,
   detectImageFormat,
-  formatBytes,
   isBrowserReadable,
   isSupportedImage,
-  sizeChange,
   type SourceFormat,
-} from '../formats';
+} from '@/lib/image/formats';
 
 export interface PickedImage {
   /** Changes on every pick, so per-image option state can reset. */
@@ -85,7 +87,7 @@ export function ImageDrop({
       accept={IMAGE_INPUT_ACCEPT}
       title={title}
       hint="JPG, PNG, WebP, HEIC, AVIF, GIF, TIFF or SVG"
-      accent="emerald"
+      kindLabel="an image this tool can read"
       files={picked ? [picked.file] : []}
       onFiles={([file]) => {
         if (!isSupportedImage(file)) {
@@ -96,79 +98,6 @@ export function ImageDrop({
         onPick(file);
       }}
     />
-  );
-}
-
-/** A row of mutually exclusive choices, announced as a radio group. */
-export function OptionGroup<T extends string | number>({
-  label,
-  options,
-  value,
-  onChange,
-  columns = 'grid-cols-3 sm:grid-cols-4',
-}: {
-  label: string;
-  options: readonly { value: T; label: ReactNode; disabled?: boolean; title?: string }[];
-  value: T;
-  onChange: (value: T) => void;
-  columns?: string;
-}) {
-  return (
-    <div role="radiogroup" aria-label={label} className={`grid gap-2 ${columns}`}>
-      {options.map((option) => {
-        const checked = option.value === value;
-        return (
-          <button
-            key={String(option.value)}
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            disabled={option.disabled}
-            title={option.title}
-            onClick={() => onChange(option.value)}
-            className={`rounded-xl border px-2 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-              checked
-                ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50'
-            }`}
-          >
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-export function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
-        {aside}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-export function QualitySlider({ value, onChange }: { value: number; onChange: (value: number) => void }) {
-  return (
-    <Section title="Quality" aside={<span className="text-sm font-semibold text-emerald-700">{value}%</span>}>
-      <input
-        type="range"
-        min={10}
-        max={100}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="w-full accent-emerald-600"
-        aria-label="Quality"
-      />
-      <div className="mt-1 flex justify-between text-xs text-slate-500">
-        <span>Smaller file</span>
-        <span>Better quality</span>
-      </div>
-    </Section>
   );
 }
 
@@ -196,6 +125,7 @@ export function PreviewPanel({
   onDownload?: () => void;
   downloadLabel?: string;
 }) {
+  const tone = useTone();
   const resultFormat = result ? detectImageFormat({ name: result.name, type: result.blob.type }) : null;
   const showResultImage = !!resultUrl && (isBrowserReadable(resultFormat) || resultFormat === 'svg');
   const src = result ? (showResultImage ? resultUrl : null) : picked?.previewUrl ?? null;
@@ -230,13 +160,13 @@ export function PreviewPanel({
             <dd className="mt-0.5 font-semibold text-slate-800">{formatBytes(picked.file.size)}</dd>
             <dd className="text-xs text-slate-500">{dims(picked.width, picked.height)}</dd>
           </div>
-          <div className={`rounded-xl p-3 ${result ? 'bg-emerald-50' : 'bg-slate-50'}`}>
+          <div className={`rounded-xl p-3 ${result ? tone.result : 'bg-slate-50'}`}>
             <dt className="text-xs font-medium text-slate-500">Result</dt>
             {result ? (
               <>
-                <dd className="mt-0.5 font-semibold text-emerald-800" data-testid="result-size">
+                <dd className="mt-0.5 font-semibold" data-testid="result-size">
                   {formatBytes(result.blob.size)}{' '}
-                  <span className="text-xs font-medium text-emerald-700">({sizeChange(picked.file.size, result.blob.size)})</span>
+                  <span className="text-xs font-medium opacity-80">({sizeChange(picked.file.size, result.blob.size)})</span>
                 </dd>
                 <dd className="text-xs text-slate-500">{dims(result.width, result.height)}</dd>
               </>
@@ -249,29 +179,16 @@ export function PreviewPanel({
       {result && resultUrl && (
         <div className="space-y-3 border-t border-slate-100 p-4">
           {result.note && (
-            <p role="status" className={`rounded-xl px-3 py-2 text-sm ${result.warn ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
+            <p role="status" className={`rounded-xl px-3 py-2 text-sm ${result.warn ? 'bg-amber-50 text-amber-800' : tone.result}`}>
               {result.note}
             </p>
           )}
           <div className="flex gap-2">
-            <a
-              href={resultUrl}
-              download={result.name}
-              onClick={() => onDownload && window.setTimeout(onDownload, 600)}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
-            >
-              <Download className="h-4 w-4" aria-hidden />
-              {downloadLabel}
-            </a>
+            <DownloadButton url={resultUrl} name={result.name} label={downloadLabel} onDownload={onDownload} className="flex-1" />
             {onReset && (
-              <button
-                type="button"
-                onClick={onReset}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden />
+              <Button variant="secondary" onClick={onReset} icon={<RotateCcw className="h-4 w-4" aria-hidden />}>
                 <span className="sr-only sm:not-sr-only">New image</span>
-              </button>
+              </Button>
             )}
           </div>
           <p className="truncate text-xs text-slate-500">{result.name}</p>

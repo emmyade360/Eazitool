@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   CATEGORIES,
   TOOLS,
-  getListing,
   getAllTiles,
   getCategoryIdForPath,
   getCategoryTiles,
@@ -72,32 +71,11 @@ describe('derived views', () => {
     expect(paths.filter((path) => path.includes('?'))).toEqual([]);
   });
 
-  it('covers the previously missing /roast-cv route', () => {
-    expect(getSitemapEntries().map((e) => e.path)).toContain('/roast-cv');
+  it('includes Roast My CV under /tools', () => {
+    expect(getSitemapEntries().map((e) => e.path)).toContain('/tools/roast-cv');
   });
 
-  it('places every tool (live and planned) in the listing exactly once', () => {
-    const listed = getListing()
-      .flatMap((group) => group.entries)
-      .filter((e) => e.kind === 'tool')
-      .map((e) => (e.kind === 'tool' ? e.tool.id : ''));
 
-    const all = TOOLS.map((t) => t.id);
-    expect(listed.sort()).toEqual(all.sort());
-  });
-
-  it('lists live tools before planned tools within each category', () => {
-    for (const group of getListing()) {
-      const statuses = group.entries
-        .filter((e) => e.kind === 'tool')
-        .map((e) => (e.kind === 'tool' ? e.tool.status : 'live'));
-      const firstPlanned = statuses.indexOf('planned');
-      if (firstPlanned === -1) continue;
-      expect(statuses.slice(firstPlanned).every((s) => s === 'planned'), group.category.id).toBe(
-        true,
-      );
-    }
-  });
 
   it('keeps planned tools out of the sitemap', () => {
     const paths = getSitemapEntries().map((e) => e.path);
@@ -125,7 +103,7 @@ describe('toolMetadata', () => {
   });
 
   it('sets a canonical path matching the tool href', () => {
-    expect(toolMetadata('roast-cv').alternates?.canonical).toBe('/roast-cv');
+    expect(toolMetadata('roast-cv').alternates?.canonical).toBe('/tools/roast-cv');
   });
 
   it('throws on an unknown tool id rather than rendering empty metadata', () => {
@@ -206,7 +184,7 @@ describe('sections (sidebar launcher)', () => {
     expect(getCategoryIdForPath('/tools/pdf-editor')).toBe('pdf');
     expect(getCategoryIdForPath('/tools/image-resizer')).toBe('images');
     expect(getCategoryIdForPath('/tools/document-converter')).toBe('documents');
-    expect(getCategoryIdForPath('/roast-cv')).toBe('cv');
+    expect(getCategoryIdForPath('/tools/roast-cv')).toBe('cv');
     expect(getCategoryIdForPath('/pdf-tools')).toBe('pdf');
     expect(getCategoryIdForPath('/')).toBeNull();
     expect(getCategoryIdForPath('/tools')).toBeNull();

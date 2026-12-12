@@ -1,26 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
-import { ErrorBanner } from '@/components/tool-ui/ToolStatus';
-import { Spinner } from '@/components/ui/Spinner';
+import { ErrorBanner } from '@/components/tool/ToolStatus';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { OptionGroup } from '@/components/ui/OptionGroup';
+import { QualitySlider } from '@/components/ui/Slider';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
-import {
-  CONVERT_TARGETS,
-  SOURCE_LABEL,
-  baseName,
-  defaultTargetFor,
-  detectImageFormat,
-  isConvertTarget,
-  targetMatchesSource,
-  type ConvertTarget,
-} from '../formats';
-import { ImageDrop, OptionGroup, PreviewPanel, QualitySlider, Section, postForImage, usePickedImage, type ImageResult } from './parts';
-
-const ReviewModal = dynamic(() => import('@/components/ReviewModal'), { ssr: false });
+import { baseName } from '@/lib/format';
+import { SOURCE_LABEL, detectImageFormat } from '@/lib/image/formats';
+import { CONVERT_TARGETS, defaultTargetFor, isConvertTarget, targetMatchesSource, type ConvertTarget } from '../logic/formats';
+import { ImageDrop, PreviewPanel, postForImage, usePickedImage, type ImageResult } from './parts';
 
 const EXTENSION: Record<ConvertTarget, string> = {
   jpeg: 'jpg',
@@ -46,7 +39,7 @@ export function ImageConverter() {
   const [error, setError] = useState('');
   const [result, setResult] = useState<ImageResult | null>(null);
   const download = useDownloadResult();
-  const { promptReview, reviewModalProps } = useReviewPrompt();
+  const { promptReview, reviewModal } = useReviewPrompt();
   const { picked, pick, clear } = usePickedImage();
 
   const targetDef = CONVERT_TARGETS.find((t) => t.id === target)!;
@@ -94,7 +87,7 @@ export function ImageConverter() {
         <div className="space-y-4">
           <ImageDrop picked={picked} onPick={onPick} onError={setError} />
 
-          <Section
+          <Card
             title="Convert to"
             aside={
               picked?.format ? (
@@ -122,22 +115,15 @@ export function ImageConverter() {
             <p className="mt-3 text-sm text-slate-500">
               {sameFormat ? `Your image is already ${targetDef.label}. Pick another format.` : targetDef.description}
             </p>
-          </Section>
+          </Card>
 
           {targetDef.lossy && <QualitySlider value={quality} onChange={setQuality} />}
 
           <ErrorBanner message={error} onDismiss={() => setError('')} />
 
-          <button
-            type="button"
-            onClick={convert}
-            disabled={!picked || busy || sameFormat}
-            aria-busy={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy && <Spinner className="h-4 w-4" />}
-            {busy ? 'Converting…' : `Convert to ${targetDef.label}`}
-          </button>
+          <Button size="lg" block onClick={convert} disabled={!picked || busy || sameFormat} loading={busy} loadingText="Converting…">
+            {`Convert to ${targetDef.label}`}
+          </Button>
         </div>
 
         <PreviewPanel
@@ -153,7 +139,7 @@ export function ImageConverter() {
           }}
         />
       </div>
-      <ReviewModal {...reviewModalProps} />
+      {reviewModal}
     </>
   );
 }

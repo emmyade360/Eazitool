@@ -30,9 +30,10 @@ const RETIRED_TOOLS: Record<string, string> = {
   "verify-employer": "/tools",
 };
 
-// Retired section hub pages.
-const RETIRED_HUBS: Record<string, string> = {
+// Pages that moved or were retired outside /tools/*.
+const MOVED_PAGES: Record<string, string> = {
   "/job-safety-tools": "/tools",
+  "/roast-cv": "/tools/roast-cv",
 };
 
 const nextConfig: NextConfig = {
@@ -72,7 +73,7 @@ const nextConfig: NextConfig = {
       destination,
       permanent: true,
     })),
-    ...Object.entries(RETIRED_HUBS).map(([source, destination]) => ({
+    ...Object.entries(MOVED_PAGES).map(([source, destination]) => ({
       source,
       destination,
       permanent: true,

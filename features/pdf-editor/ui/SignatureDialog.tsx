@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { PenLine, Upload } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
 import { Spinner } from '@/components/ui/Spinner';
-import { SignaturePad, type SignaturePadHandle } from '@/components/tool-ui/SignaturePad';
+import { SignaturePad, type SignaturePadHandle } from './SignaturePad';
 
 const PEN_COLORS = [
   { value: '#111111', label: 'Black' },

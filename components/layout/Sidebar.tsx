@@ -10,7 +10,8 @@ import {
   PanelLeftOpen,
   TriangleAlert,
 } from 'lucide-react';
-import { CATEGORY_TONES, ToolIcon } from '@/components/icons';
+import { ToolIcon } from '@/components/icons';
+import { TONES } from '@/components/ui/tones';
 import { getCategoryTiles, getSortedCategories } from '@/lib/tools/registry';
 import type { ToolCategoryId } from '@/lib/tools/types';
 
@@ -70,7 +71,7 @@ export function Sidebar({
 
         <ul className="space-y-1">
           {CATEGORIES.map((category) => {
-            const tone = CATEGORY_TONES[category.color];
+            const tone = TONES[category.color];
             const isOpen = openCategory === category.id;
             const isActive = activeCategory === category.id;
             return (

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { clientToLocal } from '../logic/geometry';
+import { loadPdfJs } from '@/lib/pdf/pdfjs-browser';
 import { readFormWidgets, readTextRuns, type FieldWidget } from '../logic/pdfjs';
 import type { TextRun } from '../logic/text-runs';
 import { BASELINE_FACTOR, type PageEntry, type TextObject } from '../model/types';
@@ -80,7 +81,7 @@ function PageViewInner({
     (async () => {
       const page = await opened.pdf.getPage(entry.source! + 1);
       if (cancelled) return;
-      const pdfjs = await import('pdfjs-dist');
+      const pdfjs = await loadPdfJs();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       let scale = z * dpr;
       const base = page.getViewport({ scale: 1 });

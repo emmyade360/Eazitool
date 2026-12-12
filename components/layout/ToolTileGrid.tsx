@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { CATEGORY_TONES, ToolIcon } from '@/components/icons';
+import { ToolIcon } from '@/components/icons';
+import { TONES } from '@/components/ui/tones';
 import { getCategory } from '@/lib/tools/registry';
 import type { ToolTile } from '@/lib/tools/types';
 
@@ -23,7 +24,7 @@ export function ToolTileGrid({
     return (
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((tile) => {
-          const tone = CATEGORY_TONES[getCategory(tile.categoryId).color];
+          const tone = TONES[getCategory(tile.categoryId).color];
           return (
             <li key={tile.key}>
               <Link
@@ -57,7 +58,7 @@ export function ToolTileGrid({
   return (
     <ul className="grid grid-cols-3 gap-1.5 sm:gap-2">
       {tiles.map((tile) => {
-        const tone = CATEGORY_TONES[getCategory(tile.categoryId).color];
+        const tone = TONES[getCategory(tile.categoryId).color];
         const active = activeHref === tile.href;
         return (
           <li key={tile.key}>

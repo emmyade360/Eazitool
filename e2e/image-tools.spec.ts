@@ -187,13 +187,16 @@ test.describe('Image Resizer', () => {
 
 test('Document Converter picks the source format from the file', async ({ page }) => {
   await page.goto('/tools/document-converter');
-  await expect(page.getByRole('button', { name: 'PDF', pressed: true }).first()).toBeVisible();
+  const from = page.getByRole('radiogroup', { name: 'Convert from' });
+  const to = page.getByRole('radiogroup', { name: 'Convert to' });
+  await expect(from.getByRole('radio', { name: 'PDF' })).toHaveAttribute('aria-checked', 'true');
   const docx = await Packer.toBuffer(new Document({ sections: [{ children: [new Paragraph('Hello from Word')] }] }));
   await upload(page, 'letter.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', docx);
   const groups = page.locator('h2', { hasText: /^(From|To)$/ });
   await expect(groups).toHaveCount(2);
-  await expect(page.getByRole('button', { name: 'Word', pressed: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'PDF', pressed: true })).toBeVisible();
+  await expect(from.getByRole('radio', { name: 'Word' })).toHaveAttribute('aria-checked', 'true');
+  await expect(to.getByRole('radio', { name: 'PDF' })).toHaveAttribute('aria-checked', 'true');
+  await expect(to.getByRole('radio', { name: 'Word' })).toBeDisabled();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: /Convert file/ }).click();
   const download = await downloadPromise;
