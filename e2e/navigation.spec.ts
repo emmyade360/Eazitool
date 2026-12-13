@@ -122,7 +122,8 @@ test('section hub pages are indexable pages with their tools and schema', async 
     expect(sitemap).toContain(hub);
   }
   expect(sitemap).not.toContain('invoice-generator');
-  for (const gone of ['sign-pdf', 'job-safety', 'scam-checker', 'signature-maker', 'passport-photo']) {
+  // Retired tool pages. (/do/sign-pdf is a task page that opens the PDF editor.)
+  for (const gone of ['/tools/sign-pdf', 'job-safety', 'scam-checker', 'signature-maker', 'passport-photo']) {
     expect(sitemap).not.toContain(gone);
   }
 });

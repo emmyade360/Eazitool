@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import { ErrorBanner } from '@/components/tool/ToolStatus';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +12,7 @@ import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import { baseName } from '@/lib/format';
 import { SOURCE_LABEL, detectImageFormat } from '@/lib/image/formats';
 import { EXTENSION_FOR, processImage } from '@/lib/image-engine/client';
+import { useToolParam } from '@/lib/tasks/preset-context';
 import { CONVERT_TARGETS, defaultTargetFor, isConvertTarget, targetMatchesSource, type ConvertTarget } from '../logic/formats';
 import { ImageDrop, PreviewPanel, serverFallback, usePickedImage, type ImageResult } from './parts';
 
@@ -21,8 +21,7 @@ import { ImageDrop, PreviewPanel, serverFallback, usePickedImage, type ImageResu
  * `?to=` preselects the target, so old "PNG to JPG"-style links still work.
  */
 export function ImageConverter() {
-  const params = useSearchParams();
-  const requested = params.get('to');
+  const requested = useToolParam('image-converter', 'to');
   const [target, setTarget] = useState<ConvertTarget>(isConvertTarget(requested) ? requested : 'jpeg');
   const [targetChosen, setTargetChosen] = useState(isConvertTarget(requested));
   const [quality, setQuality] = useState(85);

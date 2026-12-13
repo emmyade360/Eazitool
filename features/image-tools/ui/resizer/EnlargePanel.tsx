@@ -8,6 +8,7 @@ import { QualitySlider } from '@/components/ui/Slider';
 import { outputSizeError } from '@/lib/image/server-limits';
 import { baseName } from '@/lib/format';
 import { processImage } from '@/lib/image-engine/client';
+import { useToolParam } from '@/lib/tasks/preset-context';
 import { serverFallback, type ImageResult, type PickedImage } from '../parts';
 
 type Scale = 2 | 3 | 4;
@@ -28,7 +29,8 @@ export function EnlargePanel({
   onResult: (result: ImageResult) => void;
   onError: (message: string) => void;
 }) {
-  const [scale, setScale] = useState<Scale>(2);
+  const asked = useToolParam('image-resizer', 'scale');
+  const [scale, setScale] = useState<Scale>(asked ? (Number(asked) as Scale) : 2);
   const [format, setFormat] = useState<OutputFormat>(picked.format === 'jpeg' ? 'jpeg' : 'png');
   const [quality, setQuality] = useState(92);
 

@@ -62,6 +62,7 @@ export const TOOLS: ToolDef[] = [
     title: 'PDF Editor',
     shortDescription: 'Open any PDF to read, edit text, fill forms, sign, annotate and download.',
     runtime: 'client',
+    onDevice: true,
     badges: ['NEW'],
     icon: 'file-pen',
     status: 'live',
@@ -260,6 +261,7 @@ export const TOOLS: ToolDef[] = [
     shortDescription: 'Convert any image to JPG, PNG, WebP, AVIF, GIF, TIFF or HEIF.',
     // Runs on the device; only HEIF output and very old browsers use the server.
     runtime: 'hybrid',
+    onDevice: true,
     icon: 'image-convert',
     status: 'live',
     seo: {
@@ -313,6 +315,7 @@ export const TOOLS: ToolDef[] = [
     title: 'Image Resizer',
     shortDescription: 'Resize, enlarge, or compress a photo to an exact KB size.',
     runtime: 'hybrid',
+    onDevice: true,
     icon: 'scaling',
     status: 'live',
     popular: true,
@@ -398,6 +401,7 @@ export const TOOLS: ToolDef[] = [
     title: 'Document Scanner',
     shortDescription: 'Turn a phone photo of a document into a clean scanned PDF.',
     runtime: 'client',
+    onDevice: true,
     icon: 'scan-line',
     status: 'live',
     seo: {
@@ -423,6 +427,7 @@ export const TOOLS: ToolDef[] = [
     title: 'Merge PDF',
     shortDescription: 'Combine several PDFs into one file, in the order you choose.',
     runtime: 'client',
+    onDevice: true,
     icon: 'combine',
     status: 'live',
     seo: {
@@ -448,6 +453,7 @@ export const TOOLS: ToolDef[] = [
     title: 'Split PDF',
     shortDescription: 'Extract pages or split a PDF into separate files.',
     runtime: 'client',
+    onDevice: true,
     icon: 'scissors',
     status: 'live',
     seo: {
@@ -473,6 +479,7 @@ export const TOOLS: ToolDef[] = [
     title: 'Compress PDF',
     shortDescription: 'Shrink a PDF to fit portal upload limits.',
     runtime: 'client',
+    onDevice: true,
     icon: 'shrink',
     status: 'live',
     seo: {

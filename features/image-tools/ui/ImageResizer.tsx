@@ -1,12 +1,12 @@
 'use client';
 
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { Maximize2, Minimize2, Scaling, type LucideIcon } from 'lucide-react';
 import { ErrorBanner } from '@/components/tool/ToolStatus';
 import { useTone } from '@/components/ui/ToneProvider';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
+import { useToolParam } from '@/lib/tasks/preset-context';
 import { ImageDrop, PreviewPanel, usePickedImage, type ImageResult } from './parts';
 import { ResizePanel } from './resizer/ResizePanel';
 import { EnlargePanel } from './resizer/EnlargePanel';
@@ -27,11 +27,11 @@ export function isResizerMode(value: string | null): value is ResizerMode {
 
 /**
  * Resize, enlarge and compress-to-KB in one tool. The mode lives in `?mode=`
- * so the old Image Enlarger and Image Compressor links open the right tab.
+ * so the old Image Enlarger and Image Compressor links open the right tab;
+ * task pages preset it (and each panel's settings) the same way.
  */
 export function ImageResizer() {
-  const params = useSearchParams();
-  const requested = params.get('mode');
+  const requested = useToolParam('image-resizer', 'mode');
   const [mode, setModeState] = useState<ResizerMode>(isResizerMode(requested) ? requested : 'resize');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

@@ -35,6 +35,8 @@ export interface ToolDef {
   title: string;
   shortDescription: string;
   runtime: ToolRuntime;
+  /** Files are processed on the user's device, not uploaded. Shown as a badge. */
+  onDevice?: boolean;
   badges?: ToolBadge[];
   icon: IconKey;
   status: 'live' | 'planned';

@@ -3,7 +3,21 @@ import { ArrowRight, Check, FilePenLine, LockKeyhole, WifiOff, Zap } from "lucid
 import { ToolIcon } from "@/components/icons";
 import { TONES } from "@/components/ui/tones";
 import { ToolTileGrid } from "@/components/layout/ToolTileGrid";
+import { TaskLinks } from "@/components/tool/TaskSections";
+import { getTask, type TaskPage } from "@/lib/tasks";
 import { getCategoryTiles, getSortedCategories } from "@/lib/tools/registry";
+
+/** The jobs people most often go to a cyber café for, linked from the home page. */
+const HOME_TASKS = [
+  "compress-image-to-50kb",
+  "heic-to-jpg",
+  "scan-certificate-to-pdf",
+  "merge-pdf-for-job-application",
+  "pdf-to-word",
+  "sign-pdf",
+]
+  .map(getTask)
+  .filter((task): task is TaskPage => task !== undefined);
 
 const faqs = [
   {
@@ -177,6 +191,18 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Popular jobs */}
+      <section className="px-4 pb-4 sm:px-8">
+        <div className="mx-auto max-w-5xl">
+          <TaskLinks title="Popular jobs" tasks={HOME_TASKS} />
+          <p className="mt-3 text-center text-sm">
+            <Link href="/do" className="font-semibold text-slate-700 underline-offset-2 hover:underline">
+              See all jobs
+            </Link>
+          </p>
+        </div>
+      </section>
+
       {/* FAQ */}
       <section className="px-4 py-12 sm:px-8 md:py-16">
         <div className="mx-auto max-w-3xl">
@@ -201,6 +227,10 @@ export default function Home() {
 
       <footer className="border-t border-slate-100 px-4 py-6 text-center text-xs text-slate-500 sm:text-sm">
         Built in Nigeria for the world. ·{" "}
+        <Link href="/do" className="underline-offset-2 hover:underline">
+          Popular jobs
+        </Link>{" "}
+        ·{" "}
         <Link href="/privacy" className="underline-offset-2 hover:underline">
           Privacy
         </Link>

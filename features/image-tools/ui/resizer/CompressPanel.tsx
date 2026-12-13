@@ -9,10 +9,15 @@ import { NigerianGuide } from '@/components/tool/NigerianGuide';
 import { baseName } from '@/lib/format';
 import { isBrowserReadable } from '@/lib/image/formats';
 import { processImage } from '@/lib/image-engine/client';
+import { useToolParam } from '@/lib/tasks/preset-context';
 import type { ImageResult, PickedImage } from '../parts';
 
 const PRESETS_KB = [20, 50, 100, 200, 500] as const;
 type Target = (typeof PRESETS_KB)[number] | 'custom';
+
+function isPresetKb(kb: number): kb is (typeof PRESETS_KB)[number] {
+  return (PRESETS_KB as readonly number[]).includes(kb);
+}
 type OutputMime = 'image/jpeg' | 'image/webp';
 
 export function CompressPanel({
@@ -28,8 +33,10 @@ export function CompressPanel({
   onResult: (result: ImageResult) => void;
   onError: (message: string) => void;
 }) {
-  const [target, setTarget] = useState<Target>(50);
-  const [customKB, setCustomKB] = useState('');
+  // A task page or link may ask for a size (?kb=40); anything else starts at 50 KB.
+  const asked = Number(useToolParam('image-resizer', 'kb') ?? NaN);
+  const [target, setTarget] = useState<Target>(Number.isNaN(asked) ? 50 : isPresetKb(asked) ? asked : 'custom');
+  const [customKB, setCustomKB] = useState(Number.isNaN(asked) || isPresetKb(asked) ? '' : String(asked));
   const [mime, setMime] = useState<OutputMime>('image/jpeg');
 
   const targetKB = target === 'custom' ? Number.parseInt(customKB, 10) : target;

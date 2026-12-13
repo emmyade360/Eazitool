@@ -10,6 +10,7 @@ import { useTone } from '@/components/ui/ToneProvider';
 import { QualitySlider } from '@/components/ui/Slider';
 import { baseName } from '@/lib/format';
 import { processImage } from '@/lib/image-engine/client';
+import { useToolParam } from '@/lib/tasks/preset-context';
 import { serverFallback, type ImageResult, type PickedImage } from '../parts';
 
 type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff';
@@ -51,16 +52,22 @@ export function ResizePanel({
   onResult: (result: ImageResult) => void;
   onError: (message: string) => void;
 }) {
-  const [unit, setUnit] = useState<'px' | 'percent'>('px');
-  const [width, setWidth] = useState('');
-  const [height, setHeight] = useState('');
-  const [percent, setPercent] = useState(50);
-  const [locked, setLocked] = useState(true);
+  // Task pages and links may preset the size (?width=1080&height=1080).
+  const askedWidth = useToolParam('image-resizer', 'width') ?? '';
+  const askedHeight = useToolParam('image-resizer', 'height') ?? '';
+  const askedUnit = useToolParam('image-resizer', 'unit');
+  const askedPercent = useToolParam('image-resizer', 'percent');
+  const known = picked.width !== null && picked.height !== null;
+  const [unit, setUnit] = useState<'px' | 'percent'>(askedUnit === 'percent' && known ? 'percent' : 'px');
+  const [width, setWidth] = useState(askedWidth);
+  const [height, setHeight] = useState(askedHeight);
+  const [percent, setPercent] = useState(askedPercent ? Number(askedPercent) : 50);
+  // Both sides asked for means an exact box, so the shape is not locked.
+  const [locked, setLocked] = useState(!(askedWidth && askedHeight));
   const [fit, setFit] = useState<Fit>('cover');
   const [format, setFormat] = useState<OutputFormat>(defaultOutputFormat(picked));
   const [quality, setQuality] = useState(90);
 
-  const known = picked.width !== null && picked.height !== null;
   const aspect = known ? picked.width! / picked.height! : null;
 
   function onWidth(value: string) {
