@@ -1,0 +1,5 @@
+# Every browser we support runs WebAssembly SIMD (Chrome 91+, Safari 16.4+,
+# Firefox 89+). Older browsers fail to load the module and the image tools
+# fall back to the server.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

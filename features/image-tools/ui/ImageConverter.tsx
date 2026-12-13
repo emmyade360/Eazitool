@@ -12,18 +12,9 @@ import { useDownloadResult } from '@/lib/hooks/use-download-result';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import { baseName } from '@/lib/format';
 import { SOURCE_LABEL, detectImageFormat } from '@/lib/image/formats';
+import { EXTENSION_FOR, processImage } from '@/lib/image-engine/client';
 import { CONVERT_TARGETS, defaultTargetFor, isConvertTarget, targetMatchesSource, type ConvertTarget } from '../logic/formats';
-import { ImageDrop, PreviewPanel, postForImage, usePickedImage, type ImageResult } from './parts';
-
-const EXTENSION: Record<ConvertTarget, string> = {
-  jpeg: 'jpg',
-  png: 'png',
-  webp: 'webp',
-  avif: 'avif',
-  gif: 'gif',
-  tiff: 'tiff',
-  heif: 'heif',
-};
+import { ImageDrop, PreviewPanel, serverFallback, usePickedImage, type ImageResult } from './parts';
 
 /**
  * One converter for every pair: pick any image, choose what it should become.
@@ -67,13 +58,14 @@ export function ImageConverter() {
     setResult(null);
     download.clear();
     try {
-      const form = new FormData();
-      form.append('file', picked.file);
-      form.append('to', target);
-      form.append('quality', String(quality));
-      const out = await postForImage('/api/convert/image', form, `${baseName(picked.file.name)}.${EXTENSION[target]}`);
-      download.setResultFromBlob(out.blob, out.name);
-      setResult({ ...out, width: out.width ?? picked.width, height: out.height ?? picked.height });
+      const name = `${baseName(picked.file.name)}.${EXTENSION_FOR[target]}`;
+      const out = await processImage(
+        picked.file,
+        { kind: 'convert', to: target, quality },
+        serverFallback('/api/convert/image', picked.file, { to: target, quality: String(quality) }, name),
+      );
+      download.setResultFromBlob(out.blob, name);
+      setResult({ blob: out.blob, name, width: out.width ?? picked.width, height: out.height ?? picked.height });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Conversion failed.');
     } finally {

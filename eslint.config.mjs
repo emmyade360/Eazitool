@@ -63,6 +63,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored/static assets (e.g. the pdf.js worker) are not our code.
     "public/**",
+    // wasm-pack output for the Rust image engine, and its build cache.
+    "engine/dist/**",
+    "engine/target/**",
   ]),
 ]);
 

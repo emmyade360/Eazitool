@@ -1,0 +1,28 @@
+[package]
+name = "eazitool-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Image engine for Eazitool, compiled to WebAssembly and run in a browser Web Worker."
+license = "UNLICENSED"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "tiff", "webp", "bmp", "ico"] }
+fast_image_resize = "6"
+jpeg-encoder = "0.7"
+tiff = { version = "0.11", default-features = false, features = ["lzw"] }
+wasm-bindgen = "0.2"
+console_error_panic_hook = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O3", "--enable-simd", "--enable-bulk-memory", "--enable-bulk-memory-opt", "--enable-nontrapping-float-to-int", "--enable-sign-ext", "--enable-mutable-globals", "--enable-reference-types", "--enable-multivalue"]

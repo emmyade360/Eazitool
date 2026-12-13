@@ -55,3 +55,6 @@ next-env.d.ts
 /public/pdf/cmaps/
 /public/pdf/standard_fonts/
 /public/pdf/iccs/
+
+# Image engine WebAssembly, copied by scripts/sync-engine-assets.mjs
+/public/engine/

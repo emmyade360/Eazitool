@@ -1,14 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { inputClass } from '@/components/ui/Field';
 import { OptionGroup } from '@/components/ui/OptionGroup';
 import { NigerianGuide } from '@/components/tool/NigerianGuide';
 import { baseName } from '@/lib/format';
-import { SOURCE_LABEL, isBrowserReadable } from '@/lib/image/formats';
+import { isBrowserReadable } from '@/lib/image/formats';
+import { processImage } from '@/lib/image-engine/client';
 import type { ImageResult, PickedImage } from '../parts';
 
 const PRESETS_KB = [20, 50, 100, 200, 500] as const;
@@ -61,15 +61,27 @@ export function CompressPanel({
         return;
       }
 
-      const { compressImageToSize } = await import('../../logic/compress-to-size');
-      const out = await compressImageToSize(picked.file, { targetBytes, mimeType: mime });
+      const out = await processImage(
+        picked.file,
+        { kind: 'compress', targetBytes, format: mime === 'image/webp' ? 'webp' : 'jpeg', maxDimension: 4000 },
+        // Browsers too old for the engine can still draw JPG/PNG/WebP on a canvas.
+        readable
+          ? {
+              run: async () => {
+                const { compressImageToSize } = await import('../../logic/compress-to-size');
+                const c = await compressImageToSize(picked.file, { targetBytes, mimeType: mime });
+                return { blob: c.blob, width: c.width, height: c.height, hit: c.hitTarget };
+              },
+            }
+          : undefined,
+      );
       onResult({
         blob: out.blob,
         name,
         width: out.width,
         height: out.height,
-        warn: !out.hitTarget,
-        note: out.hitTarget
+        warn: !out.hit,
+        note: out.hit
           ? `Fits under ${targetKB} KB.`
           : `This image can’t get under ${targetKB} KB without becoming unusable, so this is the smallest version. Try a larger limit or crop the photo first.`,
       });
@@ -129,19 +141,9 @@ export function CompressPanel({
         />
       </Card>
 
-      {!readable ? (
-        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Your browser can’t read {picked.format ? SOURCE_LABEL[picked.format] : 'this'} files directly.{' '}
-          <Link href="/tools/image-converter?to=jpeg" className="font-semibold underline">
-            Convert it to JPG
-          </Link>{' '}
-          first, then compress the JPG here.
-        </p>
-      ) : (
-        <Button size="lg" block onClick={run} disabled={busy || !validTarget} loading={busy} loadingText="Compressing…">
-          {validTarget ? `Compress to ${targetKB} KB` : 'Compress'}
-        </Button>
-      )}
+      <Button size="lg" block onClick={run} disabled={busy || !validTarget} loading={busy} loadingText="Compressing…">
+        {validTarget ? `Compress to ${targetKB} KB` : 'Compress'}
+      </Button>
     </div>
   );
 }

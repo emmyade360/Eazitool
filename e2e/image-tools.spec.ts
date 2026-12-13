@@ -80,7 +80,9 @@ test.describe('Image Converter', () => {
   test('converts to any format the user picks, including ones the browser cannot preview', async ({ page }) => {
     await page.goto('/tools/image-converter');
     await upload(page, 'scan.tiff', 'image/tiff', await photo(120, 90, 'tiff'));
-    await expect(page.getByText(/can’t be previewed in the browser/)).toBeVisible();
+    // Browsers can't show TIFF, so the image engine draws the preview.
+    await expect(page.getByRole('img', { name: 'Selected image' })).toBeVisible();
+    await expect(page.getByText('120 × 90 px')).toBeVisible();
     for (const [label, format] of [['WebP', 'webp'], ['PNG', 'png'], ['AVIF', 'heif'], ['GIF', 'gif']] as const) {
       await page.getByRole('radio', { name: label }).click();
       await page.getByRole('button', { name: `Convert to ${label}` }).click();

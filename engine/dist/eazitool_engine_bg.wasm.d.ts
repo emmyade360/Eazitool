@@ -1,0 +1,30 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_compressresult_free: (a: number, b: number) => void;
+export const __wbg_picture_free: (a: number, b: number) => void;
+export const compressresult_bytes: (a: number, b: number) => void;
+export const compressresult_height: (a: number) => number;
+export const compressresult_hit: (a: number) => number;
+export const compressresult_quality: (a: number) => number;
+export const compressresult_width: (a: number) => number;
+export const picture_compressJpeg: (a: number, b: number, c: number, d: number) => void;
+export const picture_decode: (a: number, b: number, c: number) => void;
+export const picture_encodeGif: (a: number, b: number) => void;
+export const picture_encodeJpeg: (a: number, b: number, c: number) => void;
+export const picture_encodePng: (a: number, b: number) => void;
+export const picture_encodeTiff: (a: number, b: number) => void;
+export const picture_fromRgba: (a: number, b: number, c: number, d: number, e: number) => void;
+export const picture_height: (a: number) => number;
+export const picture_opaque: (a: number) => number;
+export const picture_resize: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+export const picture_rgba: (a: number, b: number) => void;
+export const picture_width: (a: number) => number;
+export const start: () => void;
+export const __wbindgen_export: (a: number, b: number, c: number) => void;
+export const __wbindgen_export2: (a: number, b: number) => number;
+export const __wbindgen_export3: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __wbindgen_add_to_stack_pointer: (a: number) => number;
+export const __wbindgen_export4: (a: number) => void;
+export const __wbindgen_start: () => void;

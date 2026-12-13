@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImageIcon, RotateCcw } from 'lucide-react';
 import { FileDropZone } from '@/components/tool/FileDropZone';
 import { DownloadButton } from '@/components/tool/ResultCard';
 import { Button } from '@/components/ui/Button';
 import { useTone } from '@/components/ui/ToneProvider';
 import { filenameFromDisposition } from '@/lib/download';
+import { SERVER_UPLOAD_LIMIT, runImageJob, type ProcessedImage } from '@/lib/image-engine/client';
 import { formatBytes, sizeChange } from '@/lib/format';
 import {
   IMAGE_INPUT_ACCEPT,
@@ -46,6 +47,7 @@ let pickCount = 0;
 
 export function usePickedImage() {
   const [picked, setPicked] = useState<PickedImage | null>(null);
+  const latest = useRef<File | null>(null);
 
   useEffect(() => {
     const url = picked?.previewUrl;
@@ -54,21 +56,50 @@ export function usePickedImage() {
     };
   }, [picked?.previewUrl]);
 
+  /**
+   * HEIC, TIFF, and photos whose name lies about their format: the image
+   * engine draws a small preview and reports the real (upright) size.
+   */
+  function previewWithEngine(file: File) {
+    runImageJob(file, { kind: 'preview', maxEdge: 1200 })
+      .then((out) => {
+        if (latest.current !== file) return;
+        const previewUrl = URL.createObjectURL(new Blob([out.bytes], { type: out.mime }));
+        setPicked((current) =>
+          current?.file === file ? { ...current, previewUrl, width: out.width, height: out.height } : current,
+        );
+      })
+      // No preview is fine; processing reports any real problem.
+      .catch(() => {});
+  }
+
   function pick(file: File) {
+    latest.current = file;
     const format = detectImageFormat(file);
     const previewUrl = isBrowserReadable(format) || format === 'svg' ? URL.createObjectURL(file) : null;
     setPicked({ id: ++pickCount, file, format, width: null, height: null, previewUrl });
-    if (!previewUrl) return;
+    if (!previewUrl) {
+      previewWithEngine(file);
+      return;
+    }
     const img = new Image();
     img.onload = () => {
       setPicked((current) =>
         current?.file === file ? { ...current, width: img.naturalWidth, height: img.naturalHeight } : current,
       );
     };
+    img.onerror = () => previewWithEngine(file);
     img.src = previewUrl;
   }
 
-  return { picked, pick, clear: () => setPicked(null) };
+  return {
+    picked,
+    pick,
+    clear: () => {
+      latest.current = null;
+      setPicked(null);
+    },
+  };
 }
 
 export function ImageDrop({
@@ -196,6 +227,24 @@ export function PreviewPanel({
       )}
     </aside>
   );
+}
+
+/**
+ * The server route that does the same job, for when the device can't: an
+ * old browser, or a phone that runs out of memory. Vercel only accepts
+ * uploads up to about 4 MB, so larger files have no fallback.
+ */
+export function serverFallback(url: string, file: File, fields: Record<string, string>, name: string) {
+  return {
+    maxBytes: SERVER_UPLOAD_LIMIT,
+    run: async (): Promise<ProcessedImage> => {
+      const form = new FormData();
+      form.append('file', file);
+      for (const [key, value] of Object.entries(fields)) form.append(key, value);
+      const out = await postForImage(url, form, name);
+      return { blob: out.blob, width: out.width, height: out.height };
+    },
+  };
 }
 
 /** POSTs a form to an image API route and returns the file it sends back. */

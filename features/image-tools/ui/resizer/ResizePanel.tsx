@@ -9,7 +9,8 @@ import { OptionGroup } from '@/components/ui/OptionGroup';
 import { useTone } from '@/components/ui/ToneProvider';
 import { QualitySlider } from '@/components/ui/Slider';
 import { baseName } from '@/lib/format';
-import { postForImage, type ImageResult, type PickedImage } from '../parts';
+import { processImage } from '@/lib/image-engine/client';
+import { serverFallback, type ImageResult, type PickedImage } from '../parts';
 
 type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif' | 'tiff';
 type Fit = 'cover' | 'contain' | 'fill';
@@ -106,16 +107,17 @@ export function ResizePanel({
     setBusy(true);
     onError('');
     try {
-      const form = new FormData();
-      form.append('file', picked.file);
-      if (size.width) form.append('width', String(size.width));
-      if (size.height) form.append('height', String(size.height));
-      form.append('fit', effectiveFit);
-      form.append('format', format);
-      form.append('quality', String(quality));
       const suffix = [size.width, size.height].filter(Boolean).join('x');
-      const out = await postForImage('/api/image/resize', form, `${baseName(picked.file.name)}_${suffix}.${EXTENSION[format]}`);
-      onResult(out);
+      const name = `${baseName(picked.file.name)}_${suffix}.${EXTENSION[format]}`;
+      const fields: Record<string, string> = { fit: effectiveFit, format, quality: String(quality) };
+      if (size.width) fields.width = String(size.width);
+      if (size.height) fields.height = String(size.height);
+      const out = await processImage(
+        picked.file,
+        { kind: 'resize', width: size.width, height: size.height, fit: effectiveFit, format, quality },
+        serverFallback('/api/image/resize', picked.file, fields, name),
+      );
+      onResult({ ...out, name });
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Resize failed.');
     } finally {

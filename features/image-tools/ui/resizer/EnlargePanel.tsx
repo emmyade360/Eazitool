@@ -7,7 +7,8 @@ import { OptionGroup } from '@/components/ui/OptionGroup';
 import { QualitySlider } from '@/components/ui/Slider';
 import { outputSizeError } from '@/lib/image/server-limits';
 import { baseName } from '@/lib/format';
-import { postForImage, type ImageResult, type PickedImage } from '../parts';
+import { processImage } from '@/lib/image-engine/client';
+import { serverFallback, type ImageResult, type PickedImage } from '../parts';
 
 type Scale = 2 | 3 | 4;
 type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif';
@@ -38,14 +39,15 @@ export function EnlargePanel({
     setBusy(true);
     onError('');
     try {
-      const form = new FormData();
-      form.append('file', picked.file);
-      form.append('scale', String(scale));
-      form.append('format', format);
-      form.append('quality', String(quality));
-      const out = await postForImage('/api/image/upscale', form, `${baseName(picked.file.name)}_${scale}x.${EXTENSION[format]}`);
+      const name = `${baseName(picked.file.name)}_${scale}x.${EXTENSION[format]}`;
+      const out = await processImage(
+        picked.file,
+        { kind: 'enlarge', scale, format, quality },
+        serverFallback('/api/image/upscale', picked.file, { scale: String(scale), format, quality: String(quality) }, name),
+      );
       onResult({
         ...out,
+        name,
         note: 'Enlarged with high-quality resampling. Edges stay smooth, but detail the original never had can’t be added.',
       });
     } catch (err) {

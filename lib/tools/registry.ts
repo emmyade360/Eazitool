@@ -258,7 +258,8 @@ export const TOOLS: ToolDef[] = [
     category: 'images',
     title: 'Image Converter',
     shortDescription: 'Convert any image to JPG, PNG, WebP, AVIF, GIF, TIFF or HEIF.',
-    runtime: 'server',
+    // Runs on the device; only HEIF output and very old browsers use the server.
+    runtime: 'hybrid',
     icon: 'image-convert',
     status: 'live',
     seo: {
@@ -296,6 +297,11 @@ export const TOOLS: ToolDef[] = [
           answer:
             'Converting to PNG or TIFF is lossless. Converting to JPG, WebP, AVIF or HEIF re-compresses the image, so quality drops slightly — raise the quality setting if it matters.',
         },
+        {
+          question: 'Is my photo uploaded? Is there a size limit?',
+          answer:
+            'Conversion runs on your phone or computer, so the photo is not uploaded and large camera photos work. Only HEIF output is made on our server, for photos under 4 MB. Location data (GPS) is removed and sideways phone photos come out upright.',
+        },
       ],
       relatedToolIds: ['image-resizer', 'pdf-compress'],
     },
@@ -331,7 +337,7 @@ export const TOOLS: ToolDef[] = [
         'photo resizer online',
       ],
       overview:
-        'Three jobs in one tool. Resize changes the pixel size, with control over how the image fits the box. Enlarge makes a small image up to 4x bigger with high-quality resampling. Compress to KB shrinks a photo until it fits an exact limit such as 50KB — the rule JAMB, NYSC and most recruitment portals enforce — and runs entirely in your browser.',
+        'Three jobs in one tool. Resize changes the pixel size, with control over how the image fits the box. Enlarge makes a small image up to 4x bigger with high-quality resampling. Compress to KB shrinks a photo until it fits an exact limit such as 50KB — the rule JAMB, NYSC and most recruitment portals enforce. All three run on your device and accept iPhone HEIC photos.',
       faqs: [
         {
           question: 'How do I compress a photo to 50KB for JAMB or NYSC?',
@@ -351,7 +357,7 @@ export const TOOLS: ToolDef[] = [
         {
           question: 'Is my photo uploaded?',
           answer:
-            'Compress to KB runs entirely in your browser, so the photo never leaves your device. Resize and Enlarge process the image on our server only to produce your download and do not keep it.',
+            'No. Resize, Enlarge and Compress to KB all run on your device, so the photo never leaves it and big camera photos work. Location data (GPS) is removed and sideways phone photos come out upright. Only very old browsers fall back to our server, for photos under 4 MB, which are not kept.',
         },
       ],
       relatedToolIds: ['image-converter', 'document-scanner', 'pdf-compress'],
