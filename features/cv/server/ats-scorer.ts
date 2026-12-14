@@ -132,6 +132,29 @@ const COMMON_ISSUES = {
 };
 
 /**
+ * A city, country or work arrangement anywhere in the CV. Nigerian and other
+ * African places come first: most users are applying from there.
+ */
+const LOCATION_PATTERN = new RegExp(
+  '\\b(?:' +
+    [
+      'nigeria', 'lagos', 'abuja', 'ibadan', 'port harcourt', 'kano', 'kaduna', 'enugu', 'benin city', 'abeokuta', 'ilorin', 'jos',
+      'owerri', 'uyo', 'calabar', 'warri', 'akure', 'onitsha', 'asaba', 'osogbo', 'ikeja', 'lekki', 'yaba', 'fct',
+      'ghana', 'accra', 'kumasi', 'kenya', 'nairobi', 'mombasa', 'south africa', 'johannesburg', 'cape town', 'pretoria', 'durban',
+      'egypt', 'cairo', 'rwanda', 'kigali', 'uganda', 'kampala', 'tanzania', 'dar es salaam', 'ethiopia', 'addis ababa',
+      'cameroon', 'senegal', 'dakar', "côte d'ivoire", 'ivory coast', 'abidjan', 'zambia', 'lusaka', 'zimbabwe', 'harare',
+      'united kingdom', 'uk', 'london', 'manchester', 'birmingham', 'leeds', 'glasgow', 'ireland', 'dublin',
+      'united states', 'usa', 'new york', 'san francisco', 'los angeles', 'chicago', 'texas', 'canada', 'toronto', 'vancouver',
+      'australia', 'sydney', 'melbourne', 'germany', 'berlin', 'france', 'paris', 'netherlands', 'amsterdam', 'dubai', 'uae', 'tokyo',
+      'remote', 'hybrid', 'on-site', 'onsite', 'willing to relocate', 'open to relocation',
+    ]
+      .map((place) => place.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'))
+      .join('|') +
+    ')\\b',
+  'i',
+);
+
+/**
  * Calculate format score (10 points)
  */
 function scoreFormat(text: string, pages: number): { score: number; issues: ATSIssue[] } {
@@ -175,7 +198,7 @@ function scoreKeywords(text: string, targetRole?: string): { score: number; issu
 
   // Check for critical keywords
   const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(text);
-  const hasLocation = /(london|manchester|birmingham|\b(?:new york|san francisco|los angeles|chicago|toronto|vancouver|sydney|melbourne|berlin|paris|tokyo)\b|remote|hybrid|on.site)/i.test(text);
+  const hasLocation = LOCATION_PATTERN.test(text);
 
   if (!hasEmail) {
     score -= 5;
@@ -458,21 +481,19 @@ export function analyzeCV(text: string, pages: number = 1, targetRole?: string):
     readability: readabilityScore.score,
   };
 
-  const overallScore = Math.round(
-    (formatScore.score * 0.1) +
-    (keywordScore.score * 0.2) +
-    (structureScore.score * 0.25) +
-    (contentScore.score * 0.25) +
-    (readabilityScore.score * 0.2)
+  // Each category is already scored out of its share of 100 (10 + 20 + 25 +
+  // 25 + 20), so the overall score is their sum. (Weighting them again here
+  // used to cap every CV at about 21/100.)
+  const overallScore = Math.max(
+    0,
+    Math.min(100, Math.round(formatScore.score + keywordScore.score + structureScore.score + contentScore.score + readabilityScore.score)),
   );
 
-  // Estimate pass rate (simplified - more issues = lower chance)
-  let estimatedPassRate = 100;
+  // A rough chance of passing an ATS screen: the score, less a margin for the
+  // problems most likely to get a CV rejected outright. Never above the score.
   const criticalCount = topIssues.filter(i => i.category === 'critical').length;
   const warningCount = topIssues.filter(i => i.category === 'warning').length;
-  estimatedPassRate -= criticalCount * 25;
-  estimatedPassRate -= warningCount * 10;
-  estimatedPassRate = Math.max(0, Math.min(100, estimatedPassRate));
+  const estimatedPassRate = Math.max(5, Math.min(95, overallScore - criticalCount * 15 - warningCount * 3));
 
   // Generate additional strengths
   const allStrengths = [
@@ -483,8 +504,10 @@ export function analyzeCV(text: string, pages: number = 1, targetRole?: string):
     allStrengths.push('Good keyword coverage');
   }
 
-  if (categoryScores.structure >= 20) {
+  if (structureScore.issues.length === 0) {
     allStrengths.push('Well-structured with all essential sections');
+  } else if (categoryScores.structure >= 20) {
+    allStrengths.push('Clear section headings');
   }
 
   if (allStrengths.length === 0) {
