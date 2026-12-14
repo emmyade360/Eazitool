@@ -31,22 +31,33 @@ export async function openForEditing(lib: Lib, bytes: Uint8Array, password?: str
 }
 
 /**
- * After decryption the file's old cross-reference streams (whose dictionaries
- * still name /Encrypt) and the encryption dictionary itself linger as
- * ordinary objects. Saved as-is, readers treat the new — unencrypted — file
- * as encrypted again and show garbage or refuse it. Drop them.
+ * After decryption, leftovers of the encrypted file linger as ordinary
+ * objects: its cross-reference streams (whose dictionaries still name
+ * /Encrypt), the encryption dictionary itself, and the object streams whose
+ * contents were already unpacked. Cross-reference streams are never
+ * encrypted, so the library's attempt to decrypt them leaves them as
+ * unparsed raw objects that get copied out byte for byte. Saved as-is,
+ * readers may treat the new, unencrypted file as encrypted again or as
+ * damaged. Drop them all.
  */
 export function stripEncryptionLeftovers(lib: Lib, pdf: Awaited<ReturnType<Lib['PDFDocument']['load']>>) {
-  const { PDFName, PDFDict } = lib;
+  const { PDFName, PDFDict, PDFInvalidObject } = lib;
   const XREF = PDFName.of('XRef');
+  const OBJSTM = PDFName.of('ObjStm');
   const STANDARD = PDFName.of('Standard');
+  const latin1 = new TextDecoder('latin1');
   for (const [ref, object] of pdf.context.enumerateIndirectObjects()) {
+    if (object instanceof PDFInvalidObject) {
+      const head = latin1.decode((object as unknown as { data: Uint8Array }).data.subarray(0, 2048));
+      if (/\/Type\s*\/XRef\b/.test(head)) pdf.context.delete(ref);
+      continue;
+    }
     const dict = object instanceof PDFDict ? object : (object as { dict?: unknown }).dict;
     if (!(dict instanceof PDFDict)) continue;
-    const isXref = dict.get(PDFName.of('Type')) === XREF;
+    const type = dict.get(PDFName.of('Type'));
     const isEncryptDict =
       dict.get(PDFName.of('Filter')) === STANDARD && dict.has(PDFName.of('O')) && dict.has(PDFName.of('U'));
-    if (isXref || isEncryptDict) pdf.context.delete(ref);
+    if (type === XREF || type === OBJSTM || isEncryptDict) pdf.context.delete(ref);
   }
   delete (pdf.context.trailerInfo as { Encrypt?: unknown }).Encrypt;
 }

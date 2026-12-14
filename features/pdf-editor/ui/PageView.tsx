@@ -19,7 +19,7 @@ import { BASELINE_FACTOR, type PageEntry, type TextObject } from '../model/types
 import { useEditor } from './EditorContext';
 import { FieldLayer } from './FieldLayer';
 import { ObjectLayer } from './ObjectLayer';
-import { sampleBackground, sampleInk } from './measure';
+import { caretIndexAt, sampleBackground, sampleInk, stretchToFit } from './measure';
 
 /** Canvas pixels are capped so a zoomed A3 page can't exhaust phone memory. */
 const MAX_CANVAS_PIXELS = 16_000_000;
@@ -65,6 +65,8 @@ function PageViewInner({
   const [widgets, setWidgets] = useState<FieldWidget[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const draftRef = useRef<Draft | null>(null);
+  const lastTap = useRef<{ t: number; cx: number; cy: number } | null>(null);
+  const tapHandled = useRef(0);
 
   const w = entry.width * z;
   const h = entry.height * z;
@@ -130,8 +132,9 @@ function PageViewInner({
     };
   }, [near, entry.source, opened, reportForm]);
 
-  // Existing text lines, only needed by the Edit-text tool.
-  const wantRuns = tool === 'edit-text' && near && entry.source !== null && runs === null;
+  // Existing text lines: outlined by the Edit-text tool, and found under a
+  // double-click with any tool so text can be corrected where it is.
+  const wantRuns = near && entry.source !== null && runs === null;
   useEffect(() => {
     if (!wantRuns) return;
     let cancelled = false;
@@ -175,6 +178,19 @@ function PageViewInner({
     if (event.button !== 0) return;
     const [x, y] = pointFrom(event);
     if (tool === 'select' || tool === 'edit-text') {
+      // Phones don't always send dblclick for a double-tap, so detect it here.
+      if (event.pointerType === 'touch') {
+        const last = lastTap.current;
+        const now = performance.now();
+        if (last && now - last.t < 350 && Math.hypot(event.clientX - last.cx, event.clientY - last.cy) < 24) {
+          lastTap.current = null;
+          tapHandled.current = now;
+          event.preventDefault();
+          startEditingAt(x, y);
+          return;
+        }
+        lastTap.current = { t: now, cx: event.clientX, cy: event.clientY };
+      }
       select(null);
       return;
     }
@@ -256,10 +272,54 @@ function PageViewInner({
     select(id);
   }
 
-  function editRun(run: TextRun) {
+  /** The original text line under a point, if it hasn't been replaced yet. */
+  function runAt(x: number, y: number): TextRun | null {
+    if (!runs) return null;
+    const pad = 2;
+    let best: TextRun | null = null;
+    for (const run of runs) {
+      if (replaced.has(run.key)) continue;
+      if (x < run.x - pad || x > run.x + run.w + pad || y < run.top - pad || y > run.top + run.h + pad) continue;
+      // Overlapping boxes (tight leading): the one whose middle is nearest wins.
+      if (!best || Math.abs(y - (run.top + run.h / 2)) < Math.abs(y - (best.top + best.h / 2))) best = run;
+    }
+    return best;
+  }
+
+  /**
+   * Double-click (or double-tap) on a page: on existing text, turn that line
+   * into an edit box with the cursor where the user pointed; on an empty spot,
+   * start typing new text there.
+   */
+  function startEditingAt(x: number, y: number) {
+    const run = runAt(x, y);
+    if (run) {
+      editRun(run, x);
+      return;
+    }
+    if (tool !== 'select') return;
+    const id = addText(x, y - style.size * 0.6, '');
+    setEditingId(id);
+  }
+
+  function onSurfaceDoubleClick(event: React.MouseEvent) {
+    if (tool !== 'select' && tool !== 'edit-text') return;
+    if (performance.now() - tapHandled.current < 600) return;
+    // Only the page itself: not form fields or items placed on it.
+    const target = event.target as HTMLElement;
+    if (target.closest('[data-object], input, textarea, select, button:not([data-run])')) return;
+    const rect = slotRef.current!.getBoundingClientRect();
+    const [lx, ly] = clientToLocal(event.clientX, event.clientY, rect, entry.rotation, w, h);
+    startEditingAt(lx / z, ly / z);
+  }
+
+  function editRun(run: TextRun, atX?: number) {
     const canvas = canvasRef.current;
     const pxPerPt = canvas && rendered ? canvas.width / entry.width : 0;
     const coverBox = { x: run.x - 1, y: run.top - 1, w: run.w + 2, h: run.h + 2 };
+    const size = Math.round(run.size * 10) / 10;
+    const scaleX = stretchToFit(run.text, run.w, run.family, size, run.bold, run.italic);
+    const caret = atX === undefined ? undefined : caretIndexAt(run.text, atX - run.x, run.family, size, run.bold, run.italic, scaleX);
     const id = newId('text');
     dispatch({
       type: 'object/add',
@@ -270,7 +330,8 @@ function PageViewInner({
         x: run.x,
         y: run.baseline - run.size * BASELINE_FACTOR[run.family],
         text: run.text,
-        size: Math.round(run.size * 10) / 10,
+        size,
+        scaleX,
         font: run.family,
         bold: run.bold,
         italic: run.italic,
@@ -280,7 +341,7 @@ function PageViewInner({
       },
     });
     select(id);
-    setEditingId(id);
+    setEditingId(id, caret);
   }
 
   const replaced = new Set(doc.objects.flatMap((o) => (o.type === 'text' && o.sourceKey ? [o.sourceKey] : [])));
@@ -316,6 +377,7 @@ function PageViewInner({
           onPointerMove={onSurfacePointerMove}
           onPointerUp={onSurfacePointerUp}
           onPointerCancel={onSurfacePointerUp}
+          onDoubleClick={onSurfaceDoubleClick}
           data-page-surface
         >
           {entry.source !== null && (
@@ -348,7 +410,13 @@ function PageViewInner({
                     title="Click to edit this text"
                     aria-label={`Edit text: ${run.text}`}
                     onPointerDown={(event) => event.stopPropagation()}
-                    onClick={() => editRun(run)}
+                    onClick={(event) => {
+                      // The cursor goes where the line was clicked (keyboard: at the end).
+                      if (event.detail === 0) return editRun(run, run.x + run.w);
+                      const rect = slotRef.current!.getBoundingClientRect();
+                      const [lx] = clientToLocal(event.clientX, event.clientY, rect, entry.rotation, w, h);
+                      editRun(run, lx / z);
+                    }}
                     className="pointer-events-auto absolute rounded-sm outline outline-1 outline-blue-400/40 transition-colors hover:bg-blue-400/15 hover:outline-blue-500 focus-visible:bg-blue-400/20 focus-visible:outline-2 focus-visible:outline-blue-600"
                     style={{ left: run.x * z, top: run.top * z, width: run.w * z, height: run.h * z }}
                   />

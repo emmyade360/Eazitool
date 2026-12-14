@@ -62,7 +62,17 @@ export function Workspace({
   const doc = history.present;
   const [tool, setToolState] = useState<Tool>(startTool === 'fill' ? 'text' : startTool === 'edit' ? 'edit-text' : 'select');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingState] = useState<string | null>(null);
+  const caret = useRef<number | null>(null);
+  const setEditingId = useCallback((id: string | null, at?: number) => {
+    caret.current = id && at !== undefined ? at : null;
+    setEditingState(id);
+  }, []);
+  const takeCaret = useCallback(() => {
+    const at = caret.current;
+    caret.current = null;
+    return at;
+  }, []);
   const [style, setStyleState] = useState<StyleDefaults>(DEFAULT_STYLE);
   const [zoom, setZoom] = useState<number | null>(null);
   const [current, setCurrent] = useState(0);
@@ -140,11 +150,11 @@ export function Workspace({
     setToolState(next);
     setEditingId(null);
     if (next !== 'select') setSelectedId(null);
-  }, []);
+  }, [setEditingId]);
 
   const select = useCallback((id: string | null) => {
     setSelectedId(id);
-    setEditingId((editing) => (editing && editing !== id ? null : editing));
+    setEditingState((editing) => (editing && editing !== id ? null : editing));
   }, []);
 
   const setStyle = useCallback((patch: Partial<StyleDefaults>) => setStyleState((s) => ({ ...s, ...patch })), []);
@@ -313,7 +323,7 @@ export function Workspace({
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedId, doc.objects, setTool, download]);
+  }, [selectedId, doc.objects, setTool, setEditingId, download]);
 
   const effectiveZoom = zoom ?? 1;
   const api = useMemo<EditorApi>(
@@ -328,6 +338,7 @@ export function Workspace({
       select,
       editingId,
       setEditingId,
+      takeCaret,
       zoom: effectiveZoom,
       style,
       setStyle,
@@ -338,7 +349,7 @@ export function Workspace({
     }),
     // assetVersion re-creates the API so new pictures render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [history, doc, opened, tool, setTool, selectedId, select, editingId, effectiveZoom, style, setStyle, newId, reportForm, assetVersion],
+    [history, doc, opened, tool, setTool, selectedId, select, editingId, setEditingId, takeCaret, effectiveZoom, style, setStyle, newId, reportForm, assetVersion],
   );
 
   function stepZoom(direction: 1 | -1) {

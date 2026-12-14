@@ -37,7 +37,10 @@ export interface EditorApi {
   selectedId: string | null;
   select: (id: string | null) => void;
   editingId: string | null;
-  setEditingId: (id: string | null) => void;
+  /** Starts editing a text box; `caret` puts the cursor at that character. */
+  setEditingId: (id: string | null, caret?: number) => void;
+  /** Read once by the text box that starts editing, then cleared. */
+  takeCaret: () => number | null;
   zoom: number;
   style: StyleDefaults;
   setStyle: (patch: Partial<StyleDefaults>) => void;

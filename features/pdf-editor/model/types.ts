@@ -40,6 +40,12 @@ export interface TextObject extends ObjectBase {
   cover?: CoverRect;
   /** Identifies the original text run this edit replaces. */
   sourceKey?: string;
+  /**
+   * Horizontal stretch (1 = none). A corrected line is drawn in a standard
+   * font, which is usually wider or narrower than the PDF's own; stretching
+   * it to the original width keeps it in place beside the text around it.
+   */
+  scaleX?: number;
 }
 
 export type RectKind = 'whiteout' | 'highlight' | 'shape';

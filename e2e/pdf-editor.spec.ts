@@ -95,6 +95,8 @@ test('edits text, fills the form, adds text, signs, rotates a page and downloads
 
   const text = (await extractPdfText(data.slice())).map((p) => p.runs.map((r) => r.text).join(' '));
   expect(text[0]).toContain('Changed greeting line');
+  // The old wording is taken out of the page, not just hidden under the edit.
+  expect(text[0]).not.toContain('Original greeting line');
   expect(text[0]).toContain('Added note ₦5,000');
   expect(text[1]).toContain('Second page text');
 
@@ -105,6 +107,46 @@ test('edits text, fills the form, adds text, signs, rotates a page and downloads
   const xobjects = saved.getPage(0).node.Resources()?.lookup(PDFName.of('XObject'));
   expect(xobjects?.toString()).toMatch(/Image|\d+ 0 R/);
 
+  expect(errors).toEqual([]);
+});
+
+test('double-clicking text puts a cursor where you clicked, and the correction replaces the original', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await openInEditor(page, await sourcePdf());
+  const first = await waitForPagesRendered(page);
+
+  // Find the line on screen through the Edit-text outline, then go back to Select.
+  await page.getByRole('button', { name: 'Edit text', exact: true }).click();
+  const outline = (await first.getByRole('button', { name: 'Edit text: Original greeting line' }).boundingBox())!;
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await expect(first.locator('[data-run]')).toHaveCount(0);
+
+  // Double-click just after "Original" (8 of 22 characters across).
+  await page.mouse.dblclick(outline.x + outline.width * (8.3 / 22), outline.y + outline.height / 2);
+  const editor = first.getByRole('textbox', { name: 'Text', exact: true });
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue('Original greeting line');
+  const caret = await editor.evaluate((el: HTMLTextAreaElement) => el.selectionStart);
+  expect(caret).toBeGreaterThanOrEqual(7);
+  expect(caret).toBeLessThanOrEqual(9);
+
+  await editor.press('Home');
+  await editor.press('Shift+End');
+  await page.keyboard.type('Corrected greeting line');
+  await editor.press('Escape');
+
+  // Double-clicking an empty spot starts new text there.
+  await page.mouse.dblclick(outline.x + 20, outline.y + 300);
+  await expect(first.getByRole('textbox', { name: 'Text', exact: true })).toBeFocused();
+  await page.keyboard.type('Typed in a gap');
+  await page.keyboard.press('Escape');
+
+  const { data } = await downloadEdited(page);
+  const [text] = (await extractPdfText(data.slice())).map((p) => p.runs.map((r) => r.text).join(' '));
+  expect(text).toContain('Corrected greeting line');
+  expect(text).toContain('Typed in a gap');
+  expect(text).not.toContain('Original greeting line');
   expect(errors).toEqual([]);
 });
 

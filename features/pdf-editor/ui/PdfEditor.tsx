@@ -7,7 +7,7 @@ import { FileDropZone } from '@/components/tool/FileDropZone';
 import { ErrorBanner } from '@/components/tool/ToolStatus';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Spinner } from '@/components/ui/Spinner';
-import { PdfPasswordError } from '../logic/open';
+import { PdfPasswordError } from '@/lib/pdf/decrypt';
 import { PdfWrongPasswordError, type OpenedPdf } from '../logic/pdfjs';
 import { PasswordDialog } from './PasswordDialog';
 import type { StartTool } from './Workspace';

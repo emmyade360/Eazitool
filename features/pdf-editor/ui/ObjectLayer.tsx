@@ -102,7 +102,7 @@ function ResizeHandle(props: ReturnType<typeof useDrag>['resizeHandlers']) {
 }
 
 function TextView({ object, rotation }: { object: TextObject; rotation: Rotation }) {
-  const { zoom, selectedId, editingId, setEditingId, dispatch } = useEditor();
+  const { zoom, selectedId, editingId, setEditingId, takeCaret, dispatch } = useEditor();
   const drag = useDrag(object, rotation);
   const selected = selectedId === object.id;
   const editing = editingId === object.id;
@@ -117,6 +117,8 @@ function TextView({ object, rotation }: { object: TextObject; rotation: Rotation
     fontWeight: object.bold ? 700 : 400,
     fontStyle: object.italic ? 'italic' : 'normal',
     color: object.color,
+    // A corrected line keeps the original's width (see TextObject.scaleX).
+    ...(object.scaleX && object.scaleX !== 1 ? { transform: `scaleX(${object.scaleX})`, transformOrigin: '0 0' } : {}),
   };
 
   return (
@@ -143,7 +145,8 @@ function TextView({ object, rotation }: { object: TextObject; rotation: Rotation
           spellCheck
           onFocus={(event) => {
             const length = event.currentTarget.value.length;
-            event.currentTarget.setSelectionRange(length, length);
+            const at = Math.min(takeCaret() ?? length, length);
+            event.currentTarget.setSelectionRange(at, at);
           }}
           onPointerDown={(event) => event.stopPropagation()}
           onChange={(event) =>
@@ -161,9 +164,11 @@ function TextView({ object, rotation }: { object: TextObject; rotation: Rotation
               dispatch({ type: 'object/remove', id: object.id, record: false });
             }
           }}
-          className="absolute z-20 resize-none overflow-hidden whitespace-pre border-0 bg-white/70 p-0 outline-2 outline-offset-1 outline-blue-500 placeholder:text-slate-400"
+          className={`absolute z-20 resize-none overflow-hidden whitespace-pre border-0 p-0 outline-2 outline-offset-1 outline-blue-500 placeholder:text-slate-400 ${object.cover ? '' : 'bg-white/70'}`}
           style={{
             ...style,
+            // Over a corrected line the page colour is already painted, so the edit looks in place.
+            background: object.cover ? object.cover.color : undefined,
             width: (measured.w + object.size * 1.2) * z,
             height: measured.h * z + 2,
           }}

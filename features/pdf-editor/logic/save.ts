@@ -14,7 +14,8 @@ import type {
 } from '../model/types';
 import { BASELINE_FACTOR, LINE_HEIGHT } from '../model/types';
 import { displayRectToUser, displayToUser, normalizeRotation, type PdfBox } from './geometry';
-import { openForEditing } from './open';
+import { openForEditing } from '@/lib/pdf/decrypt';
+import { loadStandardFontMetrics, removeTextInRects } from './strip-text';
 
 export type UnicodeFontFile =
   | 'DejaVuSans.ttf'
@@ -218,11 +219,15 @@ async function drawObject(
       const color = rgb(...hexToRgb(object.color));
       const lineHeight = object.size * LINE_HEIGHT;
       const firstBaseline = object.y + object.size * BASELINE_FACTOR[object.font];
+      // Tz (horizontal scaling) is text state, so it carries into drawText's own q…Q.
+      const stretch = object.scaleX && Math.abs(object.scaleX - 1) > 0.005 ? object.scaleX : null;
+      if (stretch) page.pushOperators(lib.pushGraphicsState(), lib.setCharacterSqueeze(Math.round(stretch * 1000) / 10));
       lines.forEach((line, index) => {
         if (!line) return;
         const [x, y] = displayToUser(box, rotation, object.x, firstBaseline + index * lineHeight);
         page.drawText(line, { x, y, size: object.size, font, color, rotate: degrees(rotation) });
       });
+      if (stretch) page.pushOperators(lib.popGraphicsState());
       return;
     }
   }
@@ -371,6 +376,7 @@ export async function buildEditedPdf(options: SaveOptions): Promise<Uint8Array> 
   }
 
   const arranged = await arrangePages(lib, pdf, options.doc.pages);
+  if (options.doc.objects.some((o) => o.type === 'text' && o.sourceKey)) await loadStandardFontMetrics();
   const byPage = new Map<string, EditorObject[]>();
   for (const object of options.doc.objects) {
     const list = byPage.get(object.pageId) ?? [];
@@ -382,7 +388,13 @@ export async function buildEditedPdf(options: SaveOptions): Promise<Uint8Array> 
     const frame: PageFrame = blank
       ? { box: [0, 0, entry.width, entry.height], rotation: 0 }
       : pageFrame(page);
-    for (const object of byPage.get(entry.id) ?? []) {
+    const objects = byPage.get(entry.id) ?? [];
+    if (!blank) {
+      // Corrected lines: take the old wording out of the page, not just cover it.
+      const corrected = objects.flatMap((o) => (o.type === 'text' && o.sourceKey && o.cover ? [displayRectToUser(frame.box, frame.rotation, o.cover)] : []));
+      removeTextInRects(lib, page, corrected);
+    }
+    for (const object of objects) {
       await drawObject(lib, page, frame, object, fonts, images, pdf, options.assets);
     }
     if (entry.rotation) {

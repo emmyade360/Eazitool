@@ -37,8 +37,8 @@ interface ToolButtonDef {
 }
 
 export const TOOL_BUTTONS: ToolButtonDef[] = [
-  { id: 'select', label: 'Select', icon: MousePointer2, hint: 'Click an item to select it, drag to move it.', shortcut: 'V' },
-  { id: 'edit-text', label: 'Edit text', icon: TextCursorInput, hint: 'Click any line of the PDF’s text to change it.', shortcut: 'E', primary: true },
+  { id: 'select', label: 'Select', icon: MousePointer2, hint: 'Double-click any text in the PDF to correct it, or an empty spot to type. Click an item to select it, drag to move it.', shortcut: 'V' },
+  { id: 'edit-text', label: 'Edit text', icon: TextCursorInput, hint: 'Click any line of the PDF’s text to change it — the cursor goes where you click.', shortcut: 'E', primary: true },
   { id: 'text', label: 'Fill', icon: Type, hint: 'Type straight into form fields, or click anywhere on a page to add text.', shortcut: 'T', primary: true },
   { id: 'check', label: 'Tick', icon: Check, hint: 'Click to place a tick mark (✓).' },
   { id: 'cross', label: 'Cross', icon: X, hint: 'Click to place a cross (✗).' },

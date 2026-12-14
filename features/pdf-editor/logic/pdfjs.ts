@@ -2,7 +2,7 @@ import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import type { FontFamily, Rotation } from '../model/types';
 import { normalizeRotation, type PdfBox } from './geometry';
 import { familyFromFontName, groupTextRuns, type DisplayTextItem, type TextRun } from './text-runs';
-import { PdfPasswordError } from './open';
+import { PdfPasswordError } from '@/lib/pdf/decrypt';
 import { parsePdfFontName } from '@/lib/convert/pdf-text';
 import { PDFJS_ASSETS, loadPdfJs } from '@/lib/pdf/pdfjs-browser';
 

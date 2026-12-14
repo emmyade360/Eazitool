@@ -26,6 +26,36 @@ export function measureText(
   return { w, h: Math.max(1, lines.length) * size * LINE_HEIGHT };
 }
 
+/**
+ * The stretch that makes `text`, drawn in the editor's font, as wide as the
+ * original line was. Kept within ±25% so a bad width reading can't distort it.
+ */
+export function stretchToFit(text: string, targetWidth: number, font: FontFamily, size: number, bold: boolean, italic: boolean): number {
+  const natural = measureText(text, font, size, bold, italic).w;
+  if (!(natural > 0) || !(targetWidth > 0)) return 1;
+  return Math.round(Math.min(1.25, Math.max(0.75, targetWidth / natural)) * 1000) / 1000;
+}
+
+/** The character position nearest to `dx` points from the start of a one-line text. */
+export function caretIndexAt(
+  text: string,
+  dx: number,
+  font: FontFamily,
+  size: number,
+  bold: boolean,
+  italic: boolean,
+  scaleX = 1,
+): number {
+  if (dx <= 0) return 0;
+  let previous = 0;
+  for (let i = 1; i <= text.length; i++) {
+    const width = measureText(text.slice(0, i), font, size, bold, italic).w * scaleX;
+    if (width >= dx) return dx - previous < width - dx ? i - 1 : i;
+    previous = width;
+  }
+  return text.length;
+}
+
 const toHex = (n: number) => n.toString(16).padStart(2, '0');
 
 export function rgbToHex(r: number, g: number, b: number) {

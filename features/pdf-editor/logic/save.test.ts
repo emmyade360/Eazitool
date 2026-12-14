@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { PDFDocument, StandardFonts, degrees, rgb } from '@cantoo/pdf-lib';
 import { buildEditedPdf, hexToRgb, type UnicodeFontFile } from './save';
-import { PdfPasswordError } from './open';
+import { PdfPasswordError } from '@/lib/pdf/decrypt';
 import { displaySize, type PdfBox } from './geometry';
 import type { EditorDoc, EditorObject, ImageAsset, PageEntry, Rotation } from '../model/types';
 
@@ -454,6 +454,29 @@ describe('buildEditedPdf — protected files', () => {
     await expect(buildEditedPdf({ ...base, password: 'wrong' })).rejects.toBeInstanceOf(PdfPasswordError);
     const out = await buildEditedPdf({ ...base, password: 'letmein' });
     expect((await readPdf(out))[0].text).toContain('Secret page');
+  });
+});
+
+describe('buildEditedPdf — corrected lines keep their width', () => {
+  async function widthOf(bytes: Uint8Array, str: string) {
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const task = pdfjs.getDocument({ data: bytes.slice(), verbosity: 0 });
+    const page = await (await task.promise).getPage(1);
+    const items = (await page.getTextContent()).items.filter((i) => 'str' in i && i.str === str) as Array<{ width: number }>;
+    await task.destroy();
+    return items[0]?.width ?? 0;
+  }
+
+  it('stretches the replacement text horizontally with Tz, and still reads as text', async () => {
+    const pages: SourcePage[] = [{ label: 'x' }];
+    const text = (scaleX?: number) =>
+      ({ id: 't', pageId: 'p0', type: 'text', x: 50, y: 100, text: 'Corrected amount 45,000', size: 12, font: 'sans', bold: false, italic: false, color: '#000000', scaleX }) as const;
+    const build = async (scaleX?: number) =>
+      buildEditedPdf({ bytes: await makeSource(pages), doc: doc(entriesFor(pages), [text(scaleX)]), assets: new Map(), loadFont });
+    const plain = await widthOf(await build(), 'Corrected amount 45,000');
+    const narrow = await widthOf(await build(0.8), 'Corrected amount 45,000');
+    expect(plain).toBeGreaterThan(0);
+    expect(narrow / plain).toBeCloseTo(0.8, 2);
   });
 });
 
