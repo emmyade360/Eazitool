@@ -111,10 +111,10 @@ input[type="file"] {
   animation: ez-pop 0.35s ease-out both;
 }
 
-/* The folded E settles into place, then responds to an intentional interaction. */
+/* The assembled E (its pieces snap together inside the SVG), lifting slightly on hover or focus. */
 .ez-brand-mark {
   border-radius: 25%;
-  box-shadow: 0 2px 5px rgb(30 64 175 / 18%);
+  box-shadow: 0 2px 6px rgb(5 12 24 / 28%);
 }
 @media (prefers-reduced-motion: no-preference) {
   .ez-brand-mark {
@@ -126,7 +126,7 @@ input[type="file"] {
   @media (hover: hover) {
     .ez-brand:hover .ez-brand-mark {
       transform: translateY(-2px) rotate(-4deg);
-      box-shadow: 0 4px 8px rgb(30 64 175 / 24%);
+      box-shadow: 0 4px 10px rgb(0 151 90 / 28%);
     }
   }
   .ez-brand:active .ez-brand-mark { transform: scale(.94); }
