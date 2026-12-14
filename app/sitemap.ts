@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "./seo";
-import { getTaskSitemapEntries } from "@/lib/tasks";
 import { getHubSitemapEntries, getSitemapEntries } from "@/lib/tools/registry";
 
 const STATIC_ROUTES = [
@@ -12,7 +11,7 @@ const STATIC_ROUTES = [
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
-  return [...STATIC_ROUTES, ...getHubSitemapEntries(), ...getSitemapEntries(), ...getTaskSitemapEntries()].map((entry) => ({
+  return [...STATIC_ROUTES, ...getHubSitemapEntries(), ...getSitemapEntries()].map((entry) => ({
     url: `${siteConfig.url}${entry.path}`,
     lastModified,
     changeFrequency: entry.changeFrequency,

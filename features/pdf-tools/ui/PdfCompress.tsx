@@ -10,14 +10,13 @@ import { OptionGroup } from '@/components/ui/OptionGroup';
 import { baseName, formatBytes, sizeChange } from '@/lib/format';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
-import { usePresetParam } from '@/lib/tasks/preset-context';
 import type { CompressMode } from '../logic/compress';
 
 const TARGETS = [
-  { id: null, label: 'No target', bytes: undefined },
-  { id: '500kb', label: 'Under 500KB', bytes: 500 * 1024 },
-  { id: '1mb', label: 'Under 1MB', bytes: 1024 * 1024 },
-  { id: '2mb', label: 'Under 2MB', bytes: 2 * 1024 * 1024 },
+  { label: 'No target', bytes: undefined },
+  { label: 'Under 500KB', bytes: 500 * 1024 },
+  { label: 'Under 1MB', bytes: 1024 * 1024 },
+  { label: 'Under 2MB', bytes: 2 * 1024 * 1024 },
 ] as const;
 
 const MODES = [
@@ -37,9 +36,7 @@ export function PdfCompress() {
   const [hasText, setHasText] = useState<boolean | null>(null);
   const [mode, setMode] = useState<CompressMode>('lossless');
   const [confirmedRasterize, setConfirmedRasterize] = useState(false);
-  // A task page may preset the target (?target=1mb).
-  const askedTarget = usePresetParam('pdf-compress', 'target');
-  const [targetIndex, setTargetIndex] = useState(() => Math.max(0, TARGETS.findIndex((t) => t.id === askedTarget)));
+  const [targetIndex, setTargetIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');

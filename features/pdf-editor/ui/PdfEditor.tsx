@@ -9,7 +9,6 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Spinner } from '@/components/ui/Spinner';
 import { PdfPasswordError } from '../logic/open';
 import { PdfWrongPasswordError, type OpenedPdf } from '../logic/pdfjs';
-import { usePresetParam } from '@/lib/tasks/preset-context';
 import { PasswordDialog } from './PasswordDialog';
 import type { StartTool } from './Workspace';
 
@@ -44,9 +43,8 @@ export function WorkspaceSkeleton({ label = 'Loading editor…' }: { label?: str
   );
 }
 
-/** `?tool=` from old links, else the task page's preset. */
-function readStartTool(preset: string | null): StartTool {
-  const value = new URLSearchParams(window.location.search).get('tool') ?? preset;
+function readStartTool(): StartTool {
+  const value = new URLSearchParams(window.location.search).get('tool');
   return value === 'sign' || value === 'fill' || value === 'edit' ? value : null;
 }
 
@@ -69,7 +67,6 @@ export function PdfEditor({ intro }: { intro?: ReactNode }) {
   const [error, setError] = useState('');
   const [pending, setPending] = useState<{ bytes: Uint8Array; name: string; wrong: boolean } | null>(null);
   const sessionRef = useRef<Session | null>(null);
-  const presetTool = usePresetParam('pdf-editor', 'tool');
 
   useEffect(() => {
     sessionRef.current = session;
@@ -85,7 +82,7 @@ export function PdfEditor({ intro }: { intro?: ReactNode }) {
       if (opened.pages.length === 0) throw new Error('empty');
       await session?.opened.destroy();
       setPending(null);
-      setSession({ opened, bytes, password, name, startTool: readStartTool(presetTool) });
+      setSession({ opened, bytes, password, name, startTool: readStartTool() });
       window.scrollTo({ top: 0 });
     } catch (err) {
       if (err instanceof PdfPasswordError) {

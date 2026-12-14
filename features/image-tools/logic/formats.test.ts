@@ -59,11 +59,3 @@ describe('helpers', () => {
     expect(isBrowserReadable('tiff')).toBe(false);
   });
 });
-
-describe('task page presets', () => {
-  it('accept exactly the converter’s targets', async () => {
-    const { isAcceptedParam } = await import('@/lib/tasks/presets');
-    for (const { id } of CONVERT_TARGETS) expect(isAcceptedParam('image-converter', 'to', id), id).toBe(true);
-    expect(isAcceptedParam('image-converter', 'to', 'svg')).toBe(false);
-  });
-});

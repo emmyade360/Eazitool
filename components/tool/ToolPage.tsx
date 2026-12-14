@@ -10,8 +10,6 @@ import { ToolSeoSections } from './ToolSeoSections';
 
 export type Chip = string | { icon: LucideIcon; label: string };
 
-export type ToolWidth = keyof typeof WIDTHS;
-
 const WIDTHS = {
   sm: 'max-w-2xl',
   md: 'max-w-3xl',
@@ -28,18 +26,7 @@ function toneFor(toolId: string) {
  * heading is in the HTML before any script loads. Title, icon and colour come
  * from the registry so they always match the sidebar tile.
  */
-export function ToolHeader({
-  id,
-  title,
-  subtitle,
-  chips = [],
-}: {
-  id: string;
-  /** Replaces the tool's name as the H1 (task pages name the job instead). */
-  title?: string;
-  subtitle?: string;
-  chips?: Chip[];
-}) {
+export function ToolHeader({ id, subtitle, chips = [] }: { id: string; subtitle?: string; chips?: Chip[] }) {
   const tool = requireTool(id);
   const tone = TONES[toneFor(id)];
   const allChips: Chip[] = tool.onDevice ? [{ icon: ShieldCheck, label: 'Runs on your device · not uploaded' }, ...chips] : chips;
@@ -50,7 +37,7 @@ export function ToolHeader({
           <ToolIcon name={tool.icon} className="h-6 w-6" />
         </span>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{title ?? tool.title}</h1>
+          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{tool.title}</h1>
           <p className="text-sm text-slate-500 sm:text-base">{subtitle ?? tool.shortDescription}</p>
         </div>
       </div>
@@ -82,38 +69,31 @@ export function ToolHeader({
  *
  * `header={false}` is for tools that place `<ToolHeader>` themselves (the PDF
  * editor hides it once a file is open).
- *
- * Task pages pass `title` (the job as the H1) and `seo` (their own About and
- * FAQ sections in place of the tool's).
  */
 export function ToolPage({
   id,
-  title,
   subtitle,
   chips,
   width = 'lg',
   header = true,
-  seo,
   children,
 }: {
   id: string;
-  title?: string;
   subtitle?: string;
   chips?: Chip[];
-  width?: ToolWidth;
+  width?: keyof typeof WIDTHS;
   header?: boolean;
-  seo?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <ToneProvider tone={toneFor(id)}>
       <div className={cn('min-h-[60vh] bg-slate-50', header && 'px-4 py-6 sm:px-6 sm:py-10')}>
         <div className={cn(header && 'mx-auto', header && WIDTHS[width])}>
-          {header && <ToolHeader id={id} title={title} subtitle={subtitle} chips={chips} />}
+          {header && <ToolHeader id={id} subtitle={subtitle} chips={chips} />}
           <Suspense fallback={<ToolBodySkeleton />}>{children}</Suspense>
         </div>
       </div>
-      {seo ?? <ToolSeoSections toolId={id} />}
+      <ToolSeoSections toolId={id} />
     </ToneProvider>
   );
 }

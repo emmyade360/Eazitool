@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { buildFaqSchema } from "@/app/seo";
-import { getTasksForTool } from "@/lib/tasks";
 import { getRelatedTools, requireTool } from "@/lib/tools/registry";
-import { TaskLinks } from "./TaskSections";
 
 export function ToolSeoSections({ toolId }: { toolId: string }) {
   const tool = requireTool(toolId);
   const { overview, faqs } = tool.seo;
   const relatedTools = getRelatedTools(toolId);
   const faqSchema = buildFaqSchema(tool.href, faqs);
-  const jobs = getTasksForTool(toolId);
 
   return (
     <>
@@ -40,8 +37,6 @@ export function ToolSeoSections({ toolId }: { toolId: string }) {
             </div>
           </div>
         )}
-
-        {jobs.length > 0 && <TaskLinks title={`Popular jobs with ${tool.title}`} tasks={jobs} />}
 
         {relatedTools.length > 0 && (
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

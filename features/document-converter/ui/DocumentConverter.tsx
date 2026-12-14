@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { ArrowRight, FileUp } from 'lucide-react';
 import { FileDropZone } from '@/components/tool/FileDropZone';
 import { ErrorBanner } from '@/components/tool/ToolStatus';
@@ -9,7 +10,6 @@ import { Card } from '@/components/ui/Card';
 import { OptionGroup } from '@/components/ui/OptionGroup';
 import { filenameFromDisposition, saveBlob } from '@/lib/download';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
-import { useToolParam } from '@/lib/tasks/preset-context';
 import { DEFAULT_TARGET, DOC_ACCEPT, DOC_FORMATS, DOC_LABELS, detectDocFormat, isDocFormat, type DocFormat } from '../logic/formats';
 
 const DEFAULT_MAX_UPLOAD_MB = 4;
@@ -35,8 +35,9 @@ async function errorMessage(res: Response): Promise<string> {
 }
 
 export function DocumentConverter() {
-  const queryFrom = useToolParam('document-converter', 'from');
-  const queryTo = useToolParam('document-converter', 'to');
+  const params = useSearchParams();
+  const queryFrom = params.get('from');
+  const queryTo = params.get('to');
   const [from, setFrom] = useState<DocFormat>(isDocFormat(queryFrom) ? queryFrom : 'pdf');
   const [to, setTo] = useState<DocFormat>(isDocFormat(queryTo) && queryTo !== from ? queryTo : DEFAULT_TARGET[from]);
   const [file, setFile] = useState<File | null>(null);

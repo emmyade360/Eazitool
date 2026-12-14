@@ -5,7 +5,6 @@ import {
   ChevronRight,
   House,
   LayoutGrid,
-  ListChecks,
   LockKeyhole,
   PanelLeftClose,
   PanelLeftOpen,
@@ -119,10 +118,6 @@ export function Sidebar({
       </nav>
 
       <div className="space-y-1 border-t border-slate-100 p-3">
-        <Link href="/do" className={linkClass(pathname === '/do' || pathname.startsWith('/do/'))} title="Popular jobs">
-          <ListChecks className="h-5 w-5 shrink-0" aria-hidden />
-          <span className="sidebar-collapsed:sr-only">Popular jobs</span>
-        </Link>
         <Link href="/privacy" className={linkClass(pathname === '/privacy')} title="Privacy">
           <LockKeyhole className="h-5 w-5 shrink-0" aria-hidden />
           <span className="sidebar-collapsed:sr-only">Privacy</span>

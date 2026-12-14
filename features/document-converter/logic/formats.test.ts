@@ -21,15 +21,3 @@ describe('document formats', () => {
     expect(isDocFormat(null)).toBe(false);
   });
 });
-
-describe('task page presets', () => {
-  it('accept exactly the converter’s formats', async () => {
-    const { isAcceptedParam } = await import('@/lib/tasks/presets');
-    const { DOC_FORMATS } = await import('./formats');
-    for (const format of DOC_FORMATS) {
-      expect(isAcceptedParam('document-converter', 'from', format)).toBe(true);
-      expect(isAcceptedParam('document-converter', 'to', format)).toBe(true);
-    }
-    expect(isAcceptedParam('document-converter', 'to', 'doc')).toBe(false);
-  });
-});
