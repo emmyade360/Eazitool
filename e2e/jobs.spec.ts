@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
  */
 
 test.describe('navigation', () => {
-  test('the sidebar has only Tools and Jobs (Remote → Full-time, Part-time); no All tools, Home or top-bar PDF button', async ({ page }) => {
+  test('the sidebar has only Tools and Jobs (Remote → Full-time, Part-time; On-site; Post a job); no All tools, Home or top-bar PDF button', async ({ page }) => {
     await page.goto('/');
     const sidebar = page.getByRole('complementary', { name: 'Tool sections' });
     await expect(sidebar.getByRole('link', { name: 'All tools' })).toHaveCount(0);
@@ -17,7 +17,7 @@ test.describe('navigation', () => {
     await expect(sidebar.getByText('Tools', { exact: true })).toBeVisible();
     await expect(sidebar.getByText('Jobs', { exact: true })).toBeVisible();
     const jobs = sidebar.getByRole('list', { name: 'Jobs' });
-    await expect(jobs.getByRole('link')).toHaveText(['Remote jobs', 'Full-time', 'Part-time']);
+    await expect(jobs.getByRole('link')).toHaveText(['Remote jobs', 'Full-time', 'Part-time', 'On-site & hybrid', 'Post a job']);
 
     await jobs.getByRole('link', { name: 'Part-time' }).click();
     await expect(page).toHaveURL(/\/jobs\/remote\/part-time$/);
@@ -51,7 +51,7 @@ test.describe('remote job pages', () => {
     await expect(page.getByRole('navigation', { name: 'Job type' }).getByRole('link', { name: 'Full-time' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('group', { name: 'Who can apply' }).getByRole('link', { name: 'Open to Nigeria' })).toHaveAttribute('aria-current', 'true');
 
-    const cards = page.locator('article');
+    const cards = page.locator('article').filter({ has: page.getByRole('link', { name: /via Jobicy/ }) });
     const unavailable = page.getByRole('alert').filter({ hasText: 'couldn’t be loaded' });
     await expect(cards.first().or(unavailable).or(page.getByText(/No full-time jobs/))).toBeVisible({ timeout: 20_000 });
     if ((await cards.count()) > 0) {

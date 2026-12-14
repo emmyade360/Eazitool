@@ -181,6 +181,8 @@ export const RATE_LIMITS = {
   // One request per font style in an exported document.
   font: { key: 'font', windowMs: 10 * 60 * 1000, max: 120 },
   adminLogin: { key: 'admin-login', windowMs: 15 * 60 * 1000, max: 5 },
+  // Employers posting jobs for review; also caps spam into the review queue.
+  jobPost: { key: 'job-post', windowMs: 60 * 60 * 1000, max: 5 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export const BODY_LIMITS = {
@@ -194,4 +196,5 @@ export const BODY_LIMITS = {
   audioTranscribe: Math.floor(4.4 * 1024 * 1024),
   audioDocument: 256 * 1024,
   adminLogin: 1024,
+  jobPost: 32 * 1024,
 } as const;

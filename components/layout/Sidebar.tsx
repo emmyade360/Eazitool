@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import {
+  Building2,
   ChevronRight,
   Globe2,
+  Megaphone,
   LockKeyhole,
   PanelLeftClose,
   PanelLeftOpen,
@@ -13,7 +15,9 @@ import { ToolIcon } from '@/components/icons';
 import { TONES } from '@/components/ui/tones';
 import { getCategoryTiles, getSortedCategories } from '@/lib/tools/registry';
 import type { ToolCategoryId } from '@/lib/tools/types';
-import { JOB_NAV } from '@/lib/jobs/nav';
+import { JOB_NAV, type JobNavItem } from '@/lib/jobs/nav';
+
+const JOB_ICONS: Record<JobNavItem['icon'], typeof Globe2> = { remote: Globe2, 'on-site': Building2, post: Megaphone };
 
 const CATEGORIES = getSortedCategories();
 const COUNTS = Object.fromEntries(
@@ -108,6 +112,7 @@ export function Sidebar({
         <ul className="space-y-1" aria-label="Jobs">
           {JOB_NAV.map((item) => {
             const active = pathname === item.href;
+            const Icon = JOB_ICONS[item.icon];
             return (
               <li key={item.href}>
                 <Link
@@ -117,9 +122,9 @@ export function Sidebar({
                   className={`${itemBase} ${active ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                    <Globe2 className="h-[18px] w-[18px]" aria-hidden />
+                    <Icon className="h-[18px] w-[18px]" aria-hidden />
                   </span>
-                  <span className="flex-1 text-left sidebar-collapsed:sr-only">{item.label} jobs</span>
+                  <span className="flex-1 text-left sidebar-collapsed:sr-only">{item.label}</span>
                 </Link>
                 {item.children && (
                   <ul className="ml-[2.375rem] mt-0.5 space-y-0.5 border-l border-slate-200 pl-2 sidebar-collapsed:hidden">

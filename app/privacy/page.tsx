@@ -61,6 +61,15 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
+            <h2 className="text-lg font-bold text-slate-900">Posting a job</h2>
+            <p className="text-sm leading-7 text-slate-600">
+              When an employer posts a job, we store the job details and the contact name, email and phone they give us. The job details
+              are shown publicly once we approve the job; the contact details are only used to check the job and are never shown. Jobs and
+              their contact details are deleted about two months after the job closes or is turned down.
+            </p>
+          </section>
+
+          <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900">Third-party services</h2>
             <p className="text-sm leading-7 text-slate-600">
               Eazitool may rely on third-party services for AI processing or server-side conversion. Those providers operate under their own privacy policies and terms. Tools marked as browser-based or offline process files on your device.

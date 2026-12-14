@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { ADMIN_SESSION_COOKIE, hasAdminSession } from '@/lib/admin-auth';
 import { AdminLoginForm } from '@/features/admin/ui/AdminLoginForm';
+import { AdminNav } from '@/features/admin/ui/AdminNav';
 import { getFeedbackStore } from '@/lib/feedback-store';
 
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,7 @@ export default async function AdminFeedbackPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <AdminNav current="feedback" />
       <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600">Eazitool admin</p>

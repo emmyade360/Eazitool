@@ -2,9 +2,13 @@ import Link from 'next/link';
 import { Briefcase, Clock, ExternalLink, Globe2, MapPin, Search, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { JOB_TYPE_LABEL, postedAgo, searchJobs, type Job, type JobScope, type JobType } from '../logic/jobs';
+import { searchPostedJobs, type PublicPostedJob } from '../logic/posted';
 import { JobsUnavailableError, fetchRemoteJobs } from '../server/jobicy';
+import { liveJobsOrNone } from '../server/live-jobs';
 import { ApplyTools } from './ApplyTools';
 import { CompanyLogo } from './CompanyLogo';
+import { JobsSectionNav } from './JobsSectionNav';
+import { PostedJobsSection } from './PostedJob';
 
 const TABS: Array<{ type: JobType | null; label: string; href: string }> = [
   { type: null, label: 'All remote', href: '/jobs/remote' },
@@ -26,16 +30,20 @@ function withParams(href: string, params: { where?: JobScope; q?: string }) {
 
 export async function JobsPage({ type, scope, query }: { type: JobType | null; scope: JobScope; query: string }) {
   let jobs: Job[] | null = null;
-  try {
-    jobs = searchJobs(await fetchRemoteJobs(type, scope), query);
-  } catch (error) {
-    if (!(error instanceof JobsUnavailableError)) throw error;
-  }
+  const [feed, live] = await Promise.allSettled([fetchRemoteJobs(type, scope), liveJobsOrNone()]);
+  if (feed.status === 'fulfilled') jobs = searchJobs(feed.value, query);
+  else if (!(feed.reason instanceof JobsUnavailableError)) throw feed.reason;
+  // Remote jobs posted on Eazitool, checked by hand: shown first, in both scopes.
+  const posted: PublicPostedJob[] = searchPostedJobs(
+    (live.status === 'fulfilled' ? live.value : []).filter((job) => job.workplace === 'remote' && (!type || job.type === type)),
+    query,
+  );
   const here = TABS.find((t) => t.type === type)!.href;
 
   return (
     <div className="min-h-[60vh] bg-slate-50 px-4 py-6 sm:px-6 sm:py-10">
       <div className="mx-auto max-w-4xl">
+        <JobsSectionNav current="remote" />
         <header className="mb-5">
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-white">
@@ -108,11 +116,13 @@ export async function JobsPage({ type, scope, query }: { type: JobType | null; s
           </form>
         </div>
 
+        <PostedJobsSection jobs={posted} />
+
         {jobs === null ? (
           <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
             Jobs couldn’t be loaded just now. Please try again in a few minutes.
           </p>
-        ) : jobs.length === 0 ? (
+        ) : jobs.length === 0 && posted.length > 0 ? null : jobs.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white px-5 py-8 text-center">
             <p className="font-semibold text-slate-800">
               No {type ? JOB_TYPE_LABEL[type].toLowerCase() : 'remote'} jobs {query ? `match “${query}”` : 'right now'}

@@ -126,8 +126,51 @@ export class FakeUpstash {
         z.set(args[1], Number(args[0]));
         return added;
       }
+      case 'SET': {
+        this.strings.set(key, args[0]);
+        this.expiries.delete(key);
+        const px = args.findIndex((a) => a.toUpperCase() === 'PX');
+        if (px >= 0) this.expiries.set(key, this.now() + Number(args[px + 1]));
+        return 'OK';
+      }
+      case 'GET':
+        return this.strings.get(key) ?? null;
+      case 'MGET':
+        return [key, ...args].map((k) => {
+          this.expireIfDue(k);
+          return this.strings.get(k) ?? null;
+        });
+      case 'ZREM': {
+        const z = this.zsets.get(key);
+        let removed = 0;
+        for (const member of args) if (z?.delete(member)) removed += 1;
+        return removed;
+      }
+      case 'ZCARD':
+        return this.zsets.get(key)?.size ?? 0;
+      case 'ZREMRANGEBYSCORE': {
+        const z = this.zsets.get(key);
+        if (!z) return 0;
+        const bound = (v: string) => (v === '-inf' ? -Infinity : v === '+inf' ? Infinity : Number(v));
+        let removed = 0;
+        for (const [member, score] of z) {
+          if (score >= bound(args[0]) && score <= bound(args[1])) {
+            z.delete(member);
+            removed += 1;
+          }
+        }
+        return removed;
+      }
+      case 'ZRANGE':
       case 'ZREVRANGE':
       case 'ZREMRANGEBYRANK': {
+        if (name.toUpperCase() === 'ZRANGE') {
+          const z = this.zsets.get(key);
+          if (!z) return [];
+          const ascending = [...z].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
+          const [s, e] = this.range(ascending.length, Number(args[0]), Number(args[1]));
+          return s > e ? [] : ascending.slice(s, e + 1).map(([member]) => member);
+        }
         const z = this.zsets.get(key);
         if (!z) return name.toUpperCase() === 'ZREVRANGE' ? [] : 0;
         const ascending = [...z].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
