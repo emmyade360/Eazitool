@@ -89,6 +89,31 @@ test.describe('Doc Editor', () => {
     expect(errors).toEqual([]);
   });
 
+  test('downloads the document as a real PDF with selectable text laid out like the page', async ({ page }) => {
+    await page.goto('/tools/doc-editor');
+    await page.locator('input[type="file"]').setInputFiles({ name: 'Offer letter.docx', mimeType: '', buffer: await letter() });
+    await expect(page.locator('[data-doc-editor]').getByText('paid on the 25th').first()).toBeVisible({ timeout: 20_000 });
+
+    const { name, data } = await downloaded(page, () => page.getByRole('button', { name: 'Download PDF' }).click());
+    expect(name).toBe('Offer letter.pdf');
+    const pdf = await PDFDocument.load(data);
+    expect(pdf.getPageCount()).toBe(1);
+    const { width, height } = pdf.getPage(0).getSize();
+    expect(Math.round(width)).toBeGreaterThan(590);
+    expect(Math.round(height)).toBeGreaterThan(790);
+
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const doc = await pdfjs.getDocument({ data: data.slice(), verbosity: 0 }).promise;
+    const items = (await (await doc.getPage(1)).getTextContent()).items as Array<{ str: string; transform: number[] }>;
+    const text = items.map((i) => i.str).join(' ');
+    expect(text).toContain('Offer');
+    expect(text).toContain('Employment');
+    expect(text).toContain('ACME');
+    // The heading sits above the body text, as on the page.
+    const y = (word: string) => items.find((i) => i.str.includes(word))!.transform[5];
+    expect(y('Offer')).toBeGreaterThan(y('Human'));
+  });
+
   test('starts a blank document', async ({ page }) => {
     await page.goto('/tools/doc-editor');
     await page.getByRole('button', { name: 'Start a blank document' }).click();

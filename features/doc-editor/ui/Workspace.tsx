@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Download, Printer } from 'lucide-react';
+import { ArrowLeft, Download, FileDown, Printer } from 'lucide-react';
 import { DocxEditor, createEmptyDocument, type DocxEditorRef } from '@heyirisai/docx-editor-react';
 import '@heyirisai/docx-editor-react/styles.css';
 import { Button } from '@/components/ui/Button';
@@ -19,6 +19,7 @@ export function Workspace({ doc, onClose }: { doc: OpenDoc; onClose: () => void 
   const [name, setName] = useState(doc.name);
   const [dirty, setDirty] = useState(doc.buffer === null);
   const [saving, setSaving] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const [failed, setFailed] = useState('');
   const blank = useMemo(() => (doc.buffer ? null : createEmptyDocument()), [doc.buffer]);
@@ -61,6 +62,31 @@ export function Workspace({ doc, onClose }: { doc: OpenDoc; onClose: () => void 
     }
   }
 
+  async function downloadPdf() {
+    const root = document.querySelector<HTMLElement>('[data-doc-editor]');
+    if (!root || pdfProgress) return;
+    setFailed('');
+    setPdfProgress('Preparing…');
+    try {
+      const { pagesToPdf } = await import('../logic/pages-to-pdf');
+      const title = docxFileName(name).replace(/\.docx$/, '');
+      const bytes = await pagesToPdf(root, {
+        title,
+        onProgress: (step, done, total) =>
+          setPdfProgress(step === 'pages' ? `Page ${done} of ${total}…` : step === 'fonts' ? 'Adding fonts…' : 'Writing PDF…'),
+      });
+      const fileName = `${title}.pdf`;
+      saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), fileName);
+      setNotice(`Downloaded ${fileName}`);
+      window.setTimeout(() => promptReview('doc-editor'), 600);
+    } catch (err) {
+      console.error('[doc-editor] PDF export failed', err);
+      setFailed('The PDF couldn’t be made. Try Print and choose “Save as PDF”, or download it as Word.');
+    } finally {
+      setPdfProgress(null);
+    }
+  }
+
   return (
     <div className="flex h-[calc(100dvh-var(--topbar-h)-4rem)] flex-col bg-slate-100 md:h-[calc(100dvh-var(--topbar-h))]">
       {reviewModal}
@@ -98,17 +124,22 @@ export function Workspace({ doc, onClose }: { doc: OpenDoc; onClose: () => void 
             <div className="flex items-center gap-2 pr-1">
               {/* Plain classes only: the editor's own stylesheet overrides .hidden inside it. */}
               {dirty && <span className="whitespace-nowrap text-xs text-slate-400">Not downloaded</span>}
+              <Button variant="ghost" size="sm" icon={<Printer className="h-4 w-4" aria-hidden />} onClick={() => editorRef.current?.print()} title="Print" aria-label="Print" />
               <Button
                 variant="secondary"
                 size="sm"
-                icon={<Printer className="h-4 w-4" aria-hidden />}
-                onClick={() => editorRef.current?.print()}
-                title="Print, or choose “Save as PDF” as the printer"
+                loading={pdfProgress !== null}
+                loadingText={pdfProgress}
+                icon={<FileDown className="h-4 w-4" aria-hidden />}
+                onClick={() => void downloadPdf()}
+                title="Download as PDF"
               >
-                <span className="sr-only sm:not-sr-only">Print / PDF</span>
+                <span aria-hidden className="sm:hidden">PDF</span>
+                <span className="sr-only sm:not-sr-only">Download PDF</span>
               </Button>
-              <Button size="sm" loading={saving} loadingText="Saving…" icon={<Download className="h-4 w-4" aria-hidden />} onClick={() => void download()}>
-                Download Word
+              <Button size="sm" loading={saving} loadingText="Saving…" icon={<Download className="h-4 w-4" aria-hidden />} onClick={() => void download()} title="Download as Word">
+                <span aria-hidden className="sm:hidden">Word</span>
+                <span className="sr-only sm:not-sr-only">Download Word</span>
               </Button>
             </div>
           )}

@@ -92,6 +92,38 @@ input[type="file"] {
   animation: fade-in 0.15s ease-out both;
 }
 
+/* Results arriving: rise into place. */
+@keyframes ez-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+.animate-rise {
+  animation: ez-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* A step completing: the tick pops in. */
+@keyframes ez-pop {
+  0%   { transform: scale(0.3); opacity: 0; }
+  70%  { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: ez-pop 0.35s ease-out both;
+}
+
+/* The step being worked on: a light sweeps across its words. */
+@keyframes ez-sweep {
+  from { background-position: 150% 0; }
+  to   { background-position: -50% 0; }
+}
+.text-sweep {
+  background: linear-gradient(90deg, #1e293b 40%, #a78bfa 50%, #1e293b 60%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ez-sweep 1.6s linear infinite;
+}
+
 /* ─── Scrollbar (desktop only) ──────────────────────────── */
 @media (min-width: 768px) {
   ::-webkit-scrollbar       { width: 6px; }

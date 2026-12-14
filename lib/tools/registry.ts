@@ -134,7 +134,7 @@ export const TOOLS: ToolDef[] = [
         'free word processor online',
       ],
       overview:
-        'Open a Word (.docx) file and it appears page by page, the way it looks in Microsoft Word. Click anywhere and type to correct a name, a date or a whole paragraph; change fonts, bold, lists, alignment and spacing; add tables, pictures and page breaks; then download it as a Word file again or print it to PDF. Only the paragraphs you change are rewritten, so headers, footers, logos and styles from the original stay as they were. The document never leaves your device.',
+        'Open a Word (.docx) file and it appears page by page, the way it looks in Microsoft Word. Click anywhere and type to correct a name, a date or a whole paragraph; change fonts, bold, lists, alignment and spacing; add tables, pictures and page breaks; then download it as a Word file or a PDF. Only the paragraphs you change are rewritten, so headers, footers, logos and styles from the original stay as they were. The document never leaves your device.',
       faqs: [
         {
           question: 'Do I need Microsoft Word or a Microsoft account?',
@@ -149,7 +149,7 @@ export const TOOLS: ToolDef[] = [
         {
           question: 'Is my document uploaded?',
           answer:
-            'No. The file is opened and saved inside your browser. To show Word fonts such as Calibri and Times New Roman on phones that do not have them, the editor may download free look-alike fonts; your text is never sent anywhere.',
+            'No. The file is opened and saved inside your browser. To show and embed Word fonts such as Calibri and Times New Roman, the editor downloads free look-alike fonts; for a PDF, only the set of letters your document uses is sent to fetch them, never your text.',
         },
         {
           question: 'Can I open an old .doc file or a PDF?',
@@ -157,8 +157,8 @@ export const TOOLS: ToolDef[] = [
             'Old .doc files need to be saved as .docx first (Word, Google Docs and WPS can do this). For a PDF, use the PDF Editor to correct its text directly, or the Document Converter to turn it into Word.',
         },
         {
-          question: 'How do I save it as a PDF?',
-          answer: 'Choose Print / PDF and pick “Save as PDF” as the printer. On Android, choose “Save as PDF” from the printer list.',
+          question: 'Can I download it as a PDF?',
+          answer: 'Yes. Choose Download PDF: the PDF is made on your phone or computer, looks like the pages on screen, and its text stays selectable, so job portals and ATS software can read it.',
         },
       ],
       relatedToolIds: ['pdf-editor', 'document-converter', 'audio-to-document'],
@@ -222,9 +222,11 @@ export const TOOLS: ToolDef[] = [
     seo: {
       metaTitle: 'Roast My CV | Brutally Honest Free ATS Resume Review | Eazitool',
       metaDescription:
-        'Upload your CV and get a blunt, specific ATS review with an score and AI-powered rewrites of your weakest bullet points. Free, no signup.',
+        'Upload your CV for a blunt ATS review and score, then let AI rewrite it with the right keywords and download the improved CV as PDF or Word. Free, no signup.',
       keywords: [
         'CV review',
+        'improve my CV',
+        'AI CV rewrite',
         'resume roast',
         'free ATS check',
         'resume score',
@@ -232,7 +234,7 @@ export const TOOLS: ToolDef[] = [
         'ATS resume checker',
       ],
       overview:
-        'Upload a CV and get an ATS score plus a direct list of what is holding it back — missing keywords, vague bullet points, formatting an automated parser will choke on. Weak bullets are rewritten so you can see the difference rather than guess at it.',
+        'Upload a CV and get an ATS score plus a direct list of what is holding it back — missing keywords, vague bullet points, formatting an automated parser will choke on. Then press Improve my CV: AI rewrites weak bullet points, works in the keywords recruiters search for where your experience supports them, fixes the issues found and cleans up the formatting, and you download the finished CV as PDF or Word, or open it in the Doc Editor to adjust it.',
       faqs: [
         {
           question: 'How is the score calculated?',

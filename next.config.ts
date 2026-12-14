@@ -92,7 +92,8 @@ const nextConfig: NextConfig = {
       ],
     },
     {
-      source: "/api/(.*)",
+      // Not /api/font: font files are the same for the same query, so they cache.
+      source: "/api/((?!font$).*)",
       headers: [
         { key: "Cache-Control", value: "no-store" },
       ],

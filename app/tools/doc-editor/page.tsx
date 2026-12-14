@@ -1,4 +1,4 @@
-import { FilePlus2, ImagePlus, Printer, Table2, Type, Undo2 } from 'lucide-react';
+import { FileDown, FilePlus2, ImagePlus, Table2, Type, Undo2 } from 'lucide-react';
 import { ToolHeader, ToolPage } from '@/components/tool/ToolPage';
 import { DocEditor } from '@/features/doc-editor/ui/DocEditor';
 import { toolMetadata } from '@/lib/tools/registry';
@@ -10,7 +10,7 @@ const FEATURES = [
   { icon: Undo2, label: 'Fonts, bold, lists, undo' },
   { icon: Table2, label: 'Tables' },
   { icon: ImagePlus, label: 'Pictures' },
-  { icon: Printer, label: 'Print or save as PDF' },
+  { icon: FileDown, label: 'Download Word or PDF' },
   { icon: FilePlus2, label: 'Start blank' },
 ];
 

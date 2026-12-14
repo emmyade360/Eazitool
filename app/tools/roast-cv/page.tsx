@@ -9,8 +9,8 @@ export default function RoastCvPage() {
     <ToolPage
       id="roast-cv"
       width="lg"
-      subtitle="Upload your CV for a brutally honest ATS review. Get scores, fixes, and AI-powered improvements."
-      chips={['ATS score out of 100', 'Issues ranked by impact', 'AI bullet rewrites', 'PDF or Word']}
+      subtitle="Get a brutally honest ATS review, then let AI fix your CV and download the improved version."
+      chips={['ATS score out of 100', 'Issues ranked by impact', 'AI rewrite with keywords', 'Improved CV as PDF or Word']}
     >
       <RoastCv />
     </ToolPage>

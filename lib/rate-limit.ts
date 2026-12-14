@@ -171,12 +171,15 @@ export const RATE_LIMITS = {
   reviews: { key: 'reviews', windowMs: 60 * 60 * 1000, max: 5 },
   visits: { key: 'visits', windowMs: 10 * 60 * 1000, max: 120 },
   roastCv: { key: 'roast-cv', windowMs: 10 * 60 * 1000, max: 5 },
+  cvImprove: { key: 'cv-improve', windowMs: 10 * 60 * 1000, max: 5 },
   cv: { key: 'cv', windowMs: 10 * 60 * 1000, max: 20 },
   applicationLetter: { key: 'application-letter', windowMs: 10 * 60 * 1000, max: 10 },
   media: { key: 'media', windowMs: 10 * 60 * 1000, max: 30 },
   // One request per audio piece: a 2-hour recording is 12 Opus pieces, or 60 WAV pieces.
   audioTranscribe: { key: 'audio-transcribe', windowMs: 10 * 60 * 1000, max: 80 },
   audioDocument: { key: 'audio-document', windowMs: 10 * 60 * 1000, max: 20 },
+  // One request per font style in an exported document.
+  font: { key: 'font', windowMs: 10 * 60 * 1000, max: 120 },
   adminLogin: { key: 'admin-login', windowMs: 15 * 60 * 1000, max: 5 },
 } as const satisfies Record<string, RateLimitRule>;
 

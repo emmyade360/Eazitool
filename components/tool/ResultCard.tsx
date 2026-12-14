@@ -15,6 +15,7 @@ export function DownloadButton({
   onDownload,
   block,
   className,
+  variant,
 }: {
   url: string;
   name: string;
@@ -22,9 +23,11 @@ export function DownloadButton({
   onDownload?: () => void;
   block?: boolean;
   className?: string;
+  variant?: 'primary' | 'secondary';
 }) {
   return (
     <ButtonLink
+      variant={variant}
       href={url}
       download={name}
       block={block}

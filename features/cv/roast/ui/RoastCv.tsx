@@ -10,6 +10,7 @@ import { TextField } from '@/components/ui/Field';
 import { saveBlob } from '@/lib/download';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import { buildRoastReport, type RoastResult } from '../logic/report';
+import { ImproveCv } from './ImproveCv';
 import { RoastResults } from './RoastResults';
 
 const MAX_MB = 10;
@@ -89,7 +90,14 @@ export function RoastCv() {
 
       {loading && <LoadingBanner messages={['Reading your CV...', 'Scoring it like an ATS would...', 'Writing your roast...']} />}
 
-      {result && <RoastResults result={result} targetRole={targetRole} onDownloadReport={downloadReport} />}
+      {result && (
+        <RoastResults
+          result={result}
+          targetRole={targetRole}
+          onDownloadReport={downloadReport}
+          improve={<ImproveCv key={result.text.length} result={result} targetRole={targetRole} />}
+        />
+      )}
       {reviewModal}
     </div>
   );
