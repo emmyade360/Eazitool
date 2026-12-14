@@ -18,6 +18,7 @@ import {
   tooManyRequests,
 } from '@/lib/rate-limit';
 import { attachmentDisposition } from '@/lib/http/content-disposition';
+import { logServerProblem } from '@/lib/problem-store';
 
 export const maxDuration = 60;
 
@@ -765,6 +766,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Unsupported export format.' }, { status: 400 });
   } catch (error) {
     console.error('CV export error:', error);
+    logServerProblem('cv export', error, '/api/cv/export');
     return NextResponse.json(
       { error: 'Export failed: ' + (error as Error).message },
       { status: 500 }

@@ -1,8 +1,7 @@
 import 'server-only';
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { localStore } from '@/lib/local-store';
 import { isRedisConfigured, redisPipeline, type RedisCommand } from '@/lib/redis';
 import { LIMITS, closesAt, isExpired, toPublic, type JobSubmission, type PostedJob, type PublicPostedJob } from '../logic/posted';
 
@@ -117,47 +116,22 @@ const redisBackend: Backend = {
 
 // ─── JSON file (local development) ─────────────────────────────────────────
 
-interface FileStore {
-  version: 1;
-  jobs: PostedJob[];
-}
-
-const filePath = () => join(process.env.EAZITOOL_DATA_DIR?.trim() || join(process.cwd(), 'data'), 'posted-jobs.json');
-
-async function readFileStore(): Promise<FileStore> {
-  try {
-    const parsed = JSON.parse(await readFile(filePath(), 'utf8')) as FileStore;
-    if (parsed?.version === 1 && Array.isArray(parsed.jobs)) return parsed;
-    throw new Error('posted-jobs.json has an unsupported format.');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { version: 1, jobs: [] };
-    throw error;
-  }
-}
-
-let fileQueue: Promise<unknown> = Promise.resolve();
+const jobsFile = localStore<{ version: 1; jobs: PostedJob[] }>('posted-jobs.json', () => ({ version: 1, jobs: [] }));
 
 const fileBackend: Backend = {
   async get(id) {
-    return (await readFileStore()).jobs.find((job) => job.id === id) ?? null;
+    return (await jobsFile.read()).jobs.find((job) => job.id === id) ?? null;
   },
   put(job) {
-    const next = fileQueue.then(async () => {
-      const store = await readFileStore();
+    return jobsFile.update((store) => {
       const index = store.jobs.findIndex((j) => j.id === job.id);
       if (index >= 0) store.jobs[index] = job;
       else store.jobs.push(job);
-      const destination = filePath();
-      await mkdir(join(destination, '..'), { recursive: true });
-      const temporary = `${destination}.${randomBytes(6).toString('hex')}.tmp`;
-      await writeFile(temporary, `${JSON.stringify(store, null, 2)}\n`, { encoding: 'utf8', mode: 0o600 });
-      await rename(temporary, destination);
+      return store;
     });
-    fileQueue = next.catch(() => undefined);
-    return next;
   },
   async list(group) {
-    return (await readFileStore()).jobs.filter((job) => groupOf(job.status) === group);
+    return (await jobsFile.read()).jobs.filter((job) => groupOf(job.status) === group);
   },
   async countPending() {
     return (await this.list('pending')).length;

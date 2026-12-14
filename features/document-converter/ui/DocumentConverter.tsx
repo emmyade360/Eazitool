@@ -11,6 +11,7 @@ import { OptionGroup } from '@/components/ui/OptionGroup';
 import { filenameFromDisposition } from '@/lib/download';
 import { handOff } from '@/lib/handoff';
 import { useDownload } from '@/components/tool/DownloadProvider';
+import { responseError } from '@/lib/report-problem';
 import { DEFAULT_TARGET, DOC_ACCEPT, DOC_FORMATS, DOC_LABELS, detectDocFormat, isDocFormat, type DocFormat } from '../logic/formats';
 
 const DEFAULT_MAX_UPLOAD_MB = 4;
@@ -93,7 +94,7 @@ export function DocumentConverter() {
           form.append('from', from);
           form.append('to', to);
           const res = await fetch('/api/convert/document', { method: 'POST', body: form });
-          if (!res.ok) throw new Error(await errorMessage(res));
+          if (!res.ok) throw responseError(res.status, await errorMessage(res));
           const blob = await res.blob();
           const name = filenameFromDisposition(res.headers.get('Content-Disposition'), `converted.${to}`);
           setConverted(to === 'docx' ? new File([blob], name, { type: blob.type }) : null);

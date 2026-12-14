@@ -9,6 +9,7 @@ import {
   tooManyRequests,
 } from '@/lib/rate-limit';
 import { recordReview } from '@/lib/feedback-store';
+import { logServerProblem } from '@/lib/problem-store';
 
 const MAX_COMMENT_CHARS = 1000;
 const MAX_EMAIL_CHARS = 254;
@@ -64,6 +65,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('Review route error:', err);
+    logServerProblem('reviews', err, '/api/reviews');
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

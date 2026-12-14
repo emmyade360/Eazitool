@@ -36,7 +36,7 @@ export default function PrivacyPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900">Feedback and visitor activity</h2>
             <p className="text-sm leading-7 text-slate-600">
-              We store ratings, comments and any email address you choose to submit. Usage analytics count daily browser visits, page views and downloads by tool. These counters are separate from feedback and contain no visitor IDs, IP addresses or document names.
+              We store ratings, comments and any email address you choose to submit. Usage analytics count daily browser visits, page views and downloads by tool. These counters are separate from feedback and contain no visitor IDs, IP addresses or document names. When something on the site breaks (a download that fails, a page error), we record the error message, the tool and the page address so we can fix it; email addresses are removed and your files are never included.
             </p>
           </section>
 

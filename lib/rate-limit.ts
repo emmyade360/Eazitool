@@ -183,6 +183,8 @@ export const RATE_LIMITS = {
   adminLogin: { key: 'admin-login', windowMs: 15 * 60 * 1000, max: 5 },
   // Employers posting jobs for review; also caps spam into the review queue.
   jobPost: { key: 'job-post', windowMs: 60 * 60 * 1000, max: 5 },
+  // Browsers reporting failures to the admin's Problems page.
+  problems: { key: 'problems', windowMs: 10 * 60 * 1000, max: 30 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export const BODY_LIMITS = {
@@ -197,4 +199,5 @@ export const BODY_LIMITS = {
   audioDocument: 256 * 1024,
   adminLogin: 1024,
   jobPost: 32 * 1024,
+  problems: 4 * 1024,
 } as const;

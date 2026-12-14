@@ -4,6 +4,7 @@ import { AdminNav } from '@/features/admin/ui/AdminNav';
 import { adminSignedIn, AdminSignIn } from '@/features/admin/ui/AdminAccess';
 import { listForReview, listLiveJobs } from '@/features/jobs/server/posted-store';
 import { fetchRemoteJobs } from '@/features/jobs/server/jobicy';
+import { problemSummary } from '@/lib/problem-store';
 import { getTool } from '@/lib/tools/registry';
 import { usageSummary } from '@/lib/usage-store';
 
@@ -24,14 +25,29 @@ async function RemoteListings() {
 
 export default async function AdminOverview() {
   if (!(await adminSignedIn())) return <AdminSignIn />;
-  const [usage, jobs] = await Promise.allSettled([
+  const [usage, jobs, problems] = await Promise.allSettled([
     usageSummary(),
     Promise.all([listLiveJobs(), listForReview('pending')]),
+    problemSummary(),
   ]);
+  const brokenToday = problems.status === 'fulfilled' ? problems.value.lastDay : 0;
   return (
     <>
       <AdminNav current="overview" />
       <h1 className="text-3xl font-bold text-slate-900">Admin overview</h1>
+      {brokenToday > 0 && problems.status === 'fulfilled' && (
+        <Link
+          href="/admin/problems"
+          role="alert"
+          className="mt-5 block rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 hover:bg-red-100"
+        >
+          <strong className="block text-base">
+            {brokenToday} {brokenToday === 1 ? 'problem' : 'problems'} in the last 24 hours
+          </strong>
+          Most recent: {problems.value.log[0]?.tool ? `${getTool(problems.value.log[0].tool)?.title ?? problems.value.log[0].tool}: ` : ''}
+          {problems.value.log[0]?.message}. See all problems →
+        </Link>
+      )}
       <section className="mt-7">
         <h2 className="mb-3 text-lg font-bold">Job listings</h2>
         {jobs.status === 'fulfilled' ? (

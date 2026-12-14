@@ -1,4 +1,5 @@
 import { PIXEL_LIMIT_MESSAGE, isPixelLimitError } from '@/lib/image/server-limits';
+import { logServerProblem } from '@/lib/problem-store';
 
 /**
  * An error whose message is written for the user and safe to show. Anything
@@ -28,5 +29,7 @@ export function errorResponse(
     return Response.json({ error: PIXEL_LIMIT_MESSAGE }, { status: 422 });
   }
   console.error(`[${context}]`, error);
+  // Anything not caused by the request is something broken: show it on the admin's Problems page.
+  if (status >= 500) logServerProblem(context, error);
   return Response.json({ error: fallback }, { status });
 }

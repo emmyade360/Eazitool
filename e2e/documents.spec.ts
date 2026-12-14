@@ -206,6 +206,13 @@ test.describe('Audio to Document', () => {
     expect(name).toBe('Estate meeting.docx');
     expect(await docxText(data)).toContain('Fix the gate');
 
+    // PDF straight from the tool, no trip through the Doc Editor.
+    const pdf = await downloaded(page, () => page.getByRole('button', { name: 'Download PDF' }).click());
+    expect(pdf.name).toBe('Estate meeting.pdf');
+    const doc = await PDFDocument.load(pdf.data);
+    expect(doc.getPageCount()).toBe(1);
+    expect(doc.getTitle()).toBe('Estate meeting');
+
     await page.getByRole('radio', { name: 'Summary' }).click();
     await expect(page.getByText('Format: summary')).toBeVisible();
     expect(pieces).toHaveLength(1);

@@ -203,6 +203,25 @@ export function AudioToDocument() {
     }
   }
 
+  async function downloadPdf() {
+    try {
+      await offerDownload({
+        tool: 'audio-to-document',
+        prepare: async () => {
+          const { blocksToPdf } = await import('../logic/to-pdf');
+          const bytes = await blocksToPdf(shown, {
+            title: shownTitle,
+            note: view === 'transcript' ? undefined : 'Written from a recording with Eazitool. Check names, figures and dates before sharing.',
+          });
+          return { blob: new Blob([bytes as BlobPart], { type: 'application/pdf' }), name: `${baseName(shownTitle, 'Document').slice(0, 80)}.pdf` };
+        },
+        onDownload: () => setNotice('PDF download started'),
+      });
+    } catch {
+      setError('Could not prepare the PDF. Try again, or download it as Word.');
+    }
+  }
+
   async function editInDocEditor() {
     handOff('doc-editor', await wordFile());
     router.push('/tools/doc-editor');
@@ -254,6 +273,9 @@ export function AudioToDocument() {
         <div className="flex flex-wrap gap-2">
           <Button icon={<Download className="h-4 w-4" aria-hidden />} onClick={() => void downloadWord()}>
             Download Word
+          </Button>
+          <Button icon={<Download className="h-4 w-4" aria-hidden />} onClick={() => void downloadPdf()}>
+            Download PDF
           </Button>
           <Button variant="secondary" icon={<FilePen className="h-4 w-4" aria-hidden />} onClick={() => void editInDocEditor()}>
             Edit in Doc Editor

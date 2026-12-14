@@ -494,7 +494,7 @@ export const TOOLS: ToolDef[] = [
         'convert audio to word document',
       ],
       overview:
-        'Record straight from your phone or upload a recording — a lecture, a meeting, an interview, a sermon or a WhatsApp voice note — and get it back as a document. Choose detailed notes, meeting minutes with decisions and action points, a short summary, questions and answers, or a clean word-for-word transcript. Long recordings are cut into pieces on your phone before they are sent, the audio is only used to make your document and is not stored, and you can download the result as a Word file, copy it into WhatsApp, or open it in the Doc Editor to change it and print or save it as a PDF.',
+        'Record straight from your phone or upload a recording — a lecture, a meeting, an interview, a sermon or a WhatsApp voice note — and get it back as a document. Choose detailed notes, meeting minutes with decisions and action points, a short summary, questions and answers, or a clean word-for-word transcript. Long recordings are cut into pieces on your phone before they are sent, the audio is only used to make your document and is not stored, and you can download the result as a Word file or a PDF, copy it into WhatsApp, or open it in the Doc Editor to change it first.',
       faqs: [
         {
           question: 'Which audio files can I use?',
@@ -515,6 +515,11 @@ export const TOOLS: ToolDef[] = [
           question: 'Is my recording stored?',
           answer:
             'No. Each piece of audio is sent to our speech-to-text provider only to type it out, and nothing is kept on our servers after your document is made.',
+        },
+        {
+          question: 'Can I download it as a PDF?',
+          answer:
+            'Yes. Choose Download PDF for a ready-to-print A4 document with headings, lists, tables and page numbers, or Download Word if you want to edit it in Microsoft Word or Google Docs.',
         },
       ],
       relatedToolIds: ['doc-editor', 'document-scanner', 'document-converter'],

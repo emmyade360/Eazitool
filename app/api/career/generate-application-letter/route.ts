@@ -10,6 +10,7 @@ import {
   readBodyWithinLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { logServerProblem } from '@/lib/problem-store';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -111,6 +112,7 @@ export async function POST(req: NextRequest) {
       'career/generate-application-letter error:',
       error instanceof Error ? error.message : 'unknown',
     );
+    logServerProblem('application letter', error, '/api/career/generate-application-letter');
     return NextResponse.json({ error: 'Could not tailor your letter right now. Please try again.' }, { status: 502 });
   }
 }

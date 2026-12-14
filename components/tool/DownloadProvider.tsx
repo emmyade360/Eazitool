@@ -6,6 +6,7 @@ import { Check, Download } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
 import { formatBytes } from '@/lib/format';
 import { submitReview } from '@/lib/reviews';
+import { UserFixableError, errorMessage, reportProblem } from '@/lib/report-problem';
 import { trackDownload } from '@/lib/track';
 
 const ReviewModal = dynamic(() => import('./ReviewModal').then((m) => m.ReviewModal), { ssr: false });
@@ -87,6 +88,8 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
         return file;
       } catch (error) {
         if (id === run.current) setState({ phase: 'idle' });
+        // The admin's Problems page lists exports that broke, by tool.
+        if (!(error instanceof UserFixableError)) reportProblem({ source: 'export', tool, where: 'download', message: errorMessage(error) });
         throw error;
       }
     },

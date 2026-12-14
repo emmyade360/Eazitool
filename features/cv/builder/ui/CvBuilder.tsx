@@ -6,6 +6,7 @@ import { CV_TEMPLATE_META, getCVPhotoPlacementLabel, type CVTemplateId, type CVV
 import { PROFESSIONAL_TEMPLATE_META, type ProfessionalTemplateId } from '@/features/cv/shared/cv-templates';
 import { filenameFromDisposition } from '@/lib/download';
 import { useDownload } from '@/components/tool/DownloadProvider';
+import { reportProblem, responseError } from '@/lib/report-problem';
 import { canGenerate, generatePayload, initialDraft, type CvDraft } from '../logic/draft';
 import { compressPassportPhoto } from '../logic/photo';
 import { CVPreviewCard, HtmlTemplatePreview } from './CvPreview';
@@ -124,6 +125,9 @@ export function CvBuilder() {
       });
       const data = (await response.json().catch(() => ({}))) as { htmlTemplate?: string; error?: string };
       if (!response.ok || !data.htmlTemplate?.trim()) {
+        if (response.status >= 500 || response.ok) {
+          reportProblem({ source: 'export', tool: 'cv-builder', where: 'professional template', message: data.error ?? `HTTP ${response.status}` });
+        }
         throw new Error(data.error ?? `Could not generate the ${PROFESSIONAL_TEMPLATE_META[id].label} template.`);
       }
       setProfessional({ id, html: data.htmlTemplate });
@@ -142,7 +146,7 @@ export function CvBuilder() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ content, templateId: templateForExport, format: exportFormat, passportPhoto, fileBaseName }),
     });
-    if (!response.ok) throw new Error(await readError(response, 'Export failed'));
+    if (!response.ok) throw responseError(response.status, await readError(response, 'Export failed'));
     return { blob: await response.blob(), name: filenameFromDisposition(response.headers.get('Content-Disposition'), `${fileBaseName}.${exportFormat}`) };
   }
 

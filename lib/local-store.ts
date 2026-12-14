@@ -6,7 +6,8 @@ import { dirname, join } from 'node:path';
 /** Single-process JSON storage for local development. Each file has its own write queue. */
 export function localStore<T>(filename: string, empty: () => T) {
   let queue = Promise.resolve();
-  const path = () => join(process.env.EAZITOOL_DATA_DIR?.trim() || join(process.cwd(), 'data'), filename);
+  // Development-only files: tell the bundler not to trace (and ship) the whole project for them.
+  const path = () => join(/*turbopackIgnore: true*/ process.env.EAZITOOL_DATA_DIR?.trim() || join(/*turbopackIgnore: true*/ process.cwd(), 'data'), filename);
 
   async function read(): Promise<T> {
     if (process.env.VERCEL) throw new Error('Configure Redis for persistent storage on Vercel.');
