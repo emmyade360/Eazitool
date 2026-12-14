@@ -11,7 +11,7 @@ const TOOLS = [
 /** "Before you apply": the CV tools, shown beside job listings. */
 export function ApplyTools({ className }: { className?: string }) {
   return (
-    <section aria-labelledby="apply-tools" className={cn('rounded-2xl border border-violet-200 bg-violet-50/60 p-5', className)}>
+    <section aria-labelledby="apply-tools" className={cn('card-pad rounded-2xl border border-violet-200 bg-violet-50/60', className)}>
       <h2 id="apply-tools" className="font-bold text-slate-900">
         Before you apply
       </h2>

@@ -7,6 +7,7 @@ import { HUB_COPY } from '@/lib/tools/hubs';
 import { getCategory, getCategoryTiles, getSortedCategories } from '@/lib/tools/registry';
 import type { ToolCategoryId } from '@/lib/tools/types';
 import { ToolTileGrid } from './ToolTileGrid';
+import { FaqList } from '@/components/ui/Faq';
 
 /** Indexable landing page for one sidebar section. */
 export function CategoryHub({ id }: { id: ToolCategoryId }) {
@@ -50,33 +51,26 @@ export function CategoryHub({ id }: { id: ToolCategoryId }) {
       ))}
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1 text-sm text-slate-500">
-          <Link href="/" className="hover:text-slate-800">Home</Link>
+          <Link href="/" className="-mx-1 inline-flex min-h-10 items-center px-1 hover:text-slate-800">Home</Link>
           <ChevronRight className="h-4 w-4" aria-hidden />
           <span className="font-medium text-slate-800" aria-current="page">{category.label}</span>
         </nav>
 
-        <header className="mb-8 flex items-start gap-4">
-          <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${tone.tile} shadow-sm`}>
-            <ToolIcon name={category.icon} className="h-7 w-7" />
-          </span>
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{copy.heading}</h1>
-            <p className="mt-2 max-w-2xl text-base leading-7 text-slate-600">{copy.intro}</p>
+        <header className="mb-8">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl sm:h-14 sm:w-14 ${tone.tile} shadow-sm`}>
+              <ToolIcon name={category.icon} className="h-6 w-6 sm:h-7 sm:w-7" />
+            </span>
+            <h1 className="text-[1.7rem] font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">{copy.heading}</h1>
           </div>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">{copy.intro}</p>
         </header>
 
         <ToolTileGrid tiles={tiles} size="card" />
 
-        <section className="mt-12 rounded-3xl border border-slate-200 bg-white p-6">
-          <h2 className="text-xl font-bold text-slate-900">Frequently asked questions</h2>
-          <div className="mt-4 divide-y divide-slate-100">
-            {copy.faqs.map((faq) => (
-              <article key={faq.question} className="py-4">
-                <h3 className="font-semibold text-slate-900">{faq.question}</h3>
-                <p className="mt-1.5 text-sm leading-7 text-slate-600">{faq.answer}</p>
-              </article>
-            ))}
-          </div>
+        <section className="mt-12">
+          <h2 className="mb-3 text-xl font-bold text-slate-900">Frequently asked questions</h2>
+          <FaqList faqs={copy.faqs} />
         </section>
 
         <section className="mt-8">
@@ -86,7 +80,7 @@ export function CategoryHub({ id }: { id: ToolCategoryId }) {
               <Link
                 key={other.id}
                 href={other.hubHref}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900"
               >
                 <ToolIcon name={other.icon} className={`h-4 w-4 ${TONES[other.color].text}`} />
                 {other.label}

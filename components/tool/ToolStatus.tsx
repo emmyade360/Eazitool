@@ -55,7 +55,7 @@ export function LoadingBanner({
     <div
       role="status"
       aria-live="polite"
-      className="rounded-2xl border border-amber-100 bg-amber-50 px-5 py-4 text-amber-800 shadow-sm"
+      className="card-pad rounded-2xl border border-amber-100 bg-amber-50 text-amber-800 shadow-sm"
     >
       <div className="flex items-center gap-3">
         <div className="flex h-6 items-end gap-1" aria-hidden>

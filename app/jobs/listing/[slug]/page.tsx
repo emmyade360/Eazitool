@@ -103,7 +103,7 @@ export default async function PostedJobPage({ params }: PageProps<'/jobs/listing
           <ArrowLeft className="h-4 w-4" aria-hidden /> {back.label}
         </Link>
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
           <header className="flex gap-4">
             <CompanyLogo name={job.company} size="lg" />
             <div className="min-w-0">

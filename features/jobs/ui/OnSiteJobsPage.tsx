@@ -46,11 +46,11 @@ export async function OnSiteJobsPage({ type, query }: { type: PostedJobType | nu
                 id="job-search"
                 name="q"
                 defaultValue={query}
-                placeholder="Job title, company or city"
-                className="min-h-10 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                placeholder="Job title or city"
+                className="min-h-11 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
               />
             </div>
-            <button type="submit" className="rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">
+            <button type="submit" className="min-h-11 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">
               Search
             </button>
           </form>
@@ -61,7 +61,7 @@ export async function OnSiteJobsPage({ type, query }: { type: PostedJobType | nu
                 href={withParams({ type: value, q: query })}
                 aria-current={type === value ? 'true' : undefined}
                 className={cn(
-                  'shrink-0 rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors',
+                  'inline-flex min-h-10 shrink-0 items-center rounded-lg border px-3 text-sm font-semibold transition-colors',
                   type === value ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100',
                 )}
               >
@@ -72,7 +72,7 @@ export async function OnSiteJobsPage({ type, query }: { type: PostedJobType | nu
         </div>
 
         {jobs.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white px-5 py-8 text-center">
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center shadow-sm sm:px-5">
             <p className="font-semibold text-slate-800">
               {all.length === 0
                 ? 'No on-site jobs have been posted yet.'
@@ -103,7 +103,7 @@ export async function OnSiteJobsPage({ type, query }: { type: PostedJobType | nu
 
         <Link
           href="/jobs/post"
-          className="mt-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 transition-shadow hover:shadow-md"
+          className="card-pad mt-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 transition-shadow hover:shadow-md"
         >
           <Megaphone className="h-6 w-6 shrink-0 text-emerald-700" aria-hidden />
           <span>

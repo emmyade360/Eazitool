@@ -294,7 +294,7 @@ export function AudioToDocument() {
         </p>
         <ErrorBanner message={error} onDismiss={() => setError('')} />
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
           <DocumentView blocks={shown} />
         </div>
         {view === 'document' && result.format !== 'transcript' && (

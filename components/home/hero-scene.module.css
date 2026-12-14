@@ -1,0 +1,230 @@
+/*
+ * The hero's 3D mark. Sizes come from --s (the mark's width); one logo unit is
+ * --u = --s / 48. Motion (all transform/opacity, compositor-only):
+ *   intro  pieces fly in from apart and snap together, 900 ms each, staggered
+ *   story  every 7 s the pieces ease forward to an "exploded view" and back
+ *   away   as the hero scrolls out, the pieces come apart (scroll-driven)
+ *   sway   the whole mark turns slowly; the quick cards rise in once
+ * Stories pause off screen (data-paused) and everything is still under
+ * prefers-reduced-motion. Curves never pass 1.
+ */
+
+.scene {
+  --s: 176px;
+  --u: calc(var(--s) / 48);
+  --e: cubic-bezier(0.16, 1, 0.3, 1);
+  --io: cubic-bezier(0.65, 0, 0.35, 1);
+  position: relative;
+  width: 100%;
+}
+
+.viewport {
+  position: relative;
+  height: calc(var(--s) * 1.45);
+  perspective: 900px;
+  perspective-origin: 50% 40%;
+}
+
+.glow {
+  position: absolute;
+  inset: 8% 10%;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(52 232 161 / 0.32), rgb(79 141 255 / 0.18) 55%, transparent);
+  filter: blur(18px);
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  transform-style: preserve-3d;
+  transform: rotateX(20deg) rotateY(-26deg);
+}
+
+.slab {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.slabLayer {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--u) * 12);
+  background: #0a1b33;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.slabLayer:first-child {
+  background: linear-gradient(150deg, #17406f, #06101f);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    inset 0 calc(var(--u) * 1) 0 rgb(255 255 255 / 0.08);
+}
+
+.block,
+.intro,
+.story {
+  transform-style: preserve-3d;
+}
+
+.block {
+  position: absolute;
+}
+
+.intro,
+.story {
+  position: absolute;
+  inset: 0;
+}
+
+.front,
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.front {
+  box-shadow:
+    inset 0 calc(var(--u) * 0.6) 0 rgb(255 255 255 / 0.45),
+    0 0 calc(var(--u) * 2) rgb(52 232 161 / 0.15);
+}
+
+.shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: calc(var(--s) * 0.9);
+  height: calc(var(--s) * 0.16);
+  margin-left: calc(var(--s) * -0.45);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.45), transparent);
+}
+
+/* Quick tool cards: a grid under the mark on phones, floating around it on wide screens. */
+.quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 1024px) {
+  .scene {
+    --s: 236px;
+  }
+  .viewport {
+    height: 430px;
+  }
+  .quick {
+    position: absolute;
+    inset: 0;
+    display: block;
+    margin: 0;
+    pointer-events: none;
+  }
+  .card {
+    position: absolute;
+    width: 190px;
+    pointer-events: auto;
+  }
+  .spotA { left: -2%; top: 6%; }
+  .spotB { right: -4%; top: 14%; }
+  .spotC { left: 2%; bottom: 12%; }
+  .spotD { right: 0; bottom: 4%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slab {
+    animation: rise 700ms var(--e) both;
+  }
+
+  .intro {
+    animation: assemble 900ms var(--e) both;
+  }
+
+  .story {
+    animation: explode 7s var(--io) infinite;
+  }
+
+  .stage {
+    animation: sway 9s var(--io) infinite alternate;
+  }
+
+  @media (min-width: 1024px) {
+    /* The cards arrive once and then hold still: a link should never drift under a finger or cursor. */
+    .card {
+      animation: card-in 700ms var(--e) both;
+    }
+    .spotA { animation-delay: 900ms; }
+    .spotB { animation-delay: 1000ms; }
+    .spotC { animation-delay: 1100ms; }
+    .spotD { animation-delay: 1200ms; }
+  }
+
+  .scene[data-paused='true'] .story,
+  .scene[data-paused='true'] .stage {
+    animation-play-state: paused;
+  }
+
+  /* As the hero scrolls away, the mark comes apart; scrolling back puts it together. */
+  @supports (animation-timeline: view()) {
+    .block {
+      animation: away linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* No opacity on these 3D containers: an opacity animation flattens preserve-3d. */
+@keyframes rise {
+  from {
+    transform: translateY(calc(var(--u) * 6)) translateZ(calc(var(--u) * -20));
+  }
+}
+
+@keyframes assemble {
+  from {
+    transform: translate3d(var(--ix), var(--iy), var(--iz)) rotateZ(var(--ir));
+  }
+}
+
+@keyframes explode {
+  0%,
+  62%,
+  96%,
+  100% {
+    transform: none;
+  }
+  74%,
+  84% {
+    transform: translateZ(var(--lift));
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotateX(20deg) rotateY(-30deg);
+  }
+  to {
+    transform: rotateX(16deg) rotateY(-14deg);
+  }
+}
+
+@keyframes away {
+  to {
+    transform: translate3d(var(--ax), var(--ay), var(--az)) rotateZ(var(--ar));
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+}
+

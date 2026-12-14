@@ -157,7 +157,7 @@ function SectionsPanel({ draft, update, photo }: { draft: CvDraft; update: Updat
           <UserRound className={cn('h-4 w-4 shrink-0', photo.enabled ? 'text-violet-500' : 'text-slate-400')} aria-hidden />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-slate-700">Passport photo</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">Optional photo for the selected CV design.</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">Optional photo for the selected CV design.</p>
           </div>
           <Switch checked={photo.enabled} onChange={photo.setEnabled} label="Include a passport photo" />
         </div>
@@ -182,7 +182,7 @@ function SectionsPanel({ draft, update, photo }: { draft: CvDraft; update: Updat
                 className="block min-w-0 max-w-full text-[11px] text-slate-500 file:mr-2 file:rounded-md file:border-0 file:bg-violet-600 file:px-2 file:py-1.5 file:text-[11px] file:font-bold file:text-white hover:file:bg-violet-700"
               />
             </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-slate-500">JPG or PNG, up to 6 MB. The selected template decides where the photo goes.</p>
+            <p className="mt-2 text-xs leading-relaxed text-slate-500">JPG or PNG, up to 6 MB. The selected template decides where the photo goes.</p>
           </div>
         )}
       </div>
@@ -199,7 +199,7 @@ function SectionsPanel({ draft, update, photo }: { draft: CvDraft; update: Updat
               <span className={cn('flex-1 text-xs font-medium', on ? 'text-slate-700' : 'text-slate-500')}>{section.label}</span>
               {on && (
                 <span className="flex gap-0.5">
-                  <button type="button" aria-label={`Move ${section.label} up`} onClick={() => move(-1)} disabled={index === 0} className="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:text-slate-700 disabled:opacity-20">
+                  <button type="button" aria-label={`Move ${section.label} up`} onClick={() => move(-1)} disabled={index === 0} className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-20 sm:h-8 sm:w-8">
                     <ChevronUp className="h-3.5 w-3.5" aria-hidden />
                   </button>
                   <button
@@ -207,7 +207,7 @@ function SectionsPanel({ draft, update, photo }: { draft: CvDraft; update: Updat
                     aria-label={`Move ${section.label} down`}
                     onClick={() => move(1)}
                     disabled={index === draft.sections.length - 1}
-                    className="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:text-slate-700 disabled:opacity-20"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-20 sm:h-8 sm:w-8"
                   >
                     <ChevronDown className="h-3.5 w-3.5" aria-hidden />
                   </button>

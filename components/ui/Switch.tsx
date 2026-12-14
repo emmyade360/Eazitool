@@ -26,7 +26,7 @@ export function Switch({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors',
+        'relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[\'\']',
         checked ? tone.solid : 'bg-slate-200',
       )}
     >

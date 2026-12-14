@@ -35,7 +35,7 @@ export function Slider({
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className={`w-full ${tone.accent}`}
+        className={`h-10 w-full cursor-pointer ${tone.accent}`}
         aria-label={label}
       />
       {(lowLabel || highLabel) && (

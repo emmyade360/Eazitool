@@ -59,7 +59,7 @@ export function ResultCard({
   actions?: ReactNode;
 }) {
   return (
-    <div role="status" className="rounded-2xl border border-green-100 bg-green-50 px-4 py-4 text-sm text-green-800">
+    <div role="status" className="card-pad rounded-2xl border border-green-100 bg-green-50 text-sm text-green-800">
       <p className="mb-1 flex items-center gap-2 font-semibold">
         <CircleCheck className="h-4 w-4 shrink-0" aria-hidden />
         {title}

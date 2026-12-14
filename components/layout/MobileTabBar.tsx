@@ -24,7 +24,7 @@ export function MobileTabBar({
   onOpenMore: () => void;
 }) {
   const tabClass = (active: boolean) =>
-    `flex flex-1 flex-col items-center gap-0.5 pb-1.5 pt-2 text-[10px] font-semibold transition-colors ${
+    `flex flex-1 flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px] font-semibold min-[360px]:text-xs transition-colors ${
       active ? 'text-blue-600' : 'text-slate-500'
     }`;
   const inTabs = TAB_CATEGORIES.some((c) => c.id === activeCategory);

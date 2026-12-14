@@ -17,7 +17,7 @@ export function Card({
   as?: 'section' | 'div';
 }) {
   return (
-    <Tag className={cn('rounded-2xl border border-slate-200 bg-white p-5 shadow-sm', className)}>
+    <Tag className={cn('card', className)}>
       {(title || aside) && (
         <div className="mb-3 flex items-center justify-between gap-3">
           {title && <h2 className="text-sm font-semibold text-slate-800">{title}</h2>}

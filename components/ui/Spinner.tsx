@@ -1,10 +1,6 @@
-import { LoaderCircle } from 'lucide-react';
+import { AssemblyLoader } from './AssemblyLoader';
 
+/** The small inline loader (buttons, status lines): the logo's pieces breaking apart and coming together. */
 export function Spinner({ className = 'h-4 w-4', label }: { className?: string; label?: string }) {
-  return (
-    <span role={label ? 'status' : undefined} className="inline-flex items-center">
-      <LoaderCircle className={`animate-spin ${className}`} aria-hidden />
-      {label && <span className="sr-only">{label}</span>}
-    </span>
-  );
+  return <AssemblyLoader tone="current" className={className} label={label} />;
 }

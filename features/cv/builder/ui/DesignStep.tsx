@@ -73,7 +73,7 @@ function StandardLibrary({ onChoose }: { onChoose: (id: CVTemplateId) => void })
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-bold text-slate-800">{template.label}</h3>
-                    <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                    <p className="mt-0.5 text-xs font-medium text-slate-500">
                       {template.category} · {template.bestFor}
                     </p>
                   </div>
@@ -82,7 +82,7 @@ function StandardLibrary({ onChoose }: { onChoose: (id: CVTemplateId) => void })
                   </span>
                 </div>
                 <p className="mt-2 min-h-8 text-xs leading-relaxed text-slate-500">{template.blurb}</p>
-                <p className="mt-2 text-[11px] font-medium text-slate-500">Passport photo: {getCVPhotoPlacementLabel(template.id)}</p>
+                <p className="mt-2 text-xs font-medium text-slate-500">Passport photo: {getCVPhotoPlacementLabel(template.id)}</p>
                 <button
                   type="button"
                   onClick={() => onChoose(template.id)}
@@ -132,7 +132,7 @@ function ProfessionalList({ generatingId, onGenerate }: { generatingId: Professi
             <div className="flex flex-1 flex-col p-5">
               <h3 className="text-base font-bold text-violet-700">{template.label}</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">{template.blurb}</p>
-              <p className="mt-3 text-[11px] font-medium text-slate-500">Best for: {template.bestFor}</p>
+              <p className="mt-3 text-xs font-medium text-slate-500">Best for: {template.bestFor}</p>
               <Button
                 className="mt-auto w-full"
                 onClick={() => onGenerate(id)}

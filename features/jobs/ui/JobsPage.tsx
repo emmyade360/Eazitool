@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Briefcase, Clock, ExternalLink, Globe2, MapPin, Search, Wallet } from 'lucide-react';
+import { Briefcase, ChevronDown, Clock, ExternalLink, Globe2, MapPin, Search, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { JOB_TYPE_LABEL, postedAgo, searchJobs, type Job, type JobScope, type JobType } from '../logic/jobs';
 import { searchPostedJobs, type PublicPostedJob } from '../logic/posted';
@@ -9,6 +9,9 @@ import { ApplyTools } from './ApplyTools';
 import { CompanyLogo } from './CompanyLogo';
 import { JobsSectionNav } from './JobsSectionNav';
 import { PostedJobsSection } from './PostedJob';
+
+/** Jobs shown before "Show more". */
+const FIRST_JOBS = 12;
 
 const TABS: Array<{ type: JobType | null; label: string; href: string }> = [
   { type: null, label: 'All remote', href: '/jobs/remote' },
@@ -65,7 +68,7 @@ export async function JobsPage({ type, scope, query }: { type: JobType | null; s
               href={withParams(tab.href, { where: scope, q: query })}
               aria-current={tab.type === type ? 'page' : undefined}
               className={cn(
-                'flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-center text-sm font-semibold transition-colors',
+                'flex min-h-10 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-3 text-center text-sm font-semibold transition-colors',
                 tab.type === type ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100',
               )}
             >
@@ -87,7 +90,7 @@ export async function JobsPage({ type, scope, query }: { type: JobType | null; s
                 href={withParams(here, { where: value, q: query })}
                 aria-current={scope === value ? 'true' : undefined}
                 className={cn(
-                  'rounded-lg px-3 py-1.5 font-semibold transition-colors',
+                  'flex min-h-10 flex-1 items-center justify-center rounded-lg px-3 font-semibold transition-colors sm:flex-none',
                   scope === value ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100',
                 )}
               >
@@ -106,11 +109,11 @@ export async function JobsPage({ type, scope, query }: { type: JobType | null; s
                 id="job-search"
                 name="q"
                 defaultValue={query}
-                placeholder="Job title, skill or company"
-                className="min-h-10 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                placeholder="Job title or skill"
+                className="min-h-11 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
               />
             </div>
-            <button type="submit" className="rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">
+            <button type="submit" className="min-h-11 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">
               Search
             </button>
           </form>
@@ -119,11 +122,11 @@ export async function JobsPage({ type, scope, query }: { type: JobType | null; s
         <PostedJobsSection jobs={posted} />
 
         {jobs === null ? (
-          <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+          <p role="alert" className="card-pad rounded-2xl border border-amber-200 bg-amber-50 text-sm text-amber-900">
             Jobs couldn’t be loaded just now. Please try again in a few minutes.
           </p>
         ) : jobs.length === 0 && posted.length > 0 ? null : jobs.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white px-5 py-8 text-center">
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center shadow-sm sm:px-5">
             <p className="font-semibold text-slate-800">
               No {type ? JOB_TYPE_LABEL[type].toLowerCase() : 'remote'} jobs {query ? `match “${query}”` : 'right now'}
               {scope === 'nigeria' ? ' that are open to Nigeria' : ''}.
@@ -151,12 +154,31 @@ export async function JobsPage({ type, scope, query }: { type: JobType | null; s
               </a>
             </p>
             <ul className="space-y-3">
-              {jobs.map((job) => (
+              {jobs.slice(0, FIRST_JOBS).map((job) => (
                 <li key={job.id}>
                   <JobCard job={job} />
                 </li>
               ))}
             </ul>
+            {jobs.length > FIRST_JOBS && (
+              // Long lists open on request, so a phone isn't a 30-screen scroll. Still in the page for search engines.
+              <details className="group mt-3">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">
+                    Show {jobs.length - FIRST_JOBS} more {jobs.length - FIRST_JOBS === 1 ? 'job' : 'jobs'}
+                  </span>
+                  <span className="hidden group-open:inline">Show fewer jobs</span>
+                  <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <ul className="mt-3 space-y-3">
+                  {jobs.slice(FIRST_JOBS).map((job) => (
+                    <li key={job.id}>
+                      <JobCard job={job} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </>
         )}
 
@@ -203,7 +225,7 @@ function JobCard({ job }: { job: Job }) {
         href={job.url}
         target="_blank"
         rel="noopener nofollow"
-        className="relative z-10 mt-3 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-700"
+        className="relative z-10 -mb-2 mt-1 inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-700"
       >
         via Jobicy <ExternalLink className="h-3 w-3" aria-hidden />
       </a>

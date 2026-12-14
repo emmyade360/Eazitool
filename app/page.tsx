@@ -1,8 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Check, FilePenLine, LockKeyhole, WifiOff, Zap } from "lucide-react";
+import type { CSSProperties } from "react";
+import { ArrowRight, Briefcase, Check, FilePenLine, LockKeyhole, WifiOff, Zap } from "lucide-react";
+import { HeroScene } from "@/components/home/HeroScene";
+import { Showcase } from "@/components/home/Showcase";
 import { ToolIcon } from "@/components/icons";
 import { TONES } from "@/components/ui/tones";
 import { ToolTileGrid } from "@/components/layout/ToolTileGrid";
+import { FaqList } from "@/components/ui/Faq";
 import { getCategoryTiles, getSortedCategories } from "@/lib/tools/registry";
 
 const faqs = [
@@ -55,32 +59,33 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 px-4 py-12 sm:px-8 md:py-20">
-        <div className="pointer-events-none absolute inset-0 opacity-25" aria-hidden>
-          <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-blue-500 blur-3xl" />
-          <div className="absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-cyan-500 blur-3xl" />
+      <section className="ez-hero relative overflow-hidden bg-night px-4 pb-10 pt-10 sm:px-8 md:pb-14 md:pt-14">
+        <div className="pointer-events-none absolute inset-0" aria-hidden>
+          <div className="ez-grid absolute inset-0" />
+          <div className="absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-emerald-500/20 blur-3xl" />
+          <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-blue-600/25 blur-3xl" />
         </div>
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/80 backdrop-blur-sm sm:text-sm">
-              <span className="h-2 w-2 rounded-full bg-green-400" aria-hidden />
-              Free · No signup · Works on your phone
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/85 ring-1 ring-white/10 sm:text-sm">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden />
+              Free, no signup, made for your phone
             </p>
-            <h1 className="text-3xl font-bold leading-tight text-white sm:text-5xl">
+            <h1 className="text-[2rem] font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
               Edit any PDF.{" "}
-              <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-emerald-300 bg-clip-text text-transparent">
                 Fix any file.
               </span>
             </h1>
-            <p className="mt-4 max-w-xl text-base text-slate-300 sm:text-lg">
-              Change PDF text, fill and sign forms, merge and compress documents, and get photos ready for any
-              upload portal — all in your browser, without sending your files anywhere.
+            <p className="mt-4 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
+              Change PDF text, fill and sign forms, resize photos for any portal, fix your CV and find a job. All
+              in your browser, without sending your files anywhere.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/tools/pdf-editor"
-                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-6 py-3.5 font-semibold text-white shadow-lg shadow-blue-500/30 transition-colors hover:bg-blue-600"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-500 px-6 py-3.5 font-semibold text-white shadow-lg shadow-blue-500/30 transition-colors hover:bg-blue-600"
               >
                 <FilePenLine className="h-5 w-5" aria-hidden />
                 Edit a PDF free
@@ -88,7 +93,7 @@ export default function Home() {
               </Link>
               <Link
                 href="/jobs/remote"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 font-semibold text-white transition-colors hover:bg-white/15"
               >
                 Find remote jobs
               </Link>
@@ -96,33 +101,28 @@ export default function Home() {
             <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
               {["Edit existing text", "Fill & sign forms", "Reorder & rotate pages"].map((item) => (
                 <li key={item} className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-green-400" aria-hidden />
+                  <Check className="h-4 w-4 text-emerald-400" aria-hidden />
                   {item}
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Quick launcher */}
-          <div className="rounded-3xl border border-white/10 bg-white p-4 shadow-2xl sm:p-5">
-            <p className="mb-2 px-1 text-sm font-bold text-slate-900">PDF tools</p>
-            <ToolTileGrid tiles={getCategoryTiles("pdf").slice(0, 6)} />
-            <Link
-              href="/pdf-tools"
-              className="mt-2 flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-slate-100"
-            >
-              All PDF tools <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </div>
+          <HeroScene />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 flex h-1" aria-hidden>
+          <span className="flex-1 bg-emerald-600" />
+          <span className="flex-1 bg-white" />
+          <span className="flex-1 bg-emerald-600" />
         </div>
       </section>
 
       {/* Highlights */}
-      <section className="border-b border-slate-100 px-4 py-6 sm:px-8">
+      <section className="border-b border-slate-100 px-4 py-7 sm:px-8">
         <ul className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-3">
-          {highlights.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          {highlights.map(({ icon: Icon, title, body }, i) => (
+            <li key={title} className="ez-reveal flex items-center gap-3" style={{ "--d": i * 6 } as CSSProperties}>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-50 to-emerald-50 text-blue-600 ring-1 ring-blue-100">
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <span>
@@ -134,20 +134,25 @@ export default function Home() {
         </ul>
       </section>
 
+      <Showcase />
+
       {/* Sections */}
       <section className="bg-slate-50 px-4 py-12 sm:px-8 md:py-16">
         <div className="mx-auto max-w-6xl">
-          <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">Pick what you need to do</h2>
-          <p className="mt-2 text-slate-600">Every tool, grouped the same way as the sidebar.</p>
+          <div className="ez-reveal">
+            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">Pick what you need to do</h2>
+            <p className="mt-2 text-slate-600">Every tool, grouped the same way as the sidebar.</p>
+          </div>
 
-          <div className="mt-8 grid gap-5 lg:grid-cols-2">
-            {categories.map((category) => {
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            {categories.map((category, i) => {
               const tone = TONES[category.color];
               return (
                 <section
                   key={category.id}
                   aria-labelledby={`home-${category.id}`}
-                  className="rounded-3xl border border-slate-200 bg-white p-5"
+                  className="ez-reveal card"
+                  style={{ "--d": (i % 2) * 8 } as CSSProperties}
                 >
                   <div className="mb-3 flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -163,7 +168,7 @@ export default function Home() {
                     </div>
                     <Link
                       href={category.hubHref}
-                      className={`shrink-0 text-sm font-semibold ${tone.text}`}
+                      className={`-mr-2 -mt-2 inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-semibold ${tone.text}`}
                       aria-label={`See all ${category.label}`}
                     >
                       See all
@@ -177,31 +182,53 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Jobs */}
+      <section className="px-4 py-12 sm:px-8 md:py-16">
+        <div className="ez-reveal relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-night px-6 py-10 sm:px-10">
+          <div className="ez-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden />
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-emerald-500/25 blur-3xl" aria-hidden />
+          <div className="relative grid items-center gap-6 md:grid-cols-[1.4fr_1fr]">
+            <div>
+              <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
+                <Briefcase className="h-4 w-4" aria-hidden /> Jobs
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">Looking for work, or hiring?</h2>
+              <p className="mt-2 max-w-lg text-slate-300">
+                Remote jobs open to Nigeria, updated every hour, and on-site jobs from employers we check by hand
+                before anyone sees them.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row md:justify-end">
+              <Link
+                href="/jobs/remote"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+              >
+                Find a job <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link
+                href="/jobs/post"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-5 py-3 font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Post a job free
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* FAQ */}
       <section className="px-4 py-12 sm:px-8 md:py-16">
         <div className="mx-auto max-w-3xl">
           <h2 className="text-center text-2xl font-bold text-slate-900 sm:text-3xl">Frequently asked questions</h2>
-          <div className="mt-8 space-y-3">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 open:bg-white">
-                <summary className="cursor-pointer list-none font-semibold text-slate-900 marker:hidden">
-                  <span className="flex items-center justify-between gap-4">
-                    {faq.question}
-                    <span className="text-slate-400 transition-transform group-open:rotate-45" aria-hidden>
-                      +
-                    </span>
-                  </span>
-                </summary>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{faq.answer}</p>
-              </details>
-            ))}
+          <div className="mt-8">
+            <FaqList faqs={faqs} />
           </div>
         </div>
       </section>
 
       <footer className="border-t border-slate-100 px-4 py-6 text-center text-xs text-slate-500 sm:text-sm">
         Built in Nigeria for the world. ·{" "}
-        <Link href="/privacy" className="underline-offset-2 hover:underline">
+        <Link href="/privacy" className="inline-flex min-h-11 items-center px-1 underline-offset-2 hover:underline">
           Privacy
         </Link>
       </footer>

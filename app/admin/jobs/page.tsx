@@ -123,7 +123,7 @@ function ReviewCard({ job }: { job: PostedJob }) {
   const live = job.status === 'approved' && !expired;
 
   return (
-    <article aria-label={`${job.title} at ${job.company}`} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <article aria-label={`${job.title} at ${job.company}`} className="card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-slate-900">{job.title}</h2>

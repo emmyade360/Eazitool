@@ -60,7 +60,7 @@ export default async function JobStatusPage({ params, searchParams }: PageProps<
           {job.title} <span className="font-normal text-slate-500">at {job.company}</span>
         </h1>
 
-        <section role="status" className={cn('flex gap-3 rounded-2xl border p-5', TONE[state.tone as keyof typeof TONE])}>
+        <section role="status" className={cn('card-pad flex gap-3 rounded-2xl border', TONE[state.tone as keyof typeof TONE])}>
           <state.icon className="mt-0.5 h-6 w-6 shrink-0" aria-hidden />
           <div>
             <h2 className="font-bold">{state.title}</h2>
@@ -78,7 +78,7 @@ export default async function JobStatusPage({ params, searchParams }: PageProps<
           </div>
         </section>
 
-        <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm">
+        <dl className="card grid grid-cols-2 gap-3 text-sm">
           <div>
             <dt className="text-slate-500">Sent</dt>
             <dd className="font-semibold text-slate-800">{new Date(job.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</dd>
@@ -90,7 +90,7 @@ export default async function JobStatusPage({ params, searchParams }: PageProps<
         </dl>
 
         {canClose && (
-          <form action={closeOwnJob} className="rounded-2xl border border-slate-200 bg-white p-5">
+          <form action={closeOwnJob} className="card">
             <input type="hidden" name="id" value={job.id} />
             <input type="hidden" name="key" value={key} />
             <h2 className="font-bold text-slate-900">Filled the job?</h2>

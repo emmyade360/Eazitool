@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { CheckCircle2, Copy, Loader2, Send } from 'lucide-react';
+import { CheckCircle2, Copy, Send } from 'lucide-react';
+import { Spinner } from '@/components/ui/Spinner';
 import { inputClass } from '@/components/ui/Field';
 import { cn } from '@/lib/utils';
 import {
@@ -192,12 +193,12 @@ export function PostJobForm() {
         </div>
 
         <fieldset>
-          <legend className="mb-1.5 flex w-full items-baseline justify-between text-sm font-semibold text-slate-700">
-            Salary <span className="text-xs font-normal text-slate-400">Optional, but jobs with pay get more applicants</span>
+          <legend className="mb-1.5 text-sm font-semibold text-slate-700">
+            Salary <span className="block text-xs font-normal text-slate-500 sm:ml-2 sm:inline">Optional, but jobs with pay get more applicants</span>
           </legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto_auto]">
             <label className="sr-only" htmlFor="job-salaryMin">Lowest salary</label>
-            <input {...fieldProps('salaryMin', errors)} inputMode="numeric" placeholder="From, e.g. 150000" />
+            <input {...fieldProps('salaryMin', errors)} inputMode="numeric" placeholder="From (₦)" />
             <label className="sr-only" htmlFor="job-salaryMax">Highest salary</label>
             <input {...fieldProps('salaryMax', errors)} inputMode="numeric" placeholder="To (optional)" />
             <label className="sr-only" htmlFor="job-salaryCurrency">Currency</label>
@@ -299,7 +300,7 @@ export function PostJobForm() {
           disabled={sending}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:opacity-60"
         >
-          {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
+          {sending ? <Spinner className="h-5 w-5" /> : <Send className="h-4 w-4" aria-hidden />}
           {sending ? 'Sending…' : 'Send for review'}
         </button>
         <p className="text-sm text-slate-500">Free. We check every job, usually within a day, before it goes live.</p>
@@ -310,7 +311,7 @@ export function PostJobForm() {
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section className="relative space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="card relative space-y-4">
       <div>
         <h2 className="text-lg font-bold text-slate-900">{title}</h2>
         {note && <p className="mt-1 text-sm text-slate-500">{note}</p>}

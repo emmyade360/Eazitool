@@ -100,7 +100,7 @@ function TileBadge({ badge }: { badge: string }) {
         ? 'bg-violet-100 text-violet-700'
         : 'bg-orange-100 text-orange-700';
   return (
-    <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold tracking-wide ${tone}`}>
+    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wide ${tone}`}>
       {badge}
     </span>
   );

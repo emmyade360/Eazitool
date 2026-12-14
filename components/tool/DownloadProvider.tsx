@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { Check, Download } from 'lucide-react';
+import { AssemblyLoader } from '@/components/ui/AssemblyLoader';
 import { Dialog } from '@/components/ui/Dialog';
 import { formatBytes } from '@/lib/format';
 import { submitReview } from '@/lib/reviews';
@@ -154,15 +155,11 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
 function Preparing({ minMs }: { minMs: number }) {
   return (
     <div role="status" aria-live="polite" className="flex flex-col items-center px-6 py-9 text-center">
-      <span className="relative flex h-20 w-20 items-center justify-center">
-        <span className="absolute inset-0 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" aria-hidden />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/eazitool-mark.svg" alt="" width="40" height="40" className="ez-preparing-mark" />
-      </span>
+      <AssemblyLoader tone="brand" className="ez-preparing-mark h-20 w-20 drop-shadow-lg" />
       <p className="mt-6 text-lg font-bold text-slate-900">We’re getting your document ready…</p>
       <p className="mt-1 text-sm text-slate-500">The download link will appear here.</p>
       <div className="mt-6 h-1.5 w-full overflow-hidden rounded-full bg-slate-100" aria-hidden>
-        <div className="ez-fill h-full rounded-full bg-blue-600" style={{ animationDuration: `${minMs}ms` }} />
+        <div className="ez-fill h-full rounded-full bg-gradient-to-r from-blue-600 to-emerald-500" style={{ animationDuration: `${minMs}ms` }} />
       </div>
     </div>
   );
