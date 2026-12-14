@@ -112,8 +112,9 @@ describe('toolMetadata', () => {
 });
 
 describe('sections (sidebar launcher)', () => {
-  it('has exactly the PDF, Image, Docs and CV sections, in that order', () => {
-    expect(getSortedCategories().map((c) => c.id)).toEqual(['pdf', 'images', 'documents', 'cv']);
+  it('has exactly the PDF & Documents, Image and CV sections, in that order', () => {
+    expect(getSortedCategories().map((c) => c.id)).toEqual(['pdf', 'images', 'cv']);
+    expect(getSortedCategories()[0].label).toBe('PDF & Documents');
   });
 
   it('no longer contains the retired career, legal, business or pack tools', () => {
@@ -166,24 +167,32 @@ describe('sections (sidebar launcher)', () => {
 
   it('has one tile per tool: formats and modes live inside the tools, not as extra tiles', () => {
     expect(getCategoryTiles('images').map((t) => t.key)).toEqual(['image-converter', 'image-resizer']);
-    expect(getCategoryTiles('documents').map((t) => t.key)).toEqual(['document-converter', 'document-scanner']);
-    expect(getCategoryTiles('pdf').map((t) => t.key)).toEqual(['pdf-editor', 'pdf-merge', 'pdf-split', 'pdf-compress', 'document-converter']);
+    expect(getCategoryTiles('pdf').map((t) => t.key)).toEqual([
+      'pdf-editor',
+      'doc-editor',
+      'document-converter',
+      'document-scanner',
+      'audio-to-document',
+      'pdf-merge',
+      'pdf-split',
+      'pdf-compress',
+      'pdf-unlock',
+    ]);
     for (const tile of getAllTiles()) {
       expect(tile.href, tile.key).not.toContain('?');
     }
   });
 
-  it('shows the cross-listed Document Converter under PDF and Docs but only once in search', () => {
-    expect(getCategoryTiles('pdf').map((t) => t.key)).toContain('document-converter');
+  it('lists every tile once in search', () => {
     const all = getAllTiles().map((t) => t.key);
     expect(new Set(all).size).toBe(all.length);
-    expect(getAllTiles().find((t) => t.key === 'document-converter')!.categoryId).toBe('documents');
   });
 
   it('highlights the right section for tool pages, query variants and hub pages', () => {
     expect(getCategoryIdForPath('/tools/pdf-editor')).toBe('pdf');
     expect(getCategoryIdForPath('/tools/image-resizer')).toBe('images');
-    expect(getCategoryIdForPath('/tools/document-converter')).toBe('documents');
+    expect(getCategoryIdForPath('/tools/document-converter')).toBe('pdf');
+    expect(getCategoryIdForPath('/tools/doc-editor')).toBe('pdf');
     expect(getCategoryIdForPath('/tools/roast-cv')).toBe('cv');
     expect(getCategoryIdForPath('/pdf-tools')).toBe('pdf');
     expect(getCategoryIdForPath('/')).toBeNull();
@@ -201,12 +210,17 @@ describe('sections (sidebar launcher)', () => {
     expect(searchTiles('enlarge image')[0].key).toBe('image-resizer');
     expect(searchTiles('pdf to word')[0].key).toBe('document-converter');
     expect(searchTiles('word to pdf')[0].key).toBe('document-converter');
+    expect(searchTiles('edit word document')[0].key).toBe('doc-editor');
+    expect(searchTiles('voice note to text')[0].key).toBe('audio-to-document');
+    expect(searchTiles('lecture notes')[0].key).toBe('audio-to-document');
+    expect(searchTiles('remove password from pdf')[0].key).toBe('pdf-unlock');
+    expect(searchTiles('bank statement password')[0].key).toBe('pdf-unlock');
     expect(searchTiles('zzzz-no-such-tool')).toEqual([]);
     expect(searchTiles('   ').length).toBe(getAllTiles().length);
   });
 
   it('puts each hub page in the sitemap with a unique path', () => {
     const paths = getHubSitemapEntries().map((e) => e.path);
-    expect(paths).toEqual(['/pdf-tools', '/image-tools', '/document-tools', '/cv-tools']);
+    expect(paths).toEqual(['/pdf-tools', '/image-tools', '/cv-tools']);
   });
 });

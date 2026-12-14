@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, type DragEvent, type ReactNode } from 'react';
-import { ImageUp } from 'lucide-react';
+import { FileUp, ImageUp } from 'lucide-react';
 import { useTone } from '@/components/ui/ToneProvider';
 import { formatBytes } from '@/lib/format';
 
@@ -175,7 +175,7 @@ export function FileDropZone({
       />
 
       <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center opacity-70 [&>svg]:h-10 [&>svg]:w-10" aria-hidden>
-        {icon ?? <ImageUp strokeWidth={1.5} />}
+        {icon ?? (/pdf/i.test(accept) ? <FileUp strokeWidth={1.5} /> : <ImageUp strokeWidth={1.5} />)}
       </span>
 
       {summary ? (

@@ -15,23 +15,39 @@ interface HubCopy {
 /** Landing-page copy for each sidebar section (/pdf-tools, /image-tools, …). */
 export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
   pdf: {
-    metaTitle: 'Free PDF Tools Online | Edit, Sign, Merge & Compress PDF | Eazitool',
+    metaTitle: 'Free PDF & Document Tools | Edit PDF & Word, Convert, Scan | Eazitool',
     metaDescription:
-      'Edit PDF text, fill forms, sign, merge, split, compress and convert PDFs free in your browser. No signup, no watermark, files stay on your device.',
-    keywords: ['pdf tools online free', 'edit pdf', 'merge pdf', 'compress pdf', 'sign pdf', 'pdf to word'],
-    heading: 'Free PDF tools',
+      'Edit PDF text and Word documents, fill and sign forms, convert PDF to Word, scan paper to PDF, turn recordings into documents, merge, split and compress. Free, no signup.',
+    keywords: [
+      'pdf tools online free',
+      'edit pdf',
+      'edit word document online',
+      'pdf to word',
+      'word to pdf',
+      'scan to pdf',
+      'audio to text',
+      'merge pdf',
+      'compress pdf',
+      'sign pdf',
+    ],
+    heading: 'Free PDF & document tools',
     intro:
-      'Everything you need to work with PDFs: edit the text, fill and sign forms, join or split files, shrink them for upload portals and convert to and from Word. Most tools run entirely in your browser, so your documents are never uploaded.',
+      'Everything you would take to a business centre: correct the text in a PDF or Word file, fill and sign forms, convert between PDF, Word and text, scan paper with your phone camera, turn a recording into typed notes, and join, split or shrink files for upload portals. Most of these tools run entirely in your browser, so your documents are never uploaded.',
     faqs: [
       {
-        question: 'Do I need Adobe Acrobat to edit a PDF?',
+        question: 'Do I need Adobe Acrobat or Microsoft Word to edit my documents?',
         answer:
-          'No. The Eazitool PDF Editor lets you change text, fill forms, add signatures and images, and reorder pages for free in any modern browser, including on your phone.',
+          'No. The PDF Editor lets you double-click any line of a PDF and correct it, fill forms, sign and reorder pages, and the Word Editor opens a .docx so you can type into it and download it again. Both work in a modern browser, including on your phone.',
       },
       {
         question: 'How do I make a PDF small enough for a portal upload limit?',
         answer:
-          'Use Compress PDF and choose a stronger level. Scanned documents shrink the most; text-only PDFs are usually already small.',
+          'Use Compress PDF and choose the size the portal allows. Scanned documents shrink the most; text-only PDFs are usually already small.',
+      },
+      {
+        question: 'Will a PDF converted to Word be editable?',
+        answer:
+          'Yes for PDFs that contain real text: headings, paragraphs, bullets and bold or italic styling come through as editable Word text. Scanned PDFs are pictures, so they are placed into Word as images.',
       },
     ],
   },
@@ -52,22 +68,6 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
       {
         question: 'Can I convert iPhone HEIC photos?',
         answer: 'Yes. The Image Converter turns HEIC/HEIF photos into JPG, PNG, WebP or any other common format.',
-      },
-    ],
-  },
-  documents: {
-    metaTitle: 'Free Document Converter | PDF to Word, Word to PDF, Scan to PDF | Eazitool',
-    metaDescription:
-      'Convert PDF to editable Word, Word to PDF, PDF to text and scan paper documents into clean PDFs with your phone camera. Free, no signup.',
-    keywords: ['pdf to word', 'word to pdf', 'document converter', 'scan to pdf', 'pdf to text'],
-    heading: 'Free document tools',
-    intro:
-      'Move documents between PDF, Word and plain text without losing the text, and turn photos of paper documents into straight, readable PDFs.',
-    faqs: [
-      {
-        question: 'Will the converted Word document be editable?',
-        answer:
-          'Yes for PDFs that contain real text: headings, paragraphs, bullets and bold or italic styling come through as editable Word text. Scanned PDFs are images, so they are placed into Word as pictures.',
       },
     ],
   },

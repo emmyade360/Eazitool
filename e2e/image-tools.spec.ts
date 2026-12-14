@@ -46,11 +46,11 @@ test.describe('sections list one tile per tool', () => {
     await expect(flyout.getByRole('link', { name: /PNG to JPG|WebP to JPG|Image to WebP|Compressor|Enlarger|Signature Maker|Passport Photo/ })).toHaveCount(0);
   });
 
-  test('Document Tools shows one converter, not per-pair shortcuts', async ({ page }) => {
+  test('PDF & Documents shows one converter, not per-pair shortcuts', async ({ page }) => {
     await page.goto('/');
-    await page.locator('button[data-category="documents"]').click();
-    const flyout = page.getByRole('dialog', { name: 'Document Tools' });
-    await expect(flyout.locator('[data-tile]')).toHaveCount(2);
+    await page.locator('button[data-category="pdf"]').click();
+    const flyout = page.getByRole('dialog', { name: 'PDF & Documents' });
+    await expect(flyout.locator('[data-tile]')).toHaveCount(9);
     await expect(flyout.getByRole('link', { name: /Document Converter/ })).toBeVisible();
     await expect(flyout.getByRole('link', { name: /PDF to Text|Text to PDF|Word to Text|PDF to Word/ })).toHaveCount(0);
   });

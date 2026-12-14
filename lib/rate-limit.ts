@@ -174,6 +174,9 @@ export const RATE_LIMITS = {
   cv: { key: 'cv', windowMs: 10 * 60 * 1000, max: 20 },
   applicationLetter: { key: 'application-letter', windowMs: 10 * 60 * 1000, max: 10 },
   media: { key: 'media', windowMs: 10 * 60 * 1000, max: 30 },
+  // One request per audio piece: a 2-hour recording is 12 Opus pieces, or 60 WAV pieces.
+  audioTranscribe: { key: 'audio-transcribe', windowMs: 10 * 60 * 1000, max: 80 },
+  audioDocument: { key: 'audio-document', windowMs: 10 * 60 * 1000, max: 20 },
   adminLogin: { key: 'admin-login', windowMs: 15 * 60 * 1000, max: 5 },
 } as const satisfies Record<string, RateLimitRule>;
 
@@ -184,5 +187,8 @@ export const BODY_LIMITS = {
   applicationLetter: 48 * 1024,
   roastCv: 10 * 1024 * 1024,
   media: 15 * 1024 * 1024,
+  // A 4 MB audio piece plus the multipart envelope; Vercel's own cap is 4.5 MB.
+  audioTranscribe: Math.floor(4.4 * 1024 * 1024),
+  audioDocument: 256 * 1024,
   adminLogin: 1024,
 } as const;

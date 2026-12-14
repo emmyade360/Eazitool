@@ -70,7 +70,7 @@ export function PdfSplit() {
       {file && pageCount !== null && (
         <Card
           title="Pages to extract"
-          aside={<span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${tone.soft}`}>{pageCount} pages total</span>}
+          aside={<span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${tone.soft}`}>{pageCount} {pageCount === 1 ? 'page' : 'pages'} total</span>}
         >
           <TextField
             id="page-ranges"

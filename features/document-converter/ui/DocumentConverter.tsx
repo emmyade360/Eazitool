@@ -1,14 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { ArrowRight, FileUp } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { ArrowRight, FilePen, FileUp } from 'lucide-react';
 import { FileDropZone } from '@/components/tool/FileDropZone';
 import { ErrorBanner } from '@/components/tool/ToolStatus';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { OptionGroup } from '@/components/ui/OptionGroup';
 import { filenameFromDisposition, saveBlob } from '@/lib/download';
+import { handOff } from '@/lib/handoff';
 import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import { DEFAULT_TARGET, DOC_ACCEPT, DOC_FORMATS, DOC_LABELS, detectDocFormat, isDocFormat, type DocFormat } from '../logic/formats';
 
@@ -44,6 +45,8 @@ export function DocumentConverter() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [converted, setConverted] = useState<File | null>(null);
+  const router = useRouter();
   const [scanned, setScanned] = useState(false);
   const { promptReview, reviewModal } = useReviewPrompt();
 
@@ -89,7 +92,9 @@ export function DocumentConverter() {
       const res = await fetch('/api/convert/document', { method: 'POST', body: form });
       if (!res.ok) throw new Error(await errorMessage(res));
       const blob = await res.blob();
-      saveBlob(blob, filenameFromDisposition(res.headers.get('Content-Disposition'), `converted.${to}`));
+      const name = filenameFromDisposition(res.headers.get('Content-Disposition'), `converted.${to}`);
+      saveBlob(blob, name);
+      setConverted(to === 'docx' ? new File([blob], name, { type: blob.type }) : null);
       setScanned(res.headers.get('X-Conversion-Mode') === 'scanned');
       setDone(true);
       // The file is already downloading, so this is "after download".
@@ -133,6 +138,20 @@ export function DocumentConverter() {
       {done && (
         <div role="status" className="rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700">
           Your converted document is downloading.
+          {converted && (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="mt-2 flex"
+              icon={<FilePen className="h-4 w-4" aria-hidden />}
+              onClick={() => {
+                handOff('doc-editor', converted);
+                router.push('/tools/doc-editor');
+              }}
+            >
+              Correct it in the Doc Editor
+            </Button>
+          )}
         </div>
       )}
       {done && scanned && (

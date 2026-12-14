@@ -14,13 +14,13 @@ import type {
 export const CATEGORIES: CategoryDef[] = [
   {
     id: 'pdf',
-    label: 'PDF Tools',
-    shortLabel: 'PDF',
+    label: 'PDF & Documents',
+    shortLabel: 'PDF & Docs',
     icon: 'cat-pdf',
     color: 'rose',
     order: 1,
     hubHref: '/pdf-tools',
-    description: 'Edit, fill, sign, merge, split and compress PDFs right in your browser.',
+    description: 'Edit PDFs and Word documents, convert, scan, merge, split and compress them in your browser.',
   },
   {
     id: 'images',
@@ -33,22 +33,12 @@ export const CATEGORIES: CategoryDef[] = [
     description: 'Convert, resize, enlarge and compress photos to an exact KB size.',
   },
   {
-    id: 'documents',
-    label: 'Document Tools',
-    shortLabel: 'Docs',
-    icon: 'cat-docs',
-    color: 'blue',
-    order: 3,
-    hubHref: '/document-tools',
-    description: 'Convert between PDF, Word and text, and scan paper documents with your phone.',
-  },
-  {
     id: 'cv',
     label: 'CV & Jobs',
     shortLabel: 'CV',
     icon: 'cat-cv',
     color: 'violet',
-    order: 4,
+    order: 3,
     hubHref: '/cv-tools',
     description: 'Build an ATS-ready CV, get it reviewed, tailor it to a job and write the cover letter.',
   },
@@ -115,6 +105,63 @@ export const TOOLS: ToolDef[] = [
         },
       ],
       relatedToolIds: ['pdf-merge', 'pdf-compress', 'document-converter'],
+    },
+  },
+  {
+    id: 'doc-editor',
+    href: '/tools/doc-editor',
+    category: 'pdf',
+    title: 'Doc Editor',
+    shortDescription: 'Open a Word document, type your changes on the page and download it again.',
+    runtime: 'client',
+    onDevice: true,
+    badges: ['NEW'],
+    icon: 'doc-pen',
+    status: 'live',
+    popular: true,
+    sitemap: { priority: 0.9, changeFrequency: 'weekly' },
+    seo: {
+      metaTitle: 'Edit Word Documents Online Free | DOCX Editor, No Microsoft Word | Eazitool',
+      metaDescription:
+        'Open a .docx file and edit it like Microsoft Word: type, fix mistakes, format text, add tables and pictures, then download Word or print to PDF. Free, nothing uploaded.',
+      keywords: [
+        'edit word document online',
+        'docx editor online free',
+        'edit docx without microsoft word',
+        'word editor online',
+        'open docx file online',
+        'edit word document on phone',
+        'free word processor online',
+      ],
+      overview:
+        'Open a Word (.docx) file and it appears page by page, the way it looks in Microsoft Word. Click anywhere and type to correct a name, a date or a whole paragraph; change fonts, bold, lists, alignment and spacing; add tables, pictures and page breaks; then download it as a Word file again or print it to PDF. Only the paragraphs you change are rewritten, so headers, footers, logos and styles from the original stay as they were. The document never leaves your device.',
+      faqs: [
+        {
+          question: 'Do I need Microsoft Word or a Microsoft account?',
+          answer:
+            'No. The editor opens .docx files in your browser on a phone or computer and saves them back as .docx, which Word, Google Docs and WPS all open.',
+        },
+        {
+          question: 'Will my document keep its layout?',
+          answer:
+            'Yes. Pages, margins, fonts, tables, pictures, headers and footers are kept. When you download, only the paragraphs you changed are rewritten and the rest of the file is copied from your original.',
+        },
+        {
+          question: 'Is my document uploaded?',
+          answer:
+            'No. The file is opened and saved inside your browser. To show Word fonts such as Calibri and Times New Roman on phones that do not have them, the editor may download free look-alike fonts; your text is never sent anywhere.',
+        },
+        {
+          question: 'Can I open an old .doc file or a PDF?',
+          answer:
+            'Old .doc files need to be saved as .docx first (Word, Google Docs and WPS can do this). For a PDF, use the PDF Editor to correct its text directly, or the Document Converter to turn it into Word.',
+        },
+        {
+          question: 'How do I save it as a PDF?',
+          answer: 'Choose Print / PDF and pick “Save as PDF” as the printer. On Android, choose “Save as PDF” from the printer list.',
+        },
+      ],
+      relatedToolIds: ['pdf-editor', 'document-converter', 'audio-to-document'],
     },
   },
   {
@@ -204,8 +251,7 @@ export const TOOLS: ToolDef[] = [
   {
     id: 'document-converter',
     href: '/tools/document-converter',
-    category: 'documents',
-    alsoIn: ['pdf'],
+    category: 'pdf',
     title: 'Document Converter',
     shortDescription: 'Convert between PDF, Word and text in any direction.',
     runtime: 'server',
@@ -397,7 +443,7 @@ export const TOOLS: ToolDef[] = [
   {
     id: 'document-scanner',
     href: '/tools/document-scanner',
-    category: 'documents',
+    category: 'pdf',
     title: 'Document Scanner',
     shortDescription: 'Turn a phone photo of a document into a clean scanned PDF.',
     runtime: 'client',
@@ -417,7 +463,59 @@ export const TOOLS: ToolDef[] = [
           answer: 'No. The scanner runs in your browser and works offline once loaded.',
         },
       ],
-      relatedToolIds: ['pdf-compress', 'pdf-merge'],
+      relatedToolIds: ['audio-to-document', 'doc-editor', 'pdf-compress', 'pdf-merge'],
+    },
+  },
+  {
+    id: 'audio-to-document',
+    href: '/tools/audio-to-document',
+    category: 'pdf',
+    title: 'Audio to Document',
+    shortDescription: 'Record or upload a lecture, meeting or voice note and get typed, organised notes.',
+    runtime: 'server',
+    badges: ['AI', 'NEW'],
+    icon: 'audio-doc',
+    status: 'live',
+    sitemap: { priority: 0.8, changeFrequency: 'weekly' },
+    seo: {
+      metaTitle: 'Audio to Text & Notes Free | Lecture, Meeting & Voice Note to Document | Eazitool',
+      metaDescription:
+        'Record or upload audio and get a typed transcript, detailed lecture notes, meeting minutes or a summary. Download as Word or PDF. Works with WhatsApp voice notes. Free.',
+      keywords: [
+        'audio to text',
+        'transcribe audio to text free',
+        'voice note to text',
+        'lecture recording to notes',
+        'meeting minutes from recording',
+        'speech to text nigeria',
+        'whatsapp voice note to text',
+        'convert audio to word document',
+      ],
+      overview:
+        'Record straight from your phone or upload a recording — a lecture, a meeting, an interview, a sermon or a WhatsApp voice note — and get it back as a document. Choose detailed notes, meeting minutes with decisions and action points, a short summary, questions and answers, or a clean word-for-word transcript. Long recordings are cut into pieces on your phone before they are sent, the audio is only used to make your document and is not stored, and you can download the result as a Word file, copy it into WhatsApp, or open it in the Doc Editor to change it and print or save it as a PDF.',
+      faqs: [
+        {
+          question: 'Which audio files can I use?',
+          answer:
+            'Most recordings work: MP3, M4A, WAV, OGG and OPUS (including WhatsApp voice notes), WEBM and AAC, and the sound from MP4 videos. You can also record directly on this page.',
+        },
+        {
+          question: 'How long can the recording be?',
+          answer:
+            'Up to 2 hours. Long recordings are split into short pieces on your device and typed one after another, with progress shown as it goes.',
+        },
+        {
+          question: 'Does it understand Nigerian accents and Pidgin?',
+          answer:
+            'It handles Nigerian English well. Pidgin, Yoruba, Hausa and Igbo words are written as heard and may need a quick check before you share the document; you can edit the text before downloading.',
+        },
+        {
+          question: 'Is my recording stored?',
+          answer:
+            'No. Each piece of audio is sent to our speech-to-text provider only to type it out, and nothing is kept on our servers after your document is made.',
+        },
+      ],
+      relatedToolIds: ['doc-editor', 'document-scanner', 'document-converter'],
     },
   },
   {
@@ -497,6 +595,63 @@ export const TOOLS: ToolDef[] = [
         },
       ],
       relatedToolIds: ['pdf-merge', 'document-scanner'],
+    },
+  },
+  {
+    id: 'pdf-unlock',
+    href: '/tools/pdf-unlock',
+    category: 'pdf',
+    title: 'Unlock PDF',
+    shortDescription: 'Remove the password from a bank statement or any PDF you have the password for.',
+    runtime: 'client',
+    onDevice: true,
+    badges: ['NEW'],
+    icon: 'unlock',
+    status: 'live',
+    sitemap: { priority: 0.8, changeFrequency: 'monthly' },
+    seo: {
+      metaTitle: 'Remove Password from PDF Free | Unlock Bank Statement PDF | Eazitool',
+      metaDescription:
+        'Remove the password from a bank statement, payslip or any PDF you know the password for, so it uploads to portals and opens without one. Free, done on your device.',
+      keywords: [
+        'remove password from pdf',
+        'unlock pdf',
+        'remove password from bank statement pdf',
+        'pdf password remover',
+        'decrypt pdf',
+        'remove pdf restrictions',
+        'unlock bank statement',
+        'pdf without password',
+      ],
+      overview:
+        'Banks, pension funds and employers send statements and payslips as password-protected PDFs, but visa, loan, school and job portals often reject locked files. Choose the PDF, type the password you were given, and download a copy that opens without a password and has no print, copy or edit restrictions. The text and layout stay exactly as they were. The password is checked on your device and the file is never uploaded.',
+      faqs: [
+        {
+          question: 'Can it remove a password I don’t know?',
+          answer:
+            'No. You must type the correct password once; the tool then saves a copy that no longer needs it. It does not guess or crack passwords.',
+        },
+        {
+          question: 'What is my bank statement password?',
+          answer:
+            'It is usually in the email or SMS that came with the statement. Many Nigerian banks use your date of birth, the last digits of your account or phone number, or a combination; check your bank’s message for the exact format.',
+        },
+        {
+          question: 'Will the unlocked PDF look the same?',
+          answer:
+            'Yes. Pages, text, images and layout are unchanged, and the text stays selectable. Only the password and the print, copy and edit restrictions are removed.',
+        },
+        {
+          question: 'Is my statement uploaded anywhere?',
+          answer:
+            'No. The PDF is opened and saved inside your browser, and the password never leaves your device.',
+        },
+        {
+          question: 'The portal still says my file is too large. What now?',
+          answer: 'Use Compress PDF on the unlocked copy to bring it under the portal’s size limit.',
+        },
+      ],
+      relatedToolIds: ['pdf-compress', 'pdf-merge', 'pdf-editor'],
     },
   },
   {
@@ -636,9 +791,14 @@ export function searchTiles(query: string, tiles: ToolTile[] = getAllTiles()): T
       ...(tool?.seo.keywords ?? []).map((k) => k.toLowerCase()),
     ].join(' \n ');
     if (!terms.every((term) => haystack.includes(term))) continue;
+    const phrase = terms.join(' ');
+    // Whole words only: "to" must not count as a title match inside "editor".
+    const titleWords = title.split(/[^a-z0-9]+/);
+    const inTitle = (term: string) => titleWords.some((word) => word.startsWith(term));
     const score =
+      (terms.length > 1 && (tool?.seo.keywords ?? []).some((k) => k.toLowerCase().includes(phrase)) ? 3 : 0) +
       (title.startsWith(terms[0]) ? 4 : 0) +
-      terms.filter((term) => title.includes(term)).length * 2 +
+      terms.filter(inTitle).length * 2 +
       (tool?.popular ? 1 : 0);
     scored.push({ tile, score });
   }

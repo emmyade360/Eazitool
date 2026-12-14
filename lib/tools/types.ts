@@ -3,7 +3,7 @@ import type { IconKey } from './icon-keys';
 
 export type { IconKey } from './icon-keys';
 
-export type ToolCategoryId = 'pdf' | 'images' | 'documents' | 'cv';
+export type ToolCategoryId = 'pdf' | 'images' | 'cv';
 
 /** `hybrid` works offline but produces a richer result when online. */
 export type ToolRuntime = 'client' | 'server' | 'hybrid';
@@ -42,7 +42,7 @@ export interface ToolDef {
   status: 'live' | 'planned';
   /** Surfaced first in search and on the home page. */
   popular?: boolean;
-  /** Other sections that also show this tool (Document Converter under PDF). */
+  /** Other sections that also show this tool. */
   alsoIn?: ToolCategoryId[];
   seo: ToolSeo;
   sitemap?: ToolSitemapConfig;

@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test';
 /** Site chrome: sidebar sections, tool launchers, search, mobile tabs, redirects. */
 
 test.describe('desktop sidebar', () => {
-  test('lists exactly the four sections, without the retired ones', async ({ page }) => {
+  test('lists exactly the three sections, without the retired ones', async ({ page }) => {
     await page.goto('/');
     const sidebar = page.getByRole('complementary', { name: 'Tool sections' });
     const sections = sidebar.locator('button[data-category]');
-    await expect(sections).toHaveText([/PDF Tools/, /Image Tools/, /Document Tools/, /CV & Jobs/]);
+    await expect(sections).toHaveText([/PDF & Documents/, /Image Tools/, /CV & Jobs/]);
     for (const gone of ['Career & Student Tools', 'Legal & Official Documents', 'Business Documents', 'Guided Packs', 'Job Safety']) {
       await expect(page.getByText(gone)).toHaveCount(0);
     }
@@ -17,7 +17,7 @@ test.describe('desktop sidebar', () => {
     await page.goto('/');
     const trigger = page.locator('button[data-category="pdf"]');
     await trigger.click();
-    const flyout = page.getByRole('dialog', { name: 'PDF Tools' });
+    const flyout = page.getByRole('dialog', { name: 'PDF & Documents' });
     await expect(flyout).toBeVisible();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     for (const name of ['PDF Editor', 'Merge PDF', 'Compress PDF', 'Document Converter']) {
@@ -36,7 +36,7 @@ test.describe('desktop sidebar', () => {
     await page.goto('/');
     await page.locator('button[data-category="pdf"]').click();
     await page.locator('button[data-category="images"]').click();
-    await expect(page.getByRole('dialog', { name: 'PDF Tools' })).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'PDF & Documents' })).toBeHidden();
     const images = page.getByRole('dialog', { name: 'Image Tools' });
     await expect(images.getByRole('link', { name: /Image Resizer/ })).toBeVisible();
     await page.mouse.click(1200, 600);
@@ -62,8 +62,8 @@ test.describe('desktop sidebar', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'collapsed');
     // Sections still open their launcher from the rail.
-    await page.locator('button[data-category="documents"]').click();
-    await expect(page.getByRole('dialog', { name: 'Document Tools' })).toBeVisible();
+    await page.locator('button[data-category="cv"]').click();
+    await expect(page.getByRole('dialog', { name: 'CV & Jobs' })).toBeVisible();
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Expand sidebar' }).click();
     await expect(page.locator('html')).not.toHaveAttribute('data-sidebar', 'collapsed');
@@ -112,13 +112,13 @@ test.describe('retired and merged tools', () => {
 
 test('section hub pages are indexable pages with their tools and schema', async ({ page }) => {
   await page.goto('/pdf-tools');
-  await expect(page.getByRole('heading', { level: 1, name: 'Free PDF tools' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Free PDF & document tools' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('link', { name: /PDF Editor/ })).toBeVisible();
   const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(schemas.some((s) => s.includes('"BreadcrumbList"'))).toBe(true);
   expect(schemas.some((s) => s.includes('"ItemList"'))).toBe(true);
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
-  for (const hub of ['/pdf-tools', '/image-tools', '/document-tools', '/cv-tools', '/tools/pdf-editor']) {
+  for (const hub of ['/pdf-tools', '/image-tools', '/cv-tools', '/tools/pdf-editor', '/tools/doc-editor', '/tools/audio-to-document', '/tools/pdf-unlock']) {
     expect(sitemap).toContain(hub);
   }
   expect(sitemap).not.toContain('invoice-generator');
@@ -134,24 +134,25 @@ test.describe('mobile', () => {
     await page.goto('/');
     await expect(page.getByRole('complementary', { name: 'Tool sections' })).toBeHidden();
     const tabs = page.getByRole('navigation', { name: 'Tool sections' });
-    await tabs.getByRole('button', { name: 'PDF' }).click();
-    const sheet = page.getByRole('dialog', { name: 'PDF Tools' });
+    await tabs.getByRole('button', { name: 'PDF & Docs' }).click();
+    const sheet = page.getByRole('dialog', { name: 'PDF & Documents' });
     await expect(sheet).toBeVisible();
     await sheet.getByRole('link', { name: /PDF Editor/ }).click();
     await expect(page).toHaveURL(/\/tools\/pdf-editor$/);
     await expect(sheet).toBeHidden();
   });
 
-  test('More holds the remaining sections and site links', async ({ page }) => {
+  test('every section has its own tab, and More holds the site links', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('navigation', { name: 'Tool sections' }).getByRole('button', { name: 'More' }).click();
+    const tabs = page.getByRole('navigation', { name: 'Tool sections' });
+    for (const name of ['PDF & Docs', 'Image', 'CV']) await expect(tabs.getByRole('button', { name })).toBeVisible();
+    await tabs.getByRole('button', { name: 'More' }).click();
     const more = page.getByRole('dialog', { name: 'More' });
-    await expect(more.getByRole('region', { name: 'CV & Jobs' })).toBeVisible();
     await expect(more.getByRole('region', { name: 'Job Safety' })).toHaveCount(0);
     await expect(more.getByRole('link', { name: 'Privacy' })).toBeVisible();
   });
 
-  for (const path of ['/', '/tools', '/pdf-tools', '/tools/pdf-editor']) {
+  for (const path of ['/', '/tools', '/pdf-tools', '/tools/pdf-editor', '/tools/doc-editor', '/tools/audio-to-document', '/tools/pdf-unlock']) {
     test(`${path} has no sideways scrolling`, async ({ page }) => {
       await page.goto(path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

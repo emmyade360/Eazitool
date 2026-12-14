@@ -34,6 +34,8 @@ const RETIRED_TOOLS: Record<string, string> = {
 const MOVED_PAGES: Record<string, string> = {
   "/job-safety-tools": "/tools",
   "/roast-cv": "/tools/roast-cv",
+  // PDF Tools and Document Tools became one "PDF & Documents" section.
+  "/document-tools": "/pdf-tools",
 };
 
 const nextConfig: NextConfig = {
