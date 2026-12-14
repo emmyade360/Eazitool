@@ -9,7 +9,6 @@ import { Card } from '@/components/ui/Card';
 import { OptionGroup } from '@/components/ui/OptionGroup';
 import { QualitySlider } from '@/components/ui/Slider';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import { baseName } from '@/lib/format';
 import { SOURCE_LABEL, detectImageFormat } from '@/lib/image/formats';
 import { EXTENSION_FOR, processImage } from '@/lib/image-engine/client';
@@ -30,7 +29,6 @@ export function ImageConverter() {
   const [error, setError] = useState('');
   const [result, setResult] = useState<ImageResult | null>(null);
   const download = useDownloadResult();
-  const { promptReview, reviewModal } = useReviewPrompt();
   const { picked, pick, clear } = usePickedImage();
 
   const targetDef = CONVERT_TARGETS.find((t) => t.id === target)!;
@@ -122,7 +120,7 @@ export function ImageConverter() {
           picked={picked}
           result={result}
           resultUrl={download.result?.url ?? null}
-          onDownload={() => promptReview(`image-converter-${target}`)}
+          tool="image-converter"
           downloadLabel={`Download ${targetDef.label}`}
           onReset={() => {
             clear();
@@ -131,7 +129,6 @@ export function ImageConverter() {
           }}
         />
       </div>
-      {reviewModal}
     </>
   );
 }

@@ -1,19 +1,12 @@
 'use client';
 
-import Link from 'next/link';
+import { BrandLink } from './BrandLink';
 import { Search } from 'lucide-react';
 
 export function Topbar({ onSearch }: { onSearch: () => void }) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex h-[var(--topbar-h)] items-center gap-3 border-b border-slate-200 bg-white/95 px-3 backdrop-blur-md sm:px-4">
-      <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-xl px-1 py-1" aria-label="Eazitool home">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 shadow-sm shadow-blue-600/30">
-          <span className="text-sm font-black text-white">E</span>
-        </span>
-        <span className="text-lg font-bold tracking-tight text-slate-900">
-          Eazi<span className="text-blue-600">tool</span>
-        </span>
-      </Link>
+      <BrandLink />
 
       <div className="flex flex-1 justify-end md:justify-center">
         <button

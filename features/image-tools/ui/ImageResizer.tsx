@@ -6,7 +6,6 @@ import { Maximize2, Minimize2, Scaling, type LucideIcon } from 'lucide-react';
 import { ErrorBanner } from '@/components/tool/ToolStatus';
 import { useTone } from '@/components/ui/ToneProvider';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import { ImageDrop, PreviewPanel, usePickedImage, type ImageResult } from './parts';
 import { ResizePanel } from './resizer/ResizePanel';
 import { EnlargePanel } from './resizer/EnlargePanel';
@@ -38,7 +37,6 @@ export function ImageResizer() {
   const [result, setResult] = useState<ImageResult | null>(null);
   const tone = useTone();
   const download = useDownloadResult();
-  const { promptReview, reviewModal } = useReviewPrompt();
   const { picked, pick, clear } = usePickedImage();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -135,14 +133,13 @@ export function ImageResizer() {
           picked={picked}
           result={result}
           resultUrl={download.result?.url ?? null}
-          onDownload={() => promptReview(`image-resizer-${mode}`)}
+          tool="image-resizer"
           onReset={() => {
             clear();
             resetResult();
           }}
         />
       </div>
-      {reviewModal}
     </>
   );
 }

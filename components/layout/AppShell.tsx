@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, LockKeyhole, TriangleAlert } from 'lucide-react';
+import { DownloadProvider } from '@/components/tool/DownloadProvider';
 import { Dialog } from '@/components/ui/Dialog';
 import { ToolIcon } from '@/components/icons';
 import { TONES } from '@/components/ui/tones';
@@ -78,6 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (document.querySelector('dialog[open]')) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setFlyout(null);
@@ -89,6 +91,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   const sheetCategory = openSheet && openSheet !== 'more' ? getCategory(openSheet) : null;
+
+  if (pathname.startsWith('/admin')) return <main id="main" className="min-h-screen bg-slate-50">{children}</main>;
 
   return (
     <>
@@ -120,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="main"
         className="min-h-[100dvh] pb-[calc(4rem+env(safe-area-inset-bottom))] pt-[var(--topbar-h)] transition-[padding] duration-200 md:pb-0 md:pl-[var(--sidebar-w)]"
       >
-        {children}
+        {pathname.startsWith('/tools/') ? <DownloadProvider key={pathname}>{children}</DownloadProvider> : children}
       </main>
 
       <MobileTabBar

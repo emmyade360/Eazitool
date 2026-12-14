@@ -1,3 +1,4 @@
+import { collectDownload } from './fixtures/download';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { expect, test } from '@playwright/test';
@@ -82,7 +83,7 @@ test('improves a reviewed CV, showing each stage, then offers the finished PDF a
   await expect(page.getByText('Finishing up…')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText('Preparing your documents…')).toBeVisible();
   await expect(page.getByText('Getting it ready…')).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download PDF' })).toHaveCount(0);
 
   await expect(page.getByText('Your improved CV is ready.')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('88', { exact: true })).toBeVisible();
@@ -93,15 +94,13 @@ test('improves a reviewed CV, showing each stage, then offers the finished PDF a
   expect(String(sent!.text)).toContain('Made dashboards for the finance team');
   expect(Array.isArray(sent!.issues)).toBe(true);
 
-  const pdfDownload = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Download PDF' }).click();
+  const pdfDownload = collectDownload(page, () => page.getByRole('button', { name: 'Download PDF' }).click());
   const pdfFile = await pdfDownload;
   expect(pdfFile.suggestedFilename()).toBe('Chiamaka Obi CV.pdf');
   const pdf = await PDFDocument.load(await readFile((await pdfFile.path())!));
   expect(pdf.getPageCount()).toBeGreaterThanOrEqual(1);
 
-  const wordDownload = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Download Word' }).click();
+  const wordDownload = collectDownload(page, () => page.getByRole('button', { name: 'Download Word' }).click());
   expect((await wordDownload).suggestedFilename()).toBe('Chiamaka Obi CV.docx');
 
   await page.getByRole('button', { name: 'Edit in Doc Editor' }).click();

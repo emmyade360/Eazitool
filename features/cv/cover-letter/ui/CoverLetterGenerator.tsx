@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { TextAreaField, TextField } from '@/components/ui/Field';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 
 export function CoverLetterGenerator() {
   const [applicantName, setApplicantName] = useState('');
@@ -25,7 +24,6 @@ export function CoverLetterGenerator() {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
   const { result, setResultFromBlob, clear: clearResult } = useDownloadResult();
-  const { promptReview, reviewModal } = useReviewPrompt();
 
   const canTailor = Boolean(
     applicantName.trim() &&
@@ -201,13 +199,12 @@ export function CoverLetterGenerator() {
       {exporting && <LoadingBanner messages={['Formatting your letter...']} />}
 
       {result ? (
-        <ResultCard title="Your application letter is ready." download={result} onDownload={() => promptReview('cover-letter-generator')} />
+        <ResultCard title="Your application letter is ready." download={result} tool="cover-letter-generator" />
       ) : (
         <Button size="lg" block variant="secondary" onClick={exportPdf} disabled={tailoring || !body.trim()} loading={exporting} loadingText="Preparing PDF...">
           Make the letter PDF
         </Button>
       )}
-      {reviewModal}
     </div>
   );
 }

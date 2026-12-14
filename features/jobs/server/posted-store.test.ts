@@ -84,7 +84,10 @@ function lifecycle() {
     await reviewJob(saved.id, 'approve', null, NOW);
     expect(await listLiveJobs(Date.parse('2026-12-20T12:00:00Z'))).toHaveLength(1);
     expect(await listLiveJobs(Date.parse('2026-12-21T12:00:00Z'))).toHaveLength(0);
-    expect(await getLiveJob(saved.id, Date.parse('2026-12-21T12:00:00Z'))).toBeNull();
+    const afterClosing = Date.parse('2026-12-21T12:00:00Z');
+    expect(await getLiveJob(saved.id, afterClosing)).toBeNull();
+    expect(await listForReview('approved', afterClosing)).toHaveLength(0);
+    expect((await listForReview('ended', afterClosing)).map((j) => j.id)).toEqual([saved.id]);
   });
 
   it('lets only the employer with the key see or close the job', async () => {

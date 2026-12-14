@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ChevronLeft, Download } from 'lucide-react';
+import { ChevronLeft, Download, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { OptionGroup } from '@/components/ui/OptionGroup';
@@ -10,6 +10,7 @@ export type ExportFormat = 'pdf' | 'docx';
 
 /** The chosen design at full size, with the download bar under it. */
 export function PreviewStep({
+  onPrint,
   badge,
   title,
   blurb,
@@ -24,6 +25,7 @@ export function PreviewStep({
   onBack,
   backLabel,
 }: {
+  onPrint?: () => void;
   badge: string;
   title: string;
   blurb?: string;
@@ -65,6 +67,7 @@ export function PreviewStep({
           <p className="text-xs text-slate-500">{formatHint}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          {onPrint && <Button variant="secondary" onClick={onPrint} icon={<Printer className="h-4 w-4" aria-hidden />}>Print this design</Button>}
           <OptionGroup
             label="Download format"
             value={format}

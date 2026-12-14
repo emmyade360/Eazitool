@@ -111,6 +111,47 @@ input[type="file"] {
   animation: ez-pop 0.35s ease-out both;
 }
 
+/* The folded E settles into place, then responds to an intentional interaction. */
+.ez-brand-mark {
+  border-radius: 25%;
+  box-shadow: 0 2px 5px rgb(30 64 175 / 18%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ez-brand-mark {
+    transition: transform 190ms cubic-bezier(.2,.8,.2,1), box-shadow 190ms ease;
+  }
+  .ez-brand:focus-visible .ez-brand-mark {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  @media (hover: hover) {
+    .ez-brand:hover .ez-brand-mark {
+      transform: translateY(-2px) rotate(-4deg);
+      box-shadow: 0 4px 8px rgb(30 64 175 / 24%);
+    }
+  }
+  .ez-brand:active .ez-brand-mark { transform: scale(.94); }
+  .ez-preparing-mark { animation: ez-mark-arrive 240ms ease-out both; }
+  .ez-ready-check path { animation: ez-check-draw 320ms ease-out 90ms both; }
+  .ez-download-action:active { scale: .98; }
+}
+@keyframes ez-mark-arrive {
+  from { opacity: 0; transform: translateY(4px) rotate(-6deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ez-check-draw {
+  from { stroke-dasharray: 30; stroke-dashoffset: 30; }
+  to { stroke-dasharray: 30; stroke-dashoffset: 0; }
+}
+
+/* The download loader's bar: fills most of the way while the file is made. */
+@keyframes ez-fill {
+  from { width: 4%; }
+  to   { width: 92%; }
+}
+.ez-fill {
+  animation: ez-fill 4s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+}
+
 /* The step being worked on: a light sweeps across its words. */
 @keyframes ez-sweep {
   from { background-position: 150% 0; }

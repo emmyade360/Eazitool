@@ -243,8 +243,8 @@ function FinalCv({ ready, onEdit, onAgain }: { ready: Ready; onEdit: () => void;
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <DownloadButton url={ready.pdf.url} name={ready.pdf.name} label="Download PDF" />
-        <DownloadButton url={ready.docx.url} name={ready.docx.name} label="Download Word" variant="secondary" />
+        <DownloadButton {...ready.pdf} tool="roast-cv" label="Download PDF" />
+        <DownloadButton {...ready.docx} tool="roast-cv" label="Download Word" variant="secondary" />
         <Button variant="secondary" icon={<FilePen className="h-4 w-4" aria-hidden />} onClick={onEdit}>
           Edit in Doc Editor
         </Button>

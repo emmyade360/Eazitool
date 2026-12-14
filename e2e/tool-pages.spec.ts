@@ -1,3 +1,4 @@
+import { collectDownload } from './fixtures/download';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { expect, test } from '@playwright/test';
@@ -60,10 +61,9 @@ test.describe('PDF tools', () => {
     ]);
     await page.getByRole('button', { name: 'Move second.pdf up' }).click();
     await page.getByRole('button', { name: /Merge 2 PDFs/ }).click();
-    const link = page.getByRole('link', { name: 'Download merged.pdf' });
+    const link = page.getByRole('button', { name: 'Download merged.pdf' });
     await expect(link).toBeVisible();
-    const download = page.waitForEvent('download');
-    await link.click();
+    const download = collectDownload(page, () => link.click());
     const merged = await PDFDocument.load(await readFile((await (await download).path())!));
     expect(merged.getPageCount()).toBe(3);
   });
@@ -80,10 +80,9 @@ test.describe('PDF tools', () => {
     await expect(page.getByText('4 pages total')).toBeVisible();
     await page.getByLabel('Page numbers').fill('2-3');
     await page.getByRole('button', { name: 'Extract pages' }).click();
-    const link = page.getByRole('link', { name: 'Download report_pages.pdf' });
+    const link = page.getByRole('button', { name: 'Download report_pages.pdf' });
     await expect(link).toBeVisible();
-    const download = page.waitForEvent('download');
-    await link.click();
+    const download = collectDownload(page, () => link.click());
     const extracted = await PDFDocument.load(await readFile((await (await download).path())!));
     expect(extracted.getPageCount()).toBe(2);
   });

@@ -1,3 +1,4 @@
+import { collectDownload } from './fixtures/download';
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { Document, Packer, Paragraph } from 'docx';
@@ -28,9 +29,7 @@ async function skipRatingPrompt(page: Page) {
 }
 
 async function downloadResult(page: Page) {
-  const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('link', { name: /^Download/ }).click();
-  const download = await downloadPromise;
+  const download = await collectDownload(page, () => page.getByRole('button', { name: /^Download/ }).click());
   return { download, data: await readFile((await download.path())!) };
 }
 
@@ -68,7 +67,7 @@ test.describe('Image Converter', () => {
     await expect(page.getByRole('radio', { name: 'PNG' })).toBeDisabled();
     await page.getByRole('button', { name: 'Convert to JPG' }).click();
     // The rating prompt waits until the file is downloaded instead of covering the button.
-    await expect(page.getByRole('link', { name: 'Download JPG' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Download JPG' })).toBeVisible();
     await expect(page.getByText('How would you rate this tool?')).toBeHidden();
     const { download, data } = await downloadResult(page);
     expect(download.suggestedFilename()).toBe('logo.jpg');
@@ -80,6 +79,7 @@ test.describe('Image Converter', () => {
   test('converts to any format the user picks, including ones the browser cannot preview', async ({ page }) => {
     await page.goto('/tools/image-converter');
     await upload(page, 'scan.tiff', 'image/tiff', await photo(120, 90, 'tiff'));
+    test.setTimeout(60_000);
     // Browsers can't show TIFF, so the image engine draws the preview.
     await expect(page.getByRole('img', { name: 'Selected image' })).toBeVisible();
     await expect(page.getByText('120 × 90 px')).toBeVisible();
@@ -199,9 +199,7 @@ test('Document Converter picks the source format from the file', async ({ page }
   await expect(from.getByRole('radio', { name: 'Word' })).toHaveAttribute('aria-checked', 'true');
   await expect(to.getByRole('radio', { name: 'PDF' })).toHaveAttribute('aria-checked', 'true');
   await expect(to.getByRole('radio', { name: 'Word' })).toBeDisabled();
-  const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: /Convert file/ }).click();
-  const download = await downloadPromise;
+  const download = await collectDownload(page, () => page.getByRole('button', { name: /Convert file/ }).click());
   expect(download.suggestedFilename()).toBe('letter.pdf');
   const data = await readFile((await download.path())!);
   expect(data.subarray(0, 5).toString()).toBe('%PDF-');

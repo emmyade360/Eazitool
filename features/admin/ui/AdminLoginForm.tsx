@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 
-export function AdminLoginForm({ submitLabel = 'View feedback' }: { submitLabel?: string }) {
+export function AdminLoginForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -50,7 +50,7 @@ export function AdminLoginForm({ submitLabel = 'View feedback' }: { submitLabel?
         disabled={submitting}
         className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {submitting ? 'Signing in...' : submitLabel}
+        {submitting ? 'Signing in...' : 'Sign in'}
       </button>
     </form>
   );

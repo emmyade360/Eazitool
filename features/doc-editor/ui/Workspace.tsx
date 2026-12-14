@@ -5,8 +5,7 @@ import { ArrowLeft, Download, FileDown, Printer } from 'lucide-react';
 import { DocxEditor, createEmptyDocument, type DocxEditorRef } from '@heyirisai/docx-editor-react';
 import '@heyirisai/docx-editor-react/styles.css';
 import { Button } from '@/components/ui/Button';
-import { saveBlob } from '@/lib/download';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
+import { useDownload } from '@/components/tool/DownloadProvider';
 import { docxFileName } from '../logic/names';
 import type { OpenDoc } from './DocEditor';
 
@@ -15,7 +14,7 @@ const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingm
 /** The paged Word editor with Eazitool's own download and print actions. */
 export function Workspace({ doc, onClose }: { doc: OpenDoc; onClose: () => void }) {
   const editorRef = useRef<DocxEditorRef>(null);
-  const { promptReview, reviewModal } = useReviewPrompt();
+  const { download: offerDownload } = useDownload();
   const [name, setName] = useState(doc.name);
   const [dirty, setDirty] = useState(doc.buffer === null);
   const [saving, setSaving] = useState(false);
@@ -48,13 +47,18 @@ export function Workspace({ doc, onClose }: { doc: OpenDoc; onClose: () => void 
     setSaving(true);
     setFailed('');
     try {
-      const buffer = await editor.save();
-      if (!buffer) throw new Error('empty');
-      const fileName = docxFileName(name);
-      saveBlob(new Blob([buffer], { type: DOCX_MIME }), fileName);
-      setDirty(false);
-      setNotice(`Downloaded ${fileName}`);
-      window.setTimeout(() => promptReview('doc-editor'), 600);
+      await offerDownload({
+        tool: 'doc-editor',
+        prepare: async () => {
+          const buffer = await editor.save();
+          if (!buffer) throw new Error('Empty document');
+          return { blob: new Blob([buffer], { type: DOCX_MIME }), name: docxFileName(name) };
+        },
+        onDownload: () => {
+          setDirty(false);
+          setNotice('Word download started');
+        },
+      });
     } catch {
       setFailed('The document couldn’t be saved. Try again, or copy your text into a new document.');
     } finally {
@@ -68,17 +72,20 @@ export function Workspace({ doc, onClose }: { doc: OpenDoc; onClose: () => void 
     setFailed('');
     setPdfProgress('Preparing…');
     try {
-      const { pagesToPdf } = await import('../logic/pages-to-pdf');
-      const title = docxFileName(name).replace(/\.docx$/, '');
-      const bytes = await pagesToPdf(root, {
-        title,
-        onProgress: (step, done, total) =>
-          setPdfProgress(step === 'pages' ? `Page ${done} of ${total}…` : step === 'fonts' ? 'Adding fonts…' : 'Writing PDF…'),
+      await offerDownload({
+        tool: 'doc-editor',
+        prepare: async () => {
+          const { pagesToPdf } = await import('@/lib/pdf/pages-to-pdf');
+          const title = docxFileName(name).replace(/\.docx$/, '');
+          const bytes = await pagesToPdf(root, {
+            title,
+            onProgress: (step, done, total) =>
+              setPdfProgress(step === 'pages' ? `Page ${done} of ${total}…` : step === 'fonts' ? 'Adding fonts…' : 'Writing PDF…'),
+          });
+          return { blob: new Blob([bytes as BlobPart], { type: 'application/pdf' }), name: `${title}.pdf` };
+        },
+        onDownload: () => setNotice('PDF download started'),
       });
-      const fileName = `${title}.pdf`;
-      saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), fileName);
-      setNotice(`Downloaded ${fileName}`);
-      window.setTimeout(() => promptReview('doc-editor'), 600);
     } catch (err) {
       console.error('[doc-editor] PDF export failed', err);
       setFailed('The PDF couldn’t be made. Try Print and choose “Save as PDF”, or download it as Word.');
@@ -89,7 +96,6 @@ export function Workspace({ doc, onClose }: { doc: OpenDoc; onClose: () => void 
 
   return (
     <div className="flex h-[calc(100dvh-var(--topbar-h)-4rem)] flex-col bg-slate-100 md:h-[calc(100dvh-var(--topbar-h))]">
-      {reviewModal}
       <p role="status" aria-live="polite" className="sr-only">
         {notice}
       </p>

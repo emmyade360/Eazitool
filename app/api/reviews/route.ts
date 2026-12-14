@@ -9,7 +9,6 @@ import {
   tooManyRequests,
 } from '@/lib/rate-limit';
 import { recordReview } from '@/lib/feedback-store';
-import { getVisitorIdentity, VISITOR_COOKIE_NAME, visitorCookieOptions } from '@/lib/visitor-tracking';
 
 const MAX_COMMENT_CHARS = 1000;
 const MAX_EMAIL_CHARS = 254;
@@ -55,20 +54,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid review data' }, { status: 400 });
     }
 
-    const visitor = getVisitorIdentity(req);
     await recordReview({
       documentType: document_type,
       rating,
       comment: comment?.trim().slice(0, MAX_COMMENT_CHARS) || null,
       userEmail: user_email?.trim().slice(0, MAX_EMAIL_CHARS) || null,
-      visitor,
     });
 
-    const response = NextResponse.json({ ok: true });
-    if (visitor.isNew) {
-      response.cookies.set(VISITOR_COOKIE_NAME, visitor.id, visitorCookieOptions);
-    }
-    return response;
+    return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('Review route error:', err);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });

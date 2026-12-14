@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
 import { SIDEBAR_STORAGE_KEY } from "@/components/layout/sidebar-key";
-import { VisitorTracker } from "@/components/layout/VisitorTracker";
+import { PageViewTracker } from "@/components/layout/PageViewTracker";
 import { absoluteUrl, siteConfig } from "./seo";
 
 export const viewport: Viewport = {
@@ -66,7 +66,7 @@ export default function RootLayout({
     "@type": "Organization",
     name: siteConfig.name,
     url: siteConfig.url,
-    logo: absoluteUrl("/favicon.ico"),
+    logo: absoluteUrl("/eazitool-mark.svg"),
   };
 
   return (
@@ -86,7 +86,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <VisitorTracker />
+        <PageViewTracker />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}

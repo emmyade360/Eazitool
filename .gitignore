@@ -23,6 +23,7 @@
 # Runtime feedback data. The server creates this file and it must be placed on
 # persistent storage in production.
 /data/feedback.json
+/data/usage.json
 # Jobs posted by employers while developing without Upstash.
 /data/posted-jobs.json
 

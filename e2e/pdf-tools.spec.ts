@@ -1,3 +1,4 @@
+import { collectDownload } from './fixtures/download';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { sampleCvPdf } from '../test/fixtures/make-pdf';
@@ -27,14 +28,13 @@ test('PDF Compressor detects text and produces a valid smaller-or-equal PDF', as
   await page.goto('/tools/pdf-compress');
   await page.locator('input[type="file"]').setInputFiles({ name: 'Adéọlá CV.pdf', mimeType: 'application/pdf', buffer: cvPdf });
   await page.getByRole('button', { name: 'Compress PDF' }).click();
-  const link = page.getByRole('link', { name: /Download .*_compressed\.pdf/ });
+  const link = page.getByRole('button', { name: /Download .*_compressed\.pdf/ });
   await expect(link).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('text still selectable')).toBeVisible();
   // The rating prompt waits until after the download, so the link is usable.
   await expect(page.getByText('How would you rate this tool?')).toBeHidden();
 
-  const downloadPromise = page.waitForEvent('download');
-  await link.click();
+  const downloadPromise = collectDownload(page, () => link.click());
   const data = await readFile((await (await downloadPromise).path())!);
   await expect(page.getByText('How would you rate this tool?')).toBeVisible();
   expect(data.subarray(0, 5).toString()).toBe('%PDF-');

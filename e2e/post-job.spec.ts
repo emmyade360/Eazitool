@@ -38,7 +38,7 @@ async function signInAsAdmin(page: Page) {
   await page.goto('/admin/jobs');
   if (await page.getByLabel('Admin password').isVisible()) {
     await page.getByLabel('Admin password').fill(ADMIN_PASSWORD!);
-    await page.getByRole('button', { name: 'Review jobs' }).click();
+    await page.getByRole('button', { name: 'Sign in' }).click();
   }
   await expect(page.getByRole('heading', { level: 1, name: 'Job review' })).toBeVisible();
 }
@@ -104,7 +104,7 @@ test.describe('posting a job', () => {
     await card.getByLabel(/Reason, shown to the employer/).fill('Asks applicants to pay');
     await card.getByRole('button', { name: 'Reject' }).click();
     await expect(card).toHaveCount(0);
-    await page.getByRole('link', { name: 'Rejected & closed' }).click();
+    await page.getByRole('link', { name: 'Ended' }).click();
     await expect(page.getByRole('article', { name: `${title} at Grace Clinic` })).toContainText('Rejected');
 
     await page.goto(statusPath);

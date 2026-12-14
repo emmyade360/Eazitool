@@ -1,3 +1,4 @@
+import { collectDownload } from './fixtures/download';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import JSZip from 'jszip';
@@ -19,9 +20,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function downloaded(page: Page, click: () => Promise<void>) {
-  const pending = page.waitForEvent('download');
-  await click();
-  const download = await pending;
+  const download = await collectDownload(page, click);
   return { name: download.suggestedFilename(), data: new Uint8Array(await readFile((await download.path())!)) };
 }
 
@@ -259,7 +258,7 @@ test.describe('Unlock PDF', () => {
     await password.fill('ade1990');
     await page.getByRole('button', { name: 'Unlock' }).click();
     await expect(page.getByText('Password removed')).toBeVisible();
-    const { name, data } = await downloaded(page, () => page.getByRole('link', { name: /^Download/ }).click());
+    const { name, data } = await downloaded(page, () => page.getByRole('button', { name: /^Download/ }).click());
     expect(name).toBe('GTB statement-unlocked.pdf');
     const pdf = await PDFDocument.load(data);
     expect(pdf.isEncrypted).toBe(false);

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { EMBEDDABLE_FAMILIES, MAX_FONT_CHARS, fontUrlFromCss, googleFontCssUrl } from '@/features/doc-editor/logic/fonts';
+import { EMBEDDABLE_FAMILIES, MAX_FONT_CHARS, fontUrlFromCss, googleFontCssUrl } from '@/lib/pdf/fonts';
 import { errorResponse } from '@/lib/http/errors';
 import { RATE_LIMITS, checkRateLimit, tooManyRequests } from '@/lib/rate-limit';
 

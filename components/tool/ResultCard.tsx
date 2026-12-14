@@ -2,17 +2,19 @@
 
 import type { ReactNode } from 'react';
 import { CircleCheck, Download } from 'lucide-react';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
+import { useDownload } from './DownloadProvider';
 
 /**
- * A download link for a finished file. `onDownload` runs just after the
- * download starts, which is when a tool asks for a rating.
+ * Downloads a finished file through the download popup: "getting your
+ * document ready", then a green tick and the link. `tool` is the registry id
+ * the rating and download count are recorded under.
  */
 export function DownloadButton({
   url,
   name,
   label,
-  onDownload,
+  tool,
   block,
   className,
   variant,
@@ -20,23 +22,22 @@ export function DownloadButton({
   url: string;
   name: string;
   label?: ReactNode;
-  onDownload?: () => void;
+  tool: string;
   block?: boolean;
   className?: string;
   variant?: 'primary' | 'secondary';
 }) {
+  const { download } = useDownload();
   return (
-    <ButtonLink
+    <Button
       variant={variant}
-      href={url}
-      download={name}
       block={block}
       className={className}
       icon={<Download className="h-4 w-4" aria-hidden />}
-      onClick={() => onDownload && window.setTimeout(onDownload, 600)}
+      onClick={() => void download({ tool, prepare: () => ({ url, name }) }).catch(() => undefined)}
     >
       {label ?? `Download ${name}`}
-    </ButtonLink>
+    </Button>
   );
 }
 
@@ -45,14 +46,15 @@ export function ResultCard({
   title,
   children,
   download,
-  onDownload,
+  tool,
   actions,
 }: {
   title: string;
   /** Summary of what was produced: sizes, page counts, notes. */
   children?: ReactNode;
   download?: { url: string; name: string; label?: ReactNode };
-  onDownload?: () => void;
+  /** The tool's registry id, for the rating and download count. */
+  tool: string;
   /** Extra buttons beside the download (start over, copy text…). */
   actions?: ReactNode;
 }) {
@@ -65,7 +67,7 @@ export function ResultCard({
       {children && <div className="text-green-700">{children}</div>}
       {(download || actions) && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {download && <DownloadButton {...download} onDownload={onDownload} />}
+          {download && <DownloadButton {...download} tool={tool} />}
           {actions}
         </div>
       )}

@@ -4,8 +4,8 @@ import { useState, type ChangeEvent } from 'react';
 import { ErrorBanner } from '@/components/tool/ToolStatus';
 import { CV_TEMPLATE_META, getCVPhotoPlacementLabel, type CVTemplateId, type CVVariant } from '@/features/cv/shared/cv-document';
 import { PROFESSIONAL_TEMPLATE_META, type ProfessionalTemplateId } from '@/features/cv/shared/cv-templates';
-import { filenameFromDisposition, saveBlob } from '@/lib/download';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
+import { filenameFromDisposition } from '@/lib/download';
+import { useDownload } from '@/components/tool/DownloadProvider';
 import { canGenerate, generatePayload, initialDraft, type CvDraft } from '../logic/draft';
 import { compressPassportPhoto } from '../logic/photo';
 import { CVPreviewCard, HtmlTemplatePreview } from './CvPreview';
@@ -39,7 +39,7 @@ export function CvBuilder() {
   const [professional, setProfessional] = useState<{ id: ProfessionalTemplateId; html: string } | null>(null);
   const [format, setFormat] = useState<ExportFormat>('pdf');
   const [exporting, setExporting] = useState(false);
-  const { promptReview, reviewModal } = useReviewPrompt();
+  const { download: offerDownload } = useDownload();
 
   const content = selected?.content ?? variants[0]?.content ?? '';
   const passportPhoto = photoEnabled ? photo || undefined : undefined;
@@ -143,7 +143,7 @@ export function CvBuilder() {
       body: JSON.stringify({ content, templateId: templateForExport, format: exportFormat, passportPhoto, fileBaseName }),
     });
     if (!response.ok) throw new Error(await readError(response, 'Export failed'));
-    saveBlob(await response.blob(), filenameFromDisposition(response.headers.get('Content-Disposition'), `${fileBaseName}.${exportFormat}`));
+    return { blob: await response.blob(), name: filenameFromDisposition(response.headers.get('Content-Disposition'), `${fileBaseName}.${exportFormat}`) };
   }
 
   async function download() {
@@ -152,17 +152,18 @@ export function CvBuilder() {
     try {
       const name = draft.personal.name || 'CV';
       if (templateType === 'professional' && professional) {
-        if (format === 'pdf') {
-          const { printHtml } = await import('../logic/print-html');
-          await printHtml(professional.html);
-        } else {
-          // Word can't hold the AI layout, so the content goes into the standard template.
-          await exportStandard('docx', 'executive', `${name}_${professional.id}`);
-        }
-        window.setTimeout(() => promptReview(`cv-builder-professional-${format}`), 600);
+        await offerDownload({
+          tool: 'cv-builder',
+          prepare: async () => {
+            const base = `${name}_${professional.id}`;
+            if (format === 'docx') return exportStandard(format, 'executive', base);
+            const { templateToPdf } = await import('@/lib/pdf/pages-to-pdf');
+            const bytes = await templateToPdf(professional.html, name);
+            return { blob: new Blob([bytes as BlobPart], { type: 'application/pdf' }), name: `${base}.pdf` };
+          },
+        });
       } else if (selected) {
-        await exportStandard(format, templateId, `${name}_${selected.title}_${CV_TEMPLATE_META[templateId].label}`);
-        window.setTimeout(() => promptReview(`cv-builder-${format}`), 600);
+        await offerDownload({ tool: 'cv-builder', prepare: () => exportStandard(format, templateId, `${name}_${selected.title}_${CV_TEMPLATE_META[templateId].label}`) });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Export failed');
@@ -177,13 +178,21 @@ export function CvBuilder() {
       return (
         <PreviewStep
           badge="Professional"
+          onPrint={async () => {
+            try {
+              const { printHtml } = await import('../logic/print-html');
+              await printHtml(professional.html);
+            } catch {
+              setError('Could not open the print dialog. Try downloading a file instead.');
+            }
+          }}
           title={meta.label}
           blurb={meta.blurb}
           frameLabel={`${draft.personal.name} — ${meta.label} preview`}
           preview={<HtmlTemplatePreview htmlTemplate={professional.html} />}
           format={format}
           onFormat={setFormat}
-          formatHint={format === 'pdf' ? 'Print the professional template as PDF.' : 'Export the CV content as a DOCX document.'}
+          formatHint={format === 'pdf' ? 'Download the design shown above as a PDF.' : 'Word downloads use the Executive layout.'}
           exporting={exporting}
           onDownload={download}
           onBack={() => setStep(2)}
@@ -265,7 +274,6 @@ export function CvBuilder() {
           <ErrorBanner message={error} onDismiss={() => setError('')} />
         </div>
       )}
-      {reviewModal}
     </>
   );
 }

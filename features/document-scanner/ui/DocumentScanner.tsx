@@ -11,7 +11,6 @@ import { OptionGroup } from '@/components/ui/OptionGroup';
 import { canvasToBlob } from '@/lib/canvas/encode';
 import { formatBytes } from '@/lib/format';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import type { EnhanceMode, Point } from '../logic/pipeline';
 
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -44,7 +43,6 @@ export function DocumentScanner() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragIndex = useRef<number>(-1);
   const { result, setResultFromBlob, clear: clearResult } = useDownloadResult();
-  const { promptReview, reviewModal } = useReviewPrompt();
 
   // Draw the source image with the corner overlay.
   useEffect(() => {
@@ -268,7 +266,7 @@ export function DocumentScanner() {
       <ErrorBanner message={error} onDismiss={() => setError('')} />
 
       {result && (
-        <ResultCard title="Scanned PDF ready." download={result} onDownload={() => promptReview('document-scanner')}>
+        <ResultCard title="Scanned PDF ready." download={result} tool="document-scanner">
           <p>
             {pages.length} page{pages.length === 1 ? '' : 's'}
             {result.sizeBytes ? ` — ${formatBytes(result.sizeBytes)}` : ''}.
@@ -283,7 +281,6 @@ export function DocumentScanner() {
           {`Make ${pages.length}-page PDF`}
         </Button>
       )}
-      {reviewModal}
     </div>
   );
 }

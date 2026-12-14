@@ -145,7 +145,7 @@ export function PreviewPanel({
   result,
   resultUrl,
   onReset,
-  onDownload,
+  tool,
   downloadLabel = 'Download',
 }: {
   picked: PickedImage | null;
@@ -153,7 +153,8 @@ export function PreviewPanel({
   resultUrl: string | null;
   onReset?: () => void;
   /** Runs after the download starts — used to ask for a rating then, not over the button. */
-  onDownload?: () => void;
+  /** Registry id, for the rating and download count. */
+  tool: string;
   downloadLabel?: string;
 }) {
   const tone = useTone();
@@ -215,7 +216,7 @@ export function PreviewPanel({
             </p>
           )}
           <div className="flex gap-2">
-            <DownloadButton url={resultUrl} name={result.name} label={downloadLabel} onDownload={onDownload} className="flex-1" />
+            <DownloadButton url={resultUrl} name={result.name} label={downloadLabel} tool={tool} className="flex-1" />
             {onReset && (
               <Button variant="secondary" onClick={onReset} icon={<RotateCcw className="h-4 w-4" aria-hidden />}>
                 <span className="sr-only sm:not-sr-only">New image</span>

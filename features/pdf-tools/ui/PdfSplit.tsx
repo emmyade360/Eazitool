@@ -10,7 +10,6 @@ import { TextField } from '@/components/ui/Field';
 import { useTone } from '@/components/ui/ToneProvider';
 import { baseName } from '@/lib/format';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 
 export function PdfSplit() {
   const [file, setFile] = useState<File | null>(null);
@@ -20,7 +19,6 @@ export function PdfSplit() {
   const [error, setError] = useState('');
   const [extractedCount, setExtractedCount] = useState(0);
   const { result, setResultFromBlob, clear: clearResult } = useDownloadResult();
-  const { promptReview, reviewModal } = useReviewPrompt();
   const tone = useTone();
 
   async function handleFile(picked: File) {
@@ -88,7 +86,7 @@ export function PdfSplit() {
       <ErrorBanner message={error} onDismiss={() => setError('')} />
 
       {result && (
-        <ResultCard title="Pages extracted." download={result} onDownload={() => promptReview('pdf-split')}>
+        <ResultCard title="Pages extracted." download={result} tool="pdf-split">
           <p>
             {extractedCount} page{extractedCount === 1 ? '' : 's'} saved to a new PDF.
           </p>
@@ -100,7 +98,6 @@ export function PdfSplit() {
       <Button size="lg" block onClick={split} disabled={!file || !pageCount || !ranges.trim()} loading={loading} loadingText="Splitting...">
         Extract pages
       </Button>
-      {reviewModal}
     </div>
   );
 }

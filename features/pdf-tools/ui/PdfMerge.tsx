@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { formatBytes } from '@/lib/format';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 
 const MAX_FILES = 20;
 
@@ -34,7 +33,6 @@ export function PdfMerge() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { result, setResultFromBlob, clear: clearResult } = useDownloadResult();
-  const { promptReview, reviewModal } = useReviewPrompt();
 
   function addFiles(picked: File[]) {
     setError('');
@@ -118,7 +116,7 @@ export function PdfMerge() {
       <ErrorBanner message={error} onDismiss={() => setError('')} />
 
       {result && (
-        <ResultCard title="Merged PDF ready." download={result} onDownload={() => promptReview('pdf-merge')}>
+        <ResultCard title="Merged PDF ready." download={result} tool="pdf-merge">
           <p>
             {files.length} files combined{result.sizeBytes ? ` — ${formatBytes(result.sizeBytes)}` : ''}.
           </p>
@@ -130,7 +128,6 @@ export function PdfMerge() {
       <Button size="lg" block onClick={merge} disabled={files.length < 2} loading={loading} loadingText="Merging...">
         {`Merge ${files.length || ''} PDFs`}
       </Button>
-      {reviewModal}
     </div>
   );
 }

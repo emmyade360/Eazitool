@@ -1,155 +1,54 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { installFakeUpstash, type FakeUpstash } from '@/test/fake-upstash';
-import {
-  MAX_STORED_REVIEWS,
-  feedbackBackend,
-  getFeedbackStore,
-  recordReview,
-  recordVisitorVisit,
-} from './feedback-store';
-import type { VisitorIdentity } from './visitor-tracking';
+import { installFakeUpstash } from '@/test/fake-upstash';
+import { MAX_STORED_REVIEWS, recentReviews, recordReview } from './feedback-store';
+import { recordUsage, usageSummary } from './usage-store';
 
-const visitor = (id: string, extra: Partial<VisitorIdentity> = {}): VisitorIdentity => ({
-  id,
-  isNew: false,
-  ipHash: `hash-${id}`,
-  userAgent: 'TestAgent/1.0',
-  ...extra,
+const review = { documentType: 'pdf-editor', rating: 5, comment: 'Very helpful', userEmail: null };
+let dir: string;
+
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'eazitool-feedback-'));
+  vi.stubEnv('EAZITOOL_DATA_DIR', dir);
+  vi.stubEnv('UPSTASH_REDIS_REST_URL', '');
+  vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', '');
 });
-
-const review = (visitorId: string, rating = 5) => ({
-  documentType: 'pdf-merge',
-  rating,
-  comment: 'Great',
-  userEmail: null,
-  visitor: visitor(visitorId),
-});
-
-afterEach(() => {
+afterEach(async () => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  await rm(dir, { recursive: true, force: true });
 });
 
-describe('feedback store — Redis backend', () => {
-  let redis: FakeUpstash;
-
-  beforeEach(() => {
-    redis = installFakeUpstash();
-  });
-
-  it('selects Redis when Upstash is configured', () => {
-    expect(feedbackBackend()).toBe('redis');
-  });
-
-  it('counts visits and tracks first/last seen and last path', async () => {
-    const first = await recordVisitorVisit(visitor('v1'), '/tools/pdf-merge');
-    expect(first.visitCount).toBe(1);
-    expect(first.lastPath).toBe('/tools/pdf-merge');
-
-    const second = await recordVisitorVisit(visitor('v1'), '/tools/pdf-split');
-    expect(second.visitCount).toBe(2);
-    expect(second.lastPath).toBe('/tools/pdf-split');
-    expect(second.firstSeenAt).toBe(first.firstSeenAt);
-    expect(second.ipHash).toBe('hash-v1');
-  });
-
-  it('does one Redis round trip per visit', async () => {
-    await recordVisitorVisit(visitor('v1'), '/');
-    expect(redis.fetch).toHaveBeenCalledTimes(1);
-  });
-
-  it('sets an inactivity expiry on visitor records', async () => {
-    await recordVisitorVisit(visitor('v1'), '/');
-    expect(redis.expiries.get('eazitool:fb:visitor:v1')).toBeGreaterThan(Date.now());
-  });
-
-  it('stores reviews newest first and returns them with their visitors', async () => {
-    await recordVisitorVisit(visitor('v1'), '/tools');
-    await recordReview(review('v1', 4));
-    await recordReview(review('v2', 2));
-
-    const store = await getFeedbackStore();
-    expect(store.reviews.map((r) => r.rating)).toEqual([2, 4]);
-    expect(store.reviews[0].visitorId).toBe('v2');
-
-    const byId = new Map(store.visitors.map((v) => [v.id, v]));
-    // A review alone creates the visitor without counting a page visit.
-    expect(byId.get('v2')?.visitCount).toBe(0);
-    expect(byId.get('v1')?.visitCount).toBe(1);
-  });
-
-  it('does not reset the visit count when a visitor leaves a review', async () => {
-    await recordVisitorVisit(visitor('v1'), '/a');
-    await recordVisitorVisit(visitor('v1'), '/b');
-    await recordReview(review('v1'));
-    const store = await getFeedbackStore();
-    expect(store.visitors.find((v) => v.id === 'v1')?.visitCount).toBe(2);
-  });
-
-  it('stores a null user agent as null', async () => {
-    await recordVisitorVisit(visitor('v9', { userAgent: null }), '/');
-    const store = await getFeedbackStore();
-    expect(store.visitors[0].userAgent).toBeNull();
-  });
-
-  it('caps the review list', async () => {
-    const pushes = Array.from({ length: MAX_STORED_REVIEWS + 3 }, (_, i) =>
-      JSON.stringify({ id: `r${i}`, rating: 5, visitorId: 'v', documentType: 'x', comment: null, userEmail: null, createdAt: '' }),
-    );
-    redis.lists.set('eazitool:fb:reviews', pushes);
-    await recordReview(review('v1'));
-    expect(redis.lists.get('eazitool:fb:reviews')).toHaveLength(MAX_STORED_REVIEWS);
-  });
-
-  it('skips malformed review entries instead of failing the inbox', async () => {
-    await recordReview(review('v1'));
-    redis.lists.get('eazitool:fb:reviews')!.push('not json');
-    const store = await getFeedbackStore();
-    expect(store.reviews).toHaveLength(1);
-  });
-
-  it('surfaces a Redis outage as an error', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 503 })));
-    await expect(recordVisitorVisit(visitor('v1'), '/')).rejects.toThrow(/503/);
-  });
+it('retains legacy feedback when writing a new review', async () => {
+  const legacy = { ...review, rating: 3, visitorId: 'old', id: 'first', createdAt: '2024-01-01' };
+  await writeFile(join(dir, 'feedback.json'), JSON.stringify({ version: 1, reviews: [legacy], visitors: [] }));
+  const next = await recordReview(review);
+  expect(next).not.toHaveProperty('visitorId');
+  expect((await recentReviews()).map((r) => r.rating)).toEqual([5, 3]);
 });
 
-describe('feedback store — JSON file backend', () => {
-  let dir: string;
+it('caps Redis storage and skips malformed entries', async () => {
+  const redis = installFakeUpstash();
+  redis.lists.set('eazitool:fb:reviews', Array(MAX_STORED_REVIEWS).fill('malformed'));
+  await recordReview(review);
+  expect(redis.lists.get('eazitool:fb:reviews')).toHaveLength(MAX_STORED_REVIEWS);
+  expect(await recentReviews()).toHaveLength(1);
+});
 
-  beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'eazitool-feedback-'));
-    vi.stubEnv('UPSTASH_REDIS_REST_URL', '');
-    vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', '');
-    vi.stubEnv('EAZITOOL_DATA_DIR', dir);
-  });
-
-  afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
-  });
-
-  it('selects the file backend without Upstash', () => {
-    expect(feedbackBackend()).toBe('file');
-  });
-
-  it('persists visits and reviews to feedback.json', async () => {
-    await recordVisitorVisit(visitor('v1'), '/tools');
-    await recordReview(review('v1', 3));
-
-    const onDisk = JSON.parse(await readFile(join(dir, 'feedback.json'), 'utf8'));
-    expect(onDisk.reviews).toHaveLength(1);
-    expect(onDisk.visitors[0].visitCount).toBe(1);
-
-    const store = await getFeedbackStore();
-    expect(store.reviews[0].rating).toBe(3);
-  });
-
-  it('serializes concurrent writes without losing any', async () => {
-    await Promise.all(Array.from({ length: 20 }, (_, i) => recordVisitorVisit(visitor('v1'), `/p${i}`)));
-    const store = await getFeedbackStore();
-    expect(store.visitors[0].visitCount).toBe(20);
+describe.each(['file', 'redis'])('daily usage with %s storage', (backend) => {
+  it('counts concurrent events across Lagos midnight and excludes days outside the week', async () => {
+    if (backend === 'redis') installFakeUpstash();
+    const now = Date.parse('2026-12-14T23:00:00Z');
+    await recordUsage({ type: 'download', tool: 'pdf-editor' }, now - 7 * 86400000);
+    await recordUsage({ type: 'view', firstToday: true }, now - 1);
+    await Promise.all([
+      recordUsage({ type: 'view', firstToday: true }, now),
+      recordUsage({ type: 'view', firstToday: false }, now),
+      recordUsage({ type: 'download', tool: 'pdf-editor' }, now),
+      recordUsage({ type: 'download', tool: 'pdf-editor' }, now),
+    ]);
+    expect(await usageSummary(now)).toEqual({ visitorsToday: 1, views: 3, downloads: 2, topTools: [['pdf-editor', 2]] });
   });
 });

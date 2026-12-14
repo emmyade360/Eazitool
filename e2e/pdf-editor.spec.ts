@@ -1,3 +1,4 @@
+import { collectDownload } from './fixtures/download';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument, PDFName, StandardFonts } from '@cantoo/pdf-lib';
@@ -36,9 +37,7 @@ async function waitForPagesRendered(page: Page) {
 }
 
 async function downloadEdited(page: Page) {
-  const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download' }).click();
-  const download = await downloadPromise;
+  const download = await collectDownload(page, () => page.getByRole('button', { name: 'Download' }).click());
   return { name: download.suggestedFilename(), data: new Uint8Array(await readFile((await download.path())!)) };
 }
 
@@ -264,4 +263,24 @@ test('asks before leaving through a site link with unsaved edits', async ({ page
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('complementary', { name: 'Tool sections' }).getByRole('link', { name: 'Remote jobs' }).click();
   await expect(page).toHaveURL(/\/jobs\/remote$/);
+});
+
+test('closing the ready popup keeps edits unsaved and never asks for a review', async ({ page }) => {
+  await openInEditor(page, await sourcePdf());
+  await waitForPagesRendered(page);
+  await page.getByRole('button', { name: 'Rotate page 1 right' }).click();
+  const prepare = page.getByRole('button', { name: 'Download', exact: true });
+  await prepare.click();
+  await expect(page.getByRole('dialog', { name: 'Getting your document ready' })).toBeVisible();
+  const ready = page.getByRole('dialog', { name: 'Your document is ready' });
+  await ready.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog', { name: 'Help us improve' })).toBeHidden();
+
+  const leave = page.waitForEvent('dialog');
+  const navigation = page.getByRole('complementary', { name: 'Tool sections' }).getByRole('link', { name: 'Remote jobs' }).click();
+  await (await leave).dismiss();
+  await navigation;
+  const saved = await collectDownload(page, () => prepare.click());
+  expect(await saved.failure()).toBeNull();
+  await expect(page.getByRole('dialog', { name: 'Help us improve' })).toBeVisible();
 });

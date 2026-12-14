@@ -1,3 +1,4 @@
+import { collectDownload } from './fixtures/download';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp, { type Sharp } from 'sharp';
@@ -23,9 +24,7 @@ async function upload(page: Page, name: string, mimeType: string, buffer: Buffer
 }
 
 async function downloadResult(page: Page) {
-  const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('link', { name: /^Download/ }).click();
-  const download = await downloadPromise;
+  const download = await collectDownload(page, () => page.getByRole('button', { name: /^Download/ }).click());
   return { download, data: await readFile((await download.path())!) };
 }
 
@@ -138,5 +137,5 @@ test('a file that only pretends to be a photo gets a plain message instead of ha
   await page.getByLabel('Height (px)').fill('100');
   await page.getByRole('button', { name: 'Resize to 100 × 100' }).click();
   await expect(page.getByRole('alert').filter({ hasText: /image/i })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole('link', { name: /^Download/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Download/ })).toHaveCount(0);
 });

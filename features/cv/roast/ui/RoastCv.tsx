@@ -7,8 +7,7 @@ import { ErrorBanner, LoadingBanner } from '@/components/tool/ToolStatus';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { TextField } from '@/components/ui/Field';
-import { saveBlob } from '@/lib/download';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
+import { useDownload } from '@/components/tool/DownloadProvider';
 import { buildRoastReport, type RoastResult } from '../logic/report';
 import { ImproveCv } from './ImproveCv';
 import { RoastResults } from './RoastResults';
@@ -22,7 +21,7 @@ export function RoastCv() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<RoastResult | null>(null);
-  const { promptReview, reviewModal } = useReviewPrompt();
+  const { download: offerDownload } = useDownload();
 
   async function roast() {
     if (!file) return;
@@ -48,8 +47,13 @@ export function RoastCv() {
 
   function downloadReport() {
     if (!result) return;
-    saveBlob(new Blob([buildRoastReport(result)], { type: 'text/plain;charset=utf-8' }), 'cv-roast-report.txt');
-    window.setTimeout(() => promptReview('roast-cv'), 600);
+    void offerDownload({
+      tool: 'roast-cv',
+      prepare: () => ({
+        blob: new Blob([buildRoastReport(result)], { type: 'text/plain;charset=utf-8' }),
+        name: 'cv-roast-report.txt',
+      }),
+    }).catch(() => setError('Could not prepare the report. Try again.'));
   }
 
   return (
@@ -98,7 +102,6 @@ export function RoastCv() {
           improve={<ImproveCv key={result.text.length} result={result} targetRole={targetRole} />}
         />
       )}
-      {reviewModal}
     </div>
   );
 }

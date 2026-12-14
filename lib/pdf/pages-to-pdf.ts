@@ -106,8 +106,8 @@ function capturePage(page: HTMLElement, fonts: Map<string, { choice: FontChoice;
   }
 
   // Text, word by word, so justified lines and font differences can't drift.
-  const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
+  const walker = page.ownerDocument.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+  const range = page.ownerDocument.createRange();
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
     const parent = node.parentElement;
     if (!parent || !node.data.trim()) continue;
@@ -182,7 +182,6 @@ async function fallbackFont(choice: FontChoice, fetchImpl: typeof fetch): Promis
 
 /** Builds a PDF from the editor's rendered pages (`.layout-page`). */
 export async function pagesToPdf(root: HTMLElement, options: PdfExportOptions = {}): Promise<Uint8Array> {
-  const fetchImpl = options.fetchImpl ?? fetch.bind(window);
   const pages = Array.from(root.querySelectorAll<HTMLElement>('.layout-page'));
   if (pages.length === 0) throw new Error('No pages to export.');
 
@@ -200,12 +199,67 @@ export async function pagesToPdf(root: HTMLElement, options: PdfExportOptions = 
     if (scroller) scroller.scrollTop = scrollTop;
   }
 
+  return writePdf(captured, fonts, options);
+}
+
+/** Lay out a professional CV at print width in a script-disabled document. */
+export async function templateToPdf(html: string, title: string): Promise<Uint8Array> {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', 'allow-same-origin');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.tabIndex = -1;
+  frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;pointer-events:none';
+  const loaded = new Promise<void>((resolve) => { frame.onload = () => resolve(); });
+  frame.srcdoc = html;
+  document.body.appendChild(frame);
+  try {
+    await loaded;
+    const doc = frame.contentDocument;
+    if (!doc) throw new Error('Could not lay out the CV.');
+    await doc.fonts.ready;
+    const fonts = new Map<string, { choice: FontChoice; chars: Set<string> }>();
+    const full = capturePage(doc.documentElement, fonts);
+    if (!full.width || !full.ops.some((op) => op.kind === 'text')) throw new Error('The CV has no visible text to export.');
+    const height = full.width * 297 / 210;
+    const total = Math.max(full.height, doc.documentElement.scrollHeight * PX_TO_PT);
+    const pages: CapturedPage[] = [];
+    for (let top = 0; top < total - 1; ) {
+      let bottom = top + height;
+      // Break before a line of text that would straddle two sheets.
+      for (const op of full.ops) {
+        if (op.kind === 'text' && op.baseline > bottom && op.baseline - op.size < bottom && op.baseline - op.size > top + height / 2) {
+          bottom = op.baseline - op.size;
+        }
+      }
+      const ops: Op[] = [];
+      for (const op of full.ops) {
+        if (op.kind === 'text') {
+          if (op.baseline > top && op.baseline <= bottom) ops.push({ ...op, baseline: op.baseline - top });
+        } else if (op.kind === 'rect') {
+          const start = Math.max(top, op.y);
+          const end = Math.min(bottom, op.y + op.h);
+          if (end > start) ops.push({ ...op, y: start - top, h: end - start });
+        } else if (op.y >= top && op.y < bottom) {
+          ops.push({ ...op, y: op.y - top });
+        }
+      }
+      pages.push({ width: full.width, height, ops });
+      top = bottom;
+    }
+    return await writePdf(pages, fonts, { title });
+  } finally {
+    frame.remove();
+  }
+}
+
+async function writePdf(captured: CapturedPage[], fonts: Map<string, { choice: FontChoice; chars: Set<string> }>, options: PdfExportOptions) {
+  const fetchImpl = options.fetchImpl ?? fetch.bind(window);
   const lib: Lib = await import('@cantoo/pdf-lib');
   const pdf = await lib.PDFDocument.create();
   const { create } = await import('fontkit');
   pdf.registerFontkit({ create } as never);
   if (options.title) pdf.setTitle(options.title);
-  pdf.setCreator('Eazitool Doc Editor');
+  pdf.setCreator('Eazitool');
 
   const embedded = new Map<string, PDFFont>();
   let fontsDone = 0;

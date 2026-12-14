@@ -9,7 +9,7 @@ Live site: <https://eazitool.com>
 - **Next.js 16** (App Router) on **Vercel**, React 19, Tailwind CSS 4
 - **Tool registry**: [`lib/tools/registry.ts`](lib/tools/registry.ts) is the single source for every tool's route, category, SEO copy, FAQs, sitemap entry and navigation
 - **Processing**: most tools run in the browser (pdf-lib, pdfjs, canvas). Server routes in [`app/api`](app/api) handle image work (sharp), document conversion ([`lib/convert`](lib/convert)) and AI calls (Groq through [`lib/ai/groq.ts`](lib/ai/groq.ts))
-- **Storage**: Upstash Redis holds rate limits ([`lib/rate-limit.ts`](lib/rate-limit.ts)), reviews and visitor records ([`lib/feedback-store.ts`](lib/feedback-store.ts)), with a JSON-file fallback for local development
+- **Storage**: Upstash Redis holds rate limits ([`lib/rate-limit.ts`](lib/rate-limit.ts)), reviews and daily usage counts ([`lib/feedback-store.ts`](lib/feedback-store.ts)), with a JSON-file fallback for local development
 
 ## Project structure
 
@@ -37,7 +37,7 @@ npm run dev                  # http://localhost:3000
 The app runs without any keys. Without them:
 - AI features use rule-based fallbacks or explain that AI is unavailable.
 - Rate limits are kept in process memory.
-- Feedback is written to `data/feedback.json`.
+- Visit `/admin` for usage, job moderation and feedback. Local reviews are written to `data/feedback.json` and anonymous daily counts to `data/usage.json`.
 
 See [`.env.example`](.env.example) for every variable.
 
@@ -68,7 +68,7 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs lint, typecheck
 ## Production checklist (Vercel)
 
 - Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. The Vercel Upstash integration does this for you. Without them, rate limits don't work across instances and feedback isn't saved.
-- Set `GROQ_API_KEY`, `ADMIN_DASHBOARD_PASSWORD` and `VISITOR_IP_HASH_SECRET`.
+- Set `GROQ_API_KEY` and `ADMIN_DASHBOARD_PASSWORD`.
 - Uploads to server routes are limited by Vercel's 4.5 MB request body cap.
 
 ## Fonts

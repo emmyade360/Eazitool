@@ -10,10 +10,9 @@ import { Card } from '@/components/ui/Card';
 import { SelectField } from '@/components/ui/Field';
 import { useTone } from '@/components/ui/ToneProvider';
 import { OptionGroup } from '@/components/ui/OptionGroup';
-import { saveBlob } from '@/lib/download';
 import { baseName, formatBytes } from '@/lib/format';
 import { handOff } from '@/lib/handoff';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
+import { useDownload } from '@/components/tool/DownloadProvider';
 import { AudioReadError, FALLBACK_MAX_SECONDS, prepareAudio, type PreparedAudio } from '../logic/chunk-audio';
 import { DOC_FORMATS, MAX_AUDIO_SECONDS, MAX_FILE_MB, SPOKEN_LANGUAGES, type DocFormat, type SpokenLanguage } from '../logic/formats';
 import { blocksToText, documentTitle, parseMarkdown, type Block } from '../logic/markdown';
@@ -65,7 +64,7 @@ function transcriptMarkdown(pieces: string[], title: string): string {
 export function AudioToDocument() {
   const router = useRouter();
   const tone = useTone();
-  const { promptReview, reviewModal } = useReviewPrompt();
+  const { download: offerDownload } = useDownload();
   const [source, setSource] = useState<'record' | 'upload'>('upload');
   const [file, setFile] = useState<File | null>(null);
   const [format, setFormat] = useState<DocFormat>('notes');
@@ -190,10 +189,18 @@ export function AudioToDocument() {
   }
 
   async function downloadWord() {
-    const doc = await wordFile();
-    saveBlob(doc, doc.name);
-    setNotice(`Downloaded ${doc.name}`);
-    window.setTimeout(() => promptReview('audio-to-document'), 600);
+    try {
+      await offerDownload({
+        tool: 'audio-to-document',
+        prepare: async () => {
+          const doc = await wordFile();
+          return { blob: doc, name: doc.name };
+        },
+        onDownload: () => setNotice('Word download started'),
+      });
+    } catch {
+      setError('Could not prepare the Word file. Try again.');
+    }
   }
 
   async function editInDocEditor() {
@@ -272,8 +279,7 @@ export function AudioToDocument() {
           <p className="text-xs text-slate-500">Written by AI from the recording. Check names, figures and dates before you share it.</p>
         )}
 
-        {reviewModal}
-        <Card title="Make something else from this recording">
+          <Card title="Make something else from this recording">
           <p className="mb-3 text-sm text-slate-500">The recording is already typed, so this only takes a few seconds.</p>
           <OptionGroup
             label="Make instead"

@@ -9,7 +9,6 @@ import { Card } from '@/components/ui/Card';
 import { OptionGroup } from '@/components/ui/OptionGroup';
 import { baseName, formatBytes, sizeChange } from '@/lib/format';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import type { CompressMode } from '../logic/compress';
 
 const TARGETS = [
@@ -42,7 +41,6 @@ export function PdfCompress() {
   const [error, setError] = useState('');
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const { result, setResultFromBlob, clear: clearResult } = useDownloadResult();
-  const { promptReview, reviewModal } = useReviewPrompt();
 
   async function handleFile(picked: File) {
     setFile(picked);
@@ -146,7 +144,7 @@ export function PdfCompress() {
       <ErrorBanner message={error} onDismiss={() => setError('')} />
 
       {outcome && result && (
-        <ResultCard title="Compressed PDF ready." download={result} onDownload={() => promptReview('pdf-compress')}>
+        <ResultCard title="Compressed PDF ready." download={result} tool="pdf-compress">
           <p>
             {formatBytes(outcome.before)} → <strong>{formatBytes(outcome.after)}</strong> ({sizeChange(outcome.before, outcome.after)}) ·{' '}
             {outcome.textPreserved ? 'text still selectable' : 'pages converted to images'}
@@ -160,7 +158,6 @@ export function PdfCompress() {
       <Button size="lg" block onClick={compress} disabled={!file || hasText === null || rasterizeBlocked} loading={loading} loadingText="Compressing...">
         Compress PDF
       </Button>
-      {reviewModal}
     </div>
   );
 }

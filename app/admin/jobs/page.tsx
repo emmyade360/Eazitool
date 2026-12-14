@@ -1,7 +1,5 @@
 import Link from 'next/link';
-import { cookies } from 'next/headers';
-import { ADMIN_SESSION_COOKIE, hasAdminSession } from '@/lib/admin-auth';
-import { AdminLoginForm } from '@/features/admin/ui/AdminLoginForm';
+import { adminSignedIn, AdminSignIn } from '@/features/admin/ui/AdminAccess';
 import { AdminNav } from '@/features/admin/ui/AdminNav';
 import {
   POSTED_JOB_TYPE_LABEL,
@@ -17,12 +15,12 @@ import { listForReview } from '@/features/jobs/server/posted-store';
 import { JobDescription, formatDay } from '@/features/jobs/ui/PostedJob';
 import { cn } from '@/lib/utils';
 
-export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Job review' };
 
 const VIEWS = [
   { key: 'pending', label: 'Waiting for review' },
   { key: 'approved', label: 'Live' },
-  { key: 'ended', label: 'Rejected & closed' },
+  { key: 'ended', label: 'Ended' },
 ] as const;
 type View = (typeof VIEWS)[number]['key'];
 
@@ -47,19 +45,7 @@ function when(iso: string) {
 }
 
 export default async function AdminJobsPage({ searchParams }: PageProps<'/admin/jobs'>) {
-  const isAdmin = hasAdminSession((await cookies()).get(ADMIN_SESSION_COOKIE)?.value);
-  if (!isAdmin) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600">Eazitool admin</p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">Job review</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-600">Sign in to approve or reject jobs that employers have posted.</p>
-          <AdminLoginForm submitLabel="Review jobs" />
-        </section>
-      </div>
-    );
-  }
+  if (!(await adminSignedIn())) return <AdminSignIn />;
 
   const raw = (await searchParams).view;
   const view: View = VIEWS.some((v) => v.key === raw) ? (raw as View) : 'pending';
@@ -70,21 +56,20 @@ export default async function AdminJobsPage({ searchParams }: PageProps<'/admin/
     const [shown, pending] = await Promise.all([listForReview(view), view === 'pending' ? null : listForReview('pending')]);
     jobs = shown;
     pendingCount = (pending ?? shown).length;
-  } catch (error) {
+  } catch {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm leading-6 text-amber-800">
-          Could not load jobs: {error instanceof Error ? error.message : 'unknown storage error'}
-        </div>
-      </div>
+      <>
+        <AdminNav current="jobs" />
+        <h1 className="text-3xl font-bold">Job review</h1>
+        <p role="status" className="mt-4 text-sm">Could not load jobs.</p>
+      </>
     );
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <div>
       <AdminNav current="jobs" badges={{ jobs: pendingCount }} />
       <div className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600">Eazitool admin</p>
         <h1 className="mt-2 text-3xl font-bold text-slate-900">Job review</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
           Jobs stay hidden until you approve them. Turn down anything that asks applicants to pay, hides the employer, promises unrealistic pay, or

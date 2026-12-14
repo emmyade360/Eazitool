@@ -8,9 +8,9 @@ import { ErrorBanner } from '@/components/tool/ToolStatus';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { OptionGroup } from '@/components/ui/OptionGroup';
-import { filenameFromDisposition, saveBlob } from '@/lib/download';
+import { filenameFromDisposition } from '@/lib/download';
 import { handOff } from '@/lib/handoff';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
+import { useDownload } from '@/components/tool/DownloadProvider';
 import { DEFAULT_TARGET, DOC_ACCEPT, DOC_FORMATS, DOC_LABELS, detectDocFormat, isDocFormat, type DocFormat } from '../logic/formats';
 
 const DEFAULT_MAX_UPLOAD_MB = 4;
@@ -48,7 +48,7 @@ export function DocumentConverter() {
   const [converted, setConverted] = useState<File | null>(null);
   const router = useRouter();
   const [scanned, setScanned] = useState(false);
-  const { promptReview, reviewModal } = useReviewPrompt();
+  const { download: offerDownload } = useDownload();
 
   function chooseFrom(format: DocFormat) {
     setFrom(format);
@@ -85,20 +85,23 @@ export function DocumentConverter() {
     setDone(false);
     setScanned(false);
     try {
-      const form = new FormData();
-      form.append('file', file);
-      form.append('from', from);
-      form.append('to', to);
-      const res = await fetch('/api/convert/document', { method: 'POST', body: form });
-      if (!res.ok) throw new Error(await errorMessage(res));
-      const blob = await res.blob();
-      const name = filenameFromDisposition(res.headers.get('Content-Disposition'), `converted.${to}`);
-      saveBlob(blob, name);
-      setConverted(to === 'docx' ? new File([blob], name, { type: blob.type }) : null);
-      setScanned(res.headers.get('X-Conversion-Mode') === 'scanned');
-      setDone(true);
-      // The file is already downloading, so this is "after download".
-      window.setTimeout(() => promptReview(`document-converter-${to}`), 600);
+      await offerDownload({
+        tool: 'document-converter',
+        prepare: async () => {
+          const form = new FormData();
+          form.append('file', file);
+          form.append('from', from);
+          form.append('to', to);
+          const res = await fetch('/api/convert/document', { method: 'POST', body: form });
+          if (!res.ok) throw new Error(await errorMessage(res));
+          const blob = await res.blob();
+          const name = filenameFromDisposition(res.headers.get('Content-Disposition'), `converted.${to}`);
+          setConverted(to === 'docx' ? new File([blob], name, { type: blob.type }) : null);
+          setScanned(res.headers.get('X-Conversion-Mode') === 'scanned');
+          setDone(true);
+          return { blob, name };
+        },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
@@ -137,7 +140,7 @@ export function DocumentConverter() {
       <ErrorBanner message={error} onDismiss={() => setError('')} />
       {done && (
         <div role="status" className="rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700">
-          Your converted document is downloading.
+          Your converted document is ready.
           {converted && (
             <Button
               variant="secondary"
@@ -171,7 +174,6 @@ export function DocumentConverter() {
       >
         {`Convert file to ${DOC_LABELS[to]}`}
       </Button>
-      {reviewModal}
     </div>
   );
 }

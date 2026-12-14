@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { baseName } from '@/lib/format';
 import { useDownloadResult } from '@/lib/hooks/use-download-result';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
 import type { LockState } from '../logic/unlock';
 
 const HINT =
@@ -31,7 +30,6 @@ export function PdfUnlock() {
   const [pages, setPages] = useState(0);
   const passwordRef = useRef<HTMLInputElement>(null);
   const { result, setResultFromBlob, clear } = useDownloadResult();
-  const { promptReview, reviewModal } = useReviewPrompt();
 
   async function pick(next: File) {
     setFile(next);
@@ -173,7 +171,7 @@ export function PdfUnlock() {
         <ResultCard
           title="Password removed. This copy opens without a password."
           download={result}
-          onDownload={() => promptReview('pdf-unlock')}
+          tool="pdf-unlock"
           actions={
             <Link href="/tools/pdf-compress" className="text-sm font-semibold text-green-800 underline underline-offset-2">
               Too big for the portal? Compress it
@@ -186,7 +184,6 @@ export function PdfUnlock() {
           <p className="mt-1 text-xs">Anyone with this copy can open it, so share it only where it’s needed.</p>
         </ResultCard>
       )}
-      {reviewModal}
     </div>
   );
 }

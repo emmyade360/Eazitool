@@ -242,8 +242,13 @@ export async function listLiveJobs(now = Date.now()): Promise<PublicPostedJob[]>
 }
 
 /** For the admin: every job in a group, newest first (pending: oldest first). */
-export async function listForReview(group: Group): Promise<PostedJob[]> {
-  const jobs = await guarded(() => backend().list(group));
+export async function listForReview(group: Group, now = Date.now()): Promise<PostedJob[]> {
+  const jobs = await guarded(async () => {
+    const store = backend();
+    if (group === 'pending') return store.list(group);
+    const [approved, ended] = await Promise.all([store.list('approved'), group === 'ended' ? store.list('ended') : []]);
+    return [...ended, ...approved.filter((job) => isExpired(job, now) === (group === 'ended'))];
+  });
   return group === 'pending'
     ? jobs.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     : jobs.sort((a, b) => (b.reviewedAt ?? b.createdAt).localeCompare(a.reviewedAt ?? a.createdAt));

@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { CircleCheck, LockKeyhole } from 'lucide-react';
 import { ErrorBanner } from '@/components/tool/ToolStatus';
-import { saveBlob } from '@/lib/download';
-import { useReviewPrompt } from '@/lib/hooks/use-review-prompt';
+import { useDownload } from '@/components/tool/DownloadProvider';
 import { clamp } from '../logic/geometry';
 import { imageFileToAsset } from '../logic/image-asset';
 import type { OpenedPdf } from '../logic/pdfjs';
@@ -89,7 +88,7 @@ export function Workspace({
   const idCounter = useRef(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
-  const { promptReview, reviewModal } = useReviewPrompt();
+  const { download: offerDownload } = useDownload();
 
   const fitZoom = useCallback(() => {
     const el = scrollRef.current;
@@ -223,19 +222,23 @@ export function Workspace({
     setError('');
     setNotice('');
     try {
-      const out = await buildEditedPdf({
-        bytes,
-        password,
-        doc,
-        assets: assets.current,
-        loadFont: fetchFont,
-        flattenForms: flatten,
-      });
       const name = `${fileName.replace(/\.pdf$/i, '') || 'document'}-edited.pdf`;
-      saveBlob(new Blob([out as BlobPart], { type: 'application/pdf' }), name);
-      dispatch({ type: 'mark-saved' });
-      setNotice(`Downloaded ${name}`);
-      promptReview('pdf-editor');
+      await offerDownload({
+        tool: 'pdf-editor',
+        onDownload: () => dispatch({ type: 'mark-saved' }),
+        prepare: async () => {
+          const out = await buildEditedPdf({
+            bytes,
+            password,
+            doc,
+            assets: assets.current,
+            loadFont: fetchFont,
+            flattenForms: flatten,
+          });
+          return { blob: new Blob([out as BlobPart], { type: 'application/pdf' }), name };
+        },
+      });
+      setNotice(`${name} is ready to download`);
     } catch (err) {
       console.error('pdf-editor save failed', err);
       setError(
@@ -246,11 +249,12 @@ export function Workspace({
     } finally {
       setSaving(false);
     }
-  }, [bytes, password, doc, flatten, fileName, promptReview]);
+  }, [bytes, password, doc, flatten, fileName, offerDownload]);
 
   // Keyboard shortcuts. Typing in a field only ever gets Escape.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (document.querySelector('dialog[open]')) return;
       const target = event.target as HTMLElement | null;
       const typing = !!target?.closest('input, textarea, select, [contenteditable="true"]');
       const mod = event.ctrlKey || event.metaKey;
@@ -431,7 +435,6 @@ export function Workspace({
         onClose={() => setSignOpen(false)}
         onUse={(blob) => placeImage(blob, 'signature')}
       />
-      {reviewModal}
     </EditorContext.Provider>
   );
 }
