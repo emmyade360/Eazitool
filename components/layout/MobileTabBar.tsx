@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { House, Menu } from 'lucide-react';
+import { Globe2, Menu } from 'lucide-react';
+import { isJobsPath } from '@/lib/jobs/nav';
 import { ToolIcon } from '@/components/icons';
 import { getSortedCategories } from '@/lib/tools/registry';
 import type { ToolCategoryId } from '@/lib/tools/types';
@@ -35,10 +36,6 @@ export function MobileTabBar({
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="flex">
-        <Link href="/" className={tabClass(pathname === '/')} aria-current={pathname === '/' ? 'page' : undefined}>
-          <House className="h-5 w-5" aria-hidden />
-          Home
-        </Link>
         {TAB_CATEGORIES.map((category) => {
           const active = openSheet === category.id || (openSheet === null && activeCategory === category.id);
           return (
@@ -55,6 +52,10 @@ export function MobileTabBar({
             </button>
           );
         })}
+        <Link href="/jobs/remote" className={tabClass(openSheet === null && isJobsPath(pathname))} aria-current={isJobsPath(pathname) ? 'page' : undefined}>
+          <Globe2 className="h-5 w-5" aria-hidden />
+          Jobs
+        </Link>
         <button
           type="button"
           onClick={onOpenMore}

@@ -7,7 +7,7 @@ test.describe('desktop sidebar', () => {
     await page.goto('/');
     const sidebar = page.getByRole('complementary', { name: 'Tool sections' });
     const sections = sidebar.locator('button[data-category]');
-    await expect(sections).toHaveText([/PDF & Documents/, /Image Tools/, /CV & Jobs/]);
+    await expect(sections).toHaveText([/PDF & Documents/, /Image Tools/, /CV Tools/]);
     for (const gone of ['Career & Student Tools', 'Legal & Official Documents', 'Business Documents', 'Guided Packs', 'Job Safety']) {
       await expect(page.getByText(gone)).toHaveCount(0);
     }
@@ -53,7 +53,7 @@ test.describe('desktop sidebar', () => {
   });
 
   test('collapses to an icon rail and remembers it after reload', async ({ page }) => {
-    await page.goto('/tools');
+    await page.goto('/pdf-tools');
     await page.getByRole('button', { name: 'Collapse sidebar' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'collapsed');
     // The rail animates its width, so wait for it to settle.
@@ -63,7 +63,7 @@ test.describe('desktop sidebar', () => {
     await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'collapsed');
     // Sections still open their launcher from the rail.
     await page.locator('button[data-category="cv"]').click();
-    await expect(page.getByRole('dialog', { name: 'CV & Jobs' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'CV Tools' })).toBeVisible();
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Expand sidebar' }).click();
     await expect(page.locator('html')).not.toHaveAttribute('data-sidebar', 'collapsed');
@@ -90,17 +90,17 @@ test('search explains when nothing matches', async ({ page }) => {
 test.describe('retired and merged tools', () => {
   for (const [from, to] of [
     ['/tools/invoice-generator', /\/pdf-tools$/],
-    ['/tools/salary-calculator', /\/tools$/],
+    ['/tools/salary-calculator', /:\d+\/$/],
     ['/tools/sop-writer', /\/cv-tools$/],
     ['/tools/sign-pdf', /\/tools\/pdf-editor\?tool=sign$/],
     ['/tools/image-compressor', /\/tools\/image-resizer\?mode=compress$/],
     ['/tools/image-upscaler', /\/tools\/image-resizer\?mode=enlarge$/],
     ['/tools/signature-maker', /\/tools\/pdf-editor\?tool=sign$/],
     ['/tools/passport-photo', /\/tools\/image-resizer$/],
-    ['/tools/scam-checker', /\/tools$/],
-    ['/tools/verify-employer', /\/tools$/],
-    ['/tools/job-offer-checklist', /\/tools$/],
-    ['/job-safety-tools', /\/tools$/],
+    ['/tools/scam-checker', /:\d+\/$/],
+    ['/tools/verify-employer', /:\d+\/$/],
+    ['/tools/job-offer-checklist', /:\d+\/$/],
+    ['/job-safety-tools', /:\d+\/$/],
   ] as const) {
     test(`${from} redirects`, async ({ page }) => {
       const response = await page.goto(from);
@@ -152,7 +152,7 @@ test.describe('mobile', () => {
     await expect(more.getByRole('link', { name: 'Privacy' })).toBeVisible();
   });
 
-  for (const path of ['/', '/tools', '/pdf-tools', '/tools/pdf-editor', '/tools/doc-editor', '/tools/audio-to-document', '/tools/pdf-unlock']) {
+  for (const path of ['/', '/jobs/remote', '/pdf-tools', '/tools/pdf-editor', '/tools/doc-editor', '/tools/audio-to-document', '/tools/pdf-unlock']) {
     test(`${path} has no sideways scrolling`, async ({ page }) => {
       await page.goto(path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

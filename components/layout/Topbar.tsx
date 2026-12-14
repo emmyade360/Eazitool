@@ -31,12 +31,6 @@ export function Topbar({ onSearch }: { onSearch: () => void }) {
         </button>
       </div>
 
-      <Link
-        href="/tools/pdf-editor"
-        className="hidden shrink-0 items-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 lg:flex"
-      >
-        Edit a PDF
-      </Link>
     </header>
   );
 }

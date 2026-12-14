@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 // Tools retired in the sidebar restructure. Old links and search results land
 // on the closest live section instead of a 404.
 const RETIRED_TOOLS: Record<string, string> = {
-  "salary-calculator": "/tools",
-  "cgpa-calculator": "/tools",
+  "salary-calculator": "/",
+  "cgpa-calculator": "/",
   "aptitude-practice": "/cv-tools",
   "sop-writer": "/cv-tools",
   "application-pack": "/pdf-tools",
@@ -25,15 +25,17 @@ const RETIRED_TOOLS: Record<string, string> = {
   "signature-maker": "/tools/pdf-editor?tool=sign",
   "passport-photo": "/tools/image-resizer",
   // The Job Safety section was removed.
-  "job-offer-checklist": "/tools",
-  "scam-checker": "/tools",
-  "verify-employer": "/tools",
+  "job-offer-checklist": "/",
+  "scam-checker": "/",
+  "verify-employer": "/",
 };
 
 // Pages that moved or were retired outside /tools/*.
 const MOVED_PAGES: Record<string, string> = {
-  "/job-safety-tools": "/tools",
+  "/job-safety-tools": "/",
   "/roast-cv": "/tools/roast-cv",
+  // The All tools page was removed: the sidebar lists every tool.
+  "/tools": "/",
   // PDF Tools and Document Tools became one "PDF & Documents" section.
   "/document-tools": "/pdf-tools",
 };

@@ -257,11 +257,11 @@ test('asks before leaving through a site link with unsaved edits', async ({ page
   await page.keyboard.press('Escape');
 
   page.once('dialog', (dialog) => dialog.dismiss());
-  await page.getByRole('complementary', { name: 'Tool sections' }).getByRole('link', { name: 'Home' }).click();
+  await page.getByRole('complementary', { name: 'Tool sections' }).getByRole('link', { name: 'Remote jobs' }).click();
   await expect(page).toHaveURL(/\/tools\/pdf-editor/);
   await expect(first.getByText('Unsaved')).toBeVisible();
 
   page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('complementary', { name: 'Tool sections' }).getByRole('link', { name: 'Home' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole('complementary', { name: 'Tool sections' }).getByRole('link', { name: 'Remote jobs' }).click();
+  await expect(page).toHaveURL(/\/jobs\/remote$/);
 });

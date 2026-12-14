@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, LayoutGrid, LockKeyhole, TriangleAlert } from 'lucide-react';
+import { ArrowRight, LockKeyhole, TriangleAlert } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
 import { ToolIcon } from '@/components/icons';
 import { TONES } from '@/components/ui/tones';
@@ -175,13 +175,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             </section>
           ))}
           <div className="grid gap-1 border-t border-slate-100 pt-3">
-            <Link
-              href="/tools"
-              onClick={() => setSheet(null)}
-              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <LayoutGrid className="h-5 w-5" aria-hidden /> All tools
-            </Link>
             <Link
               href="/privacy"
               onClick={() => setSheet(null)}

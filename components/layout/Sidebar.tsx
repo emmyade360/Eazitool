@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import {
   ChevronRight,
-  House,
-  LayoutGrid,
+  Globe2,
   LockKeyhole,
   PanelLeftClose,
   PanelLeftOpen,
@@ -14,6 +13,7 @@ import { ToolIcon } from '@/components/icons';
 import { TONES } from '@/components/ui/tones';
 import { getCategoryTiles, getSortedCategories } from '@/lib/tools/registry';
 import type { ToolCategoryId } from '@/lib/tools/types';
+import { JOB_NAV } from '@/lib/jobs/nav';
 
 const CATEGORIES = getSortedCategories();
 const COUNTS = Object.fromEntries(
@@ -49,22 +49,7 @@ export function Sidebar({
       className="fixed bottom-0 left-0 top-[var(--topbar-h)] z-40 hidden w-[var(--sidebar-w)] flex-col border-r border-slate-200 bg-white transition-[width] duration-200 md:flex"
     >
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
-        <ul className="space-y-1">
-          <li>
-            <Link href="/" className={linkClass(pathname === '/')} title="Home">
-              <House className="h-5 w-5 shrink-0" aria-hidden />
-              <span className="sidebar-collapsed:sr-only">Home</span>
-            </Link>
-          </li>
-          <li>
-            <Link href="/tools" className={linkClass(pathname === '/tools')} title="All tools">
-              <LayoutGrid className="h-5 w-5 shrink-0" aria-hidden />
-              <span className="sidebar-collapsed:sr-only">All tools</span>
-            </Link>
-          </li>
-        </ul>
-
-        <p className="mb-2 mt-6 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 sidebar-collapsed:sr-only">
+        <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 sidebar-collapsed:sr-only">
           Tools
         </p>
         <div className="my-4 hidden border-t border-slate-100 sidebar-collapsed:block" />
@@ -111,6 +96,51 @@ export function Sidebar({
                     aria-hidden
                   />
                 </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="mb-2 mt-6 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 sidebar-collapsed:sr-only">
+          Jobs
+        </p>
+        <div className="my-4 hidden border-t border-slate-100 sidebar-collapsed:block" />
+        <ul className="space-y-1" aria-label="Jobs">
+          {JOB_NAV.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  title={item.label}
+                  aria-current={active ? 'page' : undefined}
+                  className={`${itemBase} ${active ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                    <Globe2 className="h-[18px] w-[18px]" aria-hidden />
+                  </span>
+                  <span className="flex-1 text-left sidebar-collapsed:sr-only">{item.label} jobs</span>
+                </Link>
+                {item.children && (
+                  <ul className="ml-[2.375rem] mt-0.5 space-y-0.5 border-l border-slate-200 pl-2 sidebar-collapsed:hidden">
+                    {item.children.map((child) => {
+                      const childActive = pathname === child.href;
+                      return (
+                        <li key={child.href}>
+                          <Link
+                            href={child.href}
+                            aria-current={childActive ? 'page' : undefined}
+                            className={`block rounded-lg px-3 py-1.5 text-sm transition-colors ${
+                              childActive ? 'bg-indigo-50 font-semibold text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                            }`}
+                          >
+                            {child.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </li>
             );
           })}

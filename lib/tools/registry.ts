@@ -34,7 +34,7 @@ export const CATEGORIES: CategoryDef[] = [
   },
   {
     id: 'cv',
-    label: 'CV & Jobs',
+    label: 'CV Tools',
     shortLabel: 'CV',
     icon: 'cat-cv',
     color: 'violet',

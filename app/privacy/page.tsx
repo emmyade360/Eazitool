@@ -78,7 +78,7 @@ export default function PrivacyPage() {
             <Link href="/" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700">
               Back Home
             </Link>
-            <Link href="/tools" className="rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100">
+            <Link href="/" className="rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100">
               Browse Tools
             </Link>
           </div>
