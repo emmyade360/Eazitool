@@ -28,8 +28,19 @@ export function errorResponse(
   if (isPixelLimitError(error)) {
     return Response.json({ error: PIXEL_LIMIT_MESSAGE }, { status: 422 });
   }
+  // A file the image library can't read is about the upload, not a fault in Eazitool:
+  // answer with the route's own explanation, and keep it off the Problems page.
+  if (isUnreadableInput(error)) {
+    return Response.json({ error: fallback }, { status: 422 });
+  }
   console.error(`[${context}]`, error);
   // Anything not caused by the request is something broken: show it on the admin's Problems page.
   if (status >= 500) logServerProblem(context, error);
   return Response.json({ error: fallback }, { status });
+}
+
+/** sharp/libvips errors for input that isn't a readable image (wrong type, truncated, corrupt). */
+export function isUnreadableInput(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : '';
+  return /unsupported image format|Input (buffer|file) (contains|is missing|has corrupt)|corrupt|premature end|Invalid SOS|bad seek/i.test(message);
 }

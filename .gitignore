@@ -26,6 +26,9 @@
 /data/usage.json
 # Jobs posted by employers while developing without Upstash.
 /data/posted-jobs.json
+# Problems log and daily usage counts written while developing without Upstash.
+/data/problems.json
+/data/usage.json
 
 # misc
 .DS_Store
