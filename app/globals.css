@@ -147,14 +147,6 @@ input[type="file"] {
 
 /* The homepage hero: its scroll position drives the 3D mark coming apart. */
 .ez-hero { view-timeline: --hero block; }
-/* A faint tech grid for dark panels. */
-.ez-grid {
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-  background-size: 36px 36px;
-  mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%);
-}
 
 /* ─── Cards ─────────────────────────────────────────────────────────────────
    One standard for every panel: 16 px corners, a slate border, white, a small
@@ -244,18 +236,6 @@ input[type="file"] {
   animation: ez-fill 4s cubic-bezier(0.3, 0.6, 0.4, 1) both;
 }
 
-/* The step being worked on: a light sweeps across its words. */
-@keyframes ez-sweep {
-  from { background-position: 150% 0; }
-  to   { background-position: -50% 0; }
-}
-.text-sweep {
-  background: linear-gradient(90deg, #1e293b 40%, #a78bfa 50%, #1e293b 60%) 0 0 / 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: ez-sweep 1.6s linear infinite;
-}
 
 /* ─── Scrollbar (desktop only) ──────────────────────────── */
 @media (min-width: 768px) {
@@ -270,22 +250,21 @@ input[type="range"] {
   cursor: pointer;
 }
 
+/* Transparency checkerboard behind image previews (a tiled SVG, not a gradient). */
+.ez-checker {
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect width='10' height='10' fill='%23f1f5f9'/%3E%3Crect x='10' y='10' width='10' height='10' fill='%23f1f5f9'/%3E%3C/svg%3E");
+}
+
 /* ─── Skeletons ─────────────────────────────────────────── */
-@keyframes shimmer {
-  100% { transform: translateX(100%); }
+/* A flat placeholder that gently pulses while content loads (no gradient sweep). */
+@keyframes skeleton-pulse {
+  50% { opacity: 0.55; }
 }
 .skeleton {
-  position: relative;
-  overflow: hidden;
   background: #e2e8f0;
 }
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  animation: shimmer 1.4s infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: skeleton-pulse 1.6s ease-in-out infinite; }
 }
 
 /* ─── Native dialogs (Dialog / Sheet) ───────────────────── */

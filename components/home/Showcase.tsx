@@ -44,7 +44,7 @@ function Row({
 
 function PdfPhone() {
   return (
-    <div className="relative w-60 rounded-[2.2rem] bg-slate-900 p-2.5 shadow-2xl shadow-slate-900/30 ring-1 ring-slate-700">
+    <div className="relative w-60 rounded-[2.2rem] bg-slate-900 p-2.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-700">
       <div className="overflow-hidden rounded-[1.7rem] bg-slate-100">
         <div className="flex items-center justify-between bg-white px-4 py-3">
           <span className="text-xs font-bold text-slate-900">Invoice.pdf</span>
@@ -98,16 +98,10 @@ function PdfPhone() {
 function PhotoCard() {
   return (
     <div className="relative">
-      <div className="w-64 rounded-3xl bg-white p-3 shadow-2xl shadow-emerald-900/15 ring-1 ring-slate-200">
+      <div className="w-64 rounded-3xl bg-white p-3 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200">
         <div className="relative overflow-hidden rounded-2xl">
           <svg aria-hidden="true" viewBox="0 0 200 200" className="block h-auto w-full">
-            <defs>
-              <linearGradient id="sc-photo-bg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#d1fae5" />
-                <stop offset="1" stopColor="#bfdbfe" />
-              </linearGradient>
-            </defs>
-            <rect width="200" height="200" fill="url(#sc-photo-bg)" />
+            <rect width="200" height="200" fill="#d1fae5" />
             <circle cx="100" cy="82" r="34" fill="#7c4a2d" />
             <path d="M66 70c4-26 64-30 70 0-8-12-24-16-36-14s-26 4-34 14z" fill="#1f2937" />
             <path d="M40 200c4-42 30-62 60-62s56 20 60 62z" fill="#0f766e" />
@@ -143,7 +137,7 @@ function CvAndJob() {
   const len = 2 * Math.PI * r;
   return (
     <div className="relative pb-10 pr-10">
-      <div className="w-60 rounded-2xl bg-white p-4 shadow-2xl shadow-violet-900/15 ring-1 ring-slate-200">
+      <div className="w-60 rounded-2xl bg-white p-4 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200">
         <div className="flex items-start justify-between">
           <div>
             <div className="h-2.5 w-24 rounded bg-slate-800" />
@@ -190,7 +184,7 @@ function CvAndJob() {
           ))}
         </div>
       </div>
-      <div className="absolute bottom-0 right-0 w-56 rounded-2xl bg-white p-3.5 shadow-2xl shadow-slate-900/20 ring-1 ring-slate-200">
+      <div className="absolute bottom-0 right-0 w-56 rounded-2xl bg-white p-3.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200">
         <p className="text-sm font-bold text-slate-900">Front Desk Officer</p>
         <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
           <MapPin className="h-3 w-3" /> Wuse 2, Abuja · Full-time

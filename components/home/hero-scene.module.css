@@ -25,13 +25,6 @@
   perspective-origin: 50% 40%;
 }
 
-.glow {
-  position: absolute;
-  inset: 8% 10%;
-  border-radius: 9999px;
-  background: radial-gradient(closest-side, rgb(52 232 161 / 0.32), rgb(79 141 255 / 0.18) 55%, transparent);
-  filter: blur(18px);
-}
 
 .stage {
   position: absolute;
@@ -59,7 +52,7 @@
 }
 
 .slabLayer:first-child {
-  background: linear-gradient(150deg, #17406f, #06101f);
+  background: #102a4c;
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.14),
     inset 0 calc(var(--u) * 1) 0 rgb(255 255 255 / 0.08);
@@ -88,21 +81,9 @@
 }
 
 .front {
-  box-shadow:
-    inset 0 calc(var(--u) * 0.6) 0 rgb(255 255 255 / 0.45),
-    0 0 calc(var(--u) * 2) rgb(52 232 161 / 0.15);
+  box-shadow: inset 0 calc(var(--u) * 0.6) 0 rgb(255 255 255 / 0.35);
 }
 
-.shadow {
-  position: absolute;
-  left: 50%;
-  bottom: 2%;
-  width: calc(var(--s) * 0.9);
-  height: calc(var(--s) * 0.16);
-  margin-left: calc(var(--s) * -0.45);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.45), transparent);
-}
 
 /* Quick tool cards: a grid under the mark on phones, floating around it on wide screens. */
 .quick {

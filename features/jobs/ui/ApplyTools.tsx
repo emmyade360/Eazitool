@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { Flame, Mail, WandSparkles } from 'lucide-react';
+import { Flame, Mail, Target } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const TOOLS = [
   { href: '/tools/roast-cv', icon: Flame, title: 'Check your CV', text: 'ATS score, then let AI fix it' },
-  { href: '/tools/cv-tailor', icon: WandSparkles, title: 'Tailor your CV', text: 'Match it to the job advert' },
+  { href: '/tools/cv-tailor', icon: Target, title: 'Tailor your CV', text: 'Match it to the job advert' },
   { href: '/tools/cover-letter-generator', icon: Mail, title: 'Write the cover letter', text: 'In minutes, for this role' },
 ] as const;
 

@@ -22,15 +22,7 @@ export function AssemblyLoader({
     <span role={label ? 'status' : undefined} className="inline-flex shrink-0 items-center">
       <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={cn('ez-asm', className)}>
         {brand && (
-          <>
-            <defs>
-              <linearGradient id="ez-asm-tile" x1="6" y1="2" x2="42" y2="46" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#12305A" />
-                <stop offset="1" stopColor="#050C18" />
-              </linearGradient>
-            </defs>
-            <rect width="48" height="48" rx="12" fill="url(#ez-asm-tile)" />
-          </>
+          <rect width="48" height="48" rx="12" fill="#0B1F3A" />
         )}
         <g className="ez-asm-pieces" style={brand ? undefined : { transform: 'scale(1.32)', transformOrigin: '24px 24px' }}>
           <rect className="ez-asm-spine" x="10.5" y="10.5" width="7" height="27" rx="2.5" fill={brand ? '#4F8DFF' : 'currentColor'} />

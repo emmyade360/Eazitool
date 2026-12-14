@@ -172,7 +172,7 @@ export function PreviewPanel({
           </span>
         )}
       </div>
-      <div className="flex min-h-64 items-center justify-center bg-[conic-gradient(#f1f5f9_25%,#fff_0_50%,#f1f5f9_0_75%,#fff_0)] bg-[length:20px_20px] p-5">
+      <div className="flex min-h-64 items-center justify-center ez-checker p-5">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt={result ? 'Processed image' : 'Selected image'} className="max-h-80 max-w-full rounded-lg object-contain shadow-sm" />

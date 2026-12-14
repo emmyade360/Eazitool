@@ -20,7 +20,7 @@ import {
   Scissors,
   Shrink,
   Signature,
-  WandSparkles,
+  Target,
   ZoomIn,
   type LucideIcon,
   type LucideProps,
@@ -51,7 +51,7 @@ export const ICONS: Record<IconKey, LucideIcon> = {
   minimize: Minimize2,
   'file-user': FileUser,
   flame: Flame,
-  wand: WandSparkles,
+  wand: Target,
   mail: Mail,
 };
 

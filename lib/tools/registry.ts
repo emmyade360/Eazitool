@@ -169,26 +169,25 @@ export const TOOLS: ToolDef[] = [
     href: '/tools/cv-builder',
     category: 'cv',
     title: 'ATS CV Builder',
-    shortDescription: 'Build an ATS-compliant CV with AI assistance.',
+    shortDescription: 'Fill in your details, pick from 100 designs, download PDF or Word.',
     runtime: 'server',
-    badges: ['AI'],
     icon: 'file-user',
     status: 'live',
     seo: {
-      metaTitle: 'Free ATS Resume Builder Online | AI CV Maker | Eazitool',
+      metaTitle: 'Free ATS CV Builder: 100 Designs, PDF & Word | Eazitool',
       metaDescription:
-        'Build ATS-friendly resumes that get past applicant tracking systems. AI-powered CV builder for job applications. 100% free, no signup required.',
+        'Build an ATS-friendly CV in minutes: fill in your details, choose from 100 designs, and download it as PDF or Word. Free, no signup, no watermark.',
       keywords: [
         'ATS resume builder',
         'free CV maker',
         'job application',
         'resume builder online',
         'ATS friendly CV',
-        'AI resume builder',
+        'CV templates',
         'create CV for job',
       ],
       overview:
-        'Most employers screen applications with an applicant tracking system before a person ever reads them. This builder produces a clean, single-column CV with standard section headings and parseable text, so your experience survives that first automated pass. It is free, needs no signup, and exports to PDF or DOCX.',
+        'Most employers screen applications with an applicant tracking system before a person ever reads them. This builder produces a clean, single-column CV with standard section headings and parseable text, so your experience survives that first automated pass. Fill in your details once, then try any of 100 designs (minimal, corporate, creative, technical, graduate and more) and download the one you like as PDF or DOCX. What you type is what appears: nothing is rewritten or invented. It is free and needs no signup.',
       faqs: [
         {
           question: 'What does ATS-friendly actually mean?',
@@ -422,7 +421,6 @@ export const TOOLS: ToolDef[] = [
     shortDescription: 'Create a formal Nigerian-format application letter.',
     // The letter can be written and exported offline; AI tailoring needs a connection.
     runtime: 'hybrid',
-    badges: ['AI'],
     icon: 'mail',
     status: 'live',
     seo: {
@@ -475,7 +473,7 @@ export const TOOLS: ToolDef[] = [
     title: 'Audio to Document',
     shortDescription: 'Record or upload a lecture, meeting or voice note and get typed, organised notes.',
     runtime: 'server',
-    badges: ['AI', 'NEW'],
+    badges: ['NEW'],
     icon: 'audio-doc',
     status: 'live',
     sitemap: { priority: 0.8, changeFrequency: 'weekly' },
@@ -666,25 +664,25 @@ export const TOOLS: ToolDef[] = [
     href: '/tools/cv-tailor',
     category: 'cv',
     title: 'CV Tailor',
-    shortDescription: 'Match your CV to a specific job advert, with a letter and interview prep.',
+    shortDescription: 'Rewrite your CV for one job advert with its keywords, then download it.',
     runtime: 'hybrid',
-    badges: ['AI', 'NEW'],
+    badges: ['NEW'],
     icon: 'wand',
     status: 'live',
     seo: {
-      metaTitle: 'Tailor Your CV to a Job Advert Free | Keyword Match & Rewrite | Eazitool',
+      metaTitle: 'Tailor Your CV to a Job Advert Free | Keyword-Matched CV Download | Eazitool',
       metaDescription:
-        'Paste a job advert and your CV to see which keywords you are missing, get AI-tailored suggestions, a matching application letter and likely interview questions. Free.',
+        'Paste your CV and a job advert: we rewrite your CV with the advert’s keywords (only where your experience backs them up) and you download it as PDF or Word. Free.',
       keywords: [
         'tailor cv to job description',
         'cv keyword checker',
         'match cv to job advert',
         'ats keywords for cv',
         'cover letter for specific job',
-        'interview questions for job advert',
+        'tailored cv download',
       ],
       overview:
-        'Recruiters and ATS software compare your CV against the advert. This tool shows exactly which skills and keywords from the advert are missing from your CV — instantly, on your device — then adds AI-tailored bullet suggestions, a matching application letter draft and the interview questions this advert is likely to produce.',
+        'Recruiters and ATS software compare your CV against the advert. Paste your CV and the advert: you see straight away which of its keywords your CV is missing, then your CV is rewritten for that job, leading with what the employer asks for and using the advert’s own words wherever your experience shows you have the skill. Keywords your CV gives no evidence for are listed, not invented. Pick a clean design and download the tailored CV as PDF or Word.',
       faqs: [
         {
           question: 'How does the keyword match work?',

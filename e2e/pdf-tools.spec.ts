@@ -44,6 +44,6 @@ test('PDF Compressor detects text and produces a valid smaller-or-equal PDF', as
 
 test('CV Tailor extracts text from an uploaded PDF CV', async ({ page }) => {
   await page.goto('/tools/cv-tailor');
-  await page.locator('input[type="file"][accept=".pdf"]').setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: cvPdf });
+  await page.locator('input[type="file"]').setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: cvPdf });
   await expect(page.locator('#cv-text')).toHaveValue(/Adéọlá Ògúnlẹ́yẹ[\s\S]*Power BI/, { timeout: 20_000 });
 });

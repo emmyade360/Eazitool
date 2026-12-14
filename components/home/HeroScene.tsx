@@ -33,11 +33,11 @@ interface Piece {
 }
 
 const PIECES: Piece[] = [
-  { name: 'spine', x: 10.5, y: 10.5, w: 7, h: 27, r: 2.5, front: 'linear-gradient(180deg,#7DB2FF,#2058E8)', side: '#173C99', intro: [-16, -4, 18, -24], lift: 4, away: [-20, -8, 26, -30], delay: 120 },
-  { name: 'top', x: 19.5, y: 10.5, w: 18, h: 7, r: 3, front: 'linear-gradient(135deg,#4BF0AE,#00A862)', side: '#006B3D', intro: [16, -14, 28, 26], lift: 9, away: [22, -22, 34, 38], delay: 220 },
-  { name: 'mid', x: 19.5, y: 20.5, w: 11.5, h: 7, r: 3, front: 'linear-gradient(135deg,#FFFFFF,#D9E4F2)', side: '#8E9DB3', intro: [22, 0, 40, 0], lift: 13, away: [28, 2, 48, -14], delay: 320 },
-  { name: 'bottom', x: 19.5, y: 30.5, w: 18, h: 7, r: 3, front: 'linear-gradient(135deg,#4BF0AE,#00A862)', side: '#006B3D', intro: [16, 14, 28, -26], lift: 9, away: [20, 24, 32, -40], delay: 420 },
-  { name: 'node', x: 32.75, y: 21.75, w: 4.5, h: 4.5, r: 2.25, front: 'radial-gradient(circle at 35% 30%,#C8FFE6,#18C77F 60%,#0B8F58)', side: '#0A7A4B', intro: [30, 0, 56, 0], lift: 18, away: [34, 0, 64, 0], delay: 560 },
+  { name: 'spine', x: 10.5, y: 10.5, w: 7, h: 27, r: 2.5, front: '#3B7BFF', side: '#173C99', intro: [-16, -4, 18, -24], lift: 4, away: [-20, -8, 26, -30], delay: 120 },
+  { name: 'top', x: 19.5, y: 10.5, w: 18, h: 7, r: 3, front: '#16C47F', side: '#006B3D', intro: [16, -14, 28, 26], lift: 9, away: [22, -22, 34, 38], delay: 220 },
+  { name: 'mid', x: 19.5, y: 20.5, w: 11.5, h: 7, r: 3, front: '#FFFFFF', side: '#8E9DB3', intro: [22, 0, 40, 0], lift: 13, away: [28, 2, 48, -14], delay: 320 },
+  { name: 'bottom', x: 19.5, y: 30.5, w: 18, h: 7, r: 3, front: '#16C47F', side: '#006B3D', intro: [16, 14, 28, -26], lift: 9, away: [20, 24, 32, -40], delay: 420 },
+  { name: 'node', x: 32.75, y: 21.75, w: 4.5, h: 4.5, r: 2.25, front: '#34E8A1', side: '#0A7A4B', intro: [30, 0, 56, 0], lift: 18, away: [34, 0, 64, 0], delay: 560 },
 ];
 
 const LAYERS = 7;
@@ -69,7 +69,6 @@ export function HeroScene() {
   return (
     <div ref={root} className={styles.scene}>
       <div className={styles.viewport} aria-hidden>
-        <div className={styles.glow} />
         <div className={styles.stage}>
           <div className={styles.slab}>
             {Array.from({ length: 4 }, (_, i) => (
@@ -122,7 +121,6 @@ export function HeroScene() {
             </div>
           ))}
         </div>
-        <div className={styles.shadow} />
       </div>
 
       <ul className={styles.quick}>

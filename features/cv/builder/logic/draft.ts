@@ -1,4 +1,4 @@
-/** Everything the person types into the CV Builder, and what is sent to the AI. */
+/** Everything the person types into the CV Builder, and the CV text made from it (no AI: what you type is what you get). */
 
 export type SectionId =
   | 'summary'
@@ -106,24 +106,69 @@ export function moveSection(sections: SectionId[], id: SectionId, direction: -1 
   return next;
 }
 
-/** The body for /api/cv/generate. Disabled sections are left out entirely. */
-export function generatePayload(draft: CvDraft) {
-  const on = (id: SectionId) => draft.sections.includes(id);
-  const text = (id: TextSectionId) => (on(id) ? draft.text[id] : undefined);
-  return {
-    ...draft.personal,
-    sections: draft.sections,
-    summary: text('summary'),
-    experience: on('experience') ? draft.experience : undefined,
-    education: on('education') ? draft.education : undefined,
-    skills: text('skills'),
-    certifications: text('certifications'),
-    projects: text('projects'),
-    languages: text('languages'),
-    volunteer: text('volunteer'),
-    awards: text('awards'),
-    publications: text('publications'),
-    references: text('references'),
-    style: 'classic',
-  };
+/** One line of the person's text, safe inside the CV format: no Markdown markers they didn't mean. */
+function clean(value: string): string {
+  return value.replace(/\*\*/g, '').replace(/^#+\s*/, '').replace(/\s+/g, ' ').trim();
+}
+
+/** Lines typed one per line (or with "-", "•", "*" markers) as list items. */
+function lines(value: string): string[] {
+  return value
+    .split(/\r?\n/)
+    .map((line) => clean(line.replace(/^\s*(?:[-•*▪●–]|\d{1,2}[.)])\s+/, '')))
+    .filter(Boolean);
+}
+
+const SECTION_TITLES: Record<SectionId, string> = {
+  summary: 'Professional Summary',
+  experience: 'Work Experience',
+  education: 'Education',
+  skills: 'Skills',
+  certifications: 'Certifications',
+  projects: 'Projects',
+  languages: 'Languages',
+  volunteer: 'Volunteer Work',
+  awards: 'Awards & Achievements',
+  publications: 'Publications',
+  references: 'References',
+};
+
+/**
+ * The CV, exactly as entered, in the text format every template reads:
+ * the name, a headline (the latest role), contact lines, then one "##"
+ * section per enabled section in the chosen order. Empty fields and empty
+ * sections are left out; nothing is invented.
+ */
+export function draftToMarkdown(draft: CvDraft): string {
+  const p = draft.personal;
+  const roles = draft.experience.filter((e) => e.role.trim() || e.company.trim());
+  const out: string[] = [clean(p.name)];
+  const headline = clean(roles[0]?.role ?? '');
+  const contacts = [p.email, p.phone, p.location, p.linkedin, p.website].map(clean).filter(Boolean);
+  // The second line is the headline; without a role, the contacts share one line so none is mistaken for it.
+  if (headline) out.push(headline, ...contacts);
+  else if (contacts.length) out.push(contacts.join(' | '));
+
+  for (const id of draft.sections) {
+    const body: string[] = [];
+    if (id === 'experience') {
+      for (const e of roles) {
+        body.push(['**' + (clean(e.role) || clean(e.company)) + '**', e.role.trim() ? clean(e.company) : '', clean(e.duration)].filter(Boolean).join(' | '));
+        body.push(...lines(e.bullets).map((b) => `- ${b}`));
+      }
+    } else if (id === 'education') {
+      for (const e of draft.education.filter((e) => e.institution.trim() || e.degree.trim())) {
+        body.push(['**' + (clean(e.degree) || clean(e.institution)) + '**', e.degree.trim() ? clean(e.institution) : '', clean(e.year)].filter(Boolean).join(' | '));
+      }
+    } else if (id === 'skills') {
+      const skills = draft.text.skills.split(/[,\n]/).map(clean).filter(Boolean);
+      if (skills.length) body.push(skills.join(', '));
+    } else {
+      const items = lines(draft.text[id]);
+      if (items.length === 1) body.push(items[0]);
+      else body.push(...items.map((item) => `- ${item}`));
+    }
+    if (body.length) out.push('', `## ${SECTION_TITLES[id]}`, ...body);
+  }
+  return out.join('\n').trim();
 }

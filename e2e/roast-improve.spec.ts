@@ -48,6 +48,8 @@ Jan 2022 to Present
 - Tools: SQL, Python, Excel`;
 
 test('improves a reviewed CV, showing each stage, then offers the finished PDF and Word', async ({ page }) => {
+  // Two downloads, each with the deliberate 3-5 s "getting it ready" loader, plus the staged rewrite.
+  test.setTimeout(60_000);
   await page.addInitScript(() => {
     const now = new Date().toISOString();
     localStorage.setItem('eazitool_reviews_seen', JSON.stringify({ 'roast-cv': now }));

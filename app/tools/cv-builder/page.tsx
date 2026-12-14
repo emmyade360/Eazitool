@@ -6,7 +6,7 @@ export const metadata = toolMetadata('cv-builder');
 
 export default function CvBuilderPage() {
   return (
-    <ToolPage id="cv-builder" width="xl" subtitle="Build cleaner ATS-ready CVs with AI-generated content and flexible templates.">
+    <ToolPage id="cv-builder" width="xl" subtitle="Fill in your details, pick from 100 designs, and download your CV as PDF or Word.">
       <CvBuilder />
     </ToolPage>
   );

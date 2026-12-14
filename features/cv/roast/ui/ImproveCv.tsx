@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, FilePen, RotateCcw, Sparkles, WandSparkles } from 'lucide-react';
+import { Check, FilePen, PenLine, RotateCcw } from 'lucide-react';
 import { DownloadButton } from '@/components/tool/ResultCard';
 import { ErrorBanner } from '@/components/tool/ToolStatus';
 import { Button } from '@/components/ui/Button';
@@ -133,10 +133,10 @@ export function ImproveCv({ result, targetRole }: { result: RoastResult; targetR
   return (
     <div ref={panel} id="improve-cv" className="scroll-mt-24">
       {!working && !ready && (
-        <Card className="border-violet-200 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50">
+        <Card className="border-violet-200 bg-violet-50">
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white">
-              <WandSparkles className="h-5 w-5" aria-hidden />
+              <PenLine className="h-5 w-5" aria-hidden />
             </span>
             <div>
               <h2 className="font-bold text-slate-900">Let AI fix it for you</h2>
@@ -148,7 +148,7 @@ export function ImproveCv({ result, targetRole }: { result: RoastResult; targetR
           </div>
           <p className="mb-2 mt-4 text-xs font-semibold text-slate-500">Look</p>
           <OptionGroup label="CV look" value={look} onChange={setLook} columns="grid-cols-3" options={LOOKS} />
-          <Button size="lg" block className="mt-4" icon={<Sparkles className="h-4 w-4" aria-hidden />} onClick={() => void run()}>
+          <Button size="lg" block className="mt-4" icon={<PenLine className="h-4 w-4" aria-hidden />} onClick={() => void run()}>
             Improve my CV
           </Button>
           <div className="mt-3">
@@ -183,7 +183,7 @@ function Preparing({ step }: { step: number }) {
       <div role="status" aria-live="polite" aria-label={IMPROVE_STEPS[step]?.label}>
         <p className="text-sm font-bold text-slate-900">Improving your CV</p>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-violet-100" aria-hidden>
-          <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-[width] duration-700 ease-out" style={{ width: `${fraction * 100}%` }} />
+          <div className="h-full rounded-full bg-violet-600 transition-[width] duration-700 ease-out" style={{ width: `${fraction * 100}%` }} />
         </div>
         <ol className="mt-4 space-y-2.5">
           {IMPROVE_STEPS.slice(0, step + 1).map((s, i) => {
@@ -198,7 +198,7 @@ function Preparing({ step }: { step: number }) {
                 >
                   {done ? <Check key="done" className="animate-pop h-3.5 w-3.5" aria-hidden /> : <Spinner className="h-3.5 w-3.5" />}
                 </span>
-                <span className={cn(done ? 'text-slate-500' : 'text-sweep font-semibold')}>
+                <span className={cn(done ? 'text-slate-500' : 'font-semibold text-slate-900')}>
                   {s.label}
                   {done ? '' : '…'}
                 </span>
@@ -232,7 +232,7 @@ function FinalCv({ ready, onEdit, onAgain }: { ready: Ready; onEdit: () => void;
   const score = useCountUp(improved.scoreBefore, improved.scoreAfter);
   const resume = useMemo(() => parseResumeMarkdown(improved.markdown), [improved.markdown]);
   return (
-    <Card className="animate-rise border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white">
+    <Card className="animate-rise border-emerald-200 bg-white">
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-baseline gap-2" aria-label={`ATS score went from ${improved.scoreBefore} to ${improved.scoreAfter}`}>
           <span className="text-lg font-semibold text-slate-400 line-through decoration-2">{improved.scoreBefore}</span>

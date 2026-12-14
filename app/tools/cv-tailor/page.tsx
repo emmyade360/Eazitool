@@ -6,7 +6,7 @@ export const metadata = toolMetadata('cv-tailor');
 
 export default function CvTailorPage() {
   return (
-    <ToolPage id="cv-tailor" width="md" subtitle="See what a specific advert wants that your CV doesn’t show — then fix it.">
+    <ToolPage id="cv-tailor" width="md" subtitle="Your CV, rewritten for one job advert with its keywords, ready to download.">
       <CvTailor />
     </ToolPage>
   );

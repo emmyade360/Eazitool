@@ -88,9 +88,9 @@ test.describe('PDF tools', () => {
   });
 });
 
-test('CV Builder: sections toggle and reorder, and Generate waits for name and email', async ({ page }) => {
+test('CV Builder: sections toggle and reorder, and the next step waits for name and email', async ({ page }) => {
   await page.goto('/tools/cv-builder');
-  const generate = page.getByRole('button', { name: 'Generate CV' });
+  const generate = page.getByRole('button', { name: 'Choose a design' });
   await expect(generate).toBeDisabled();
 
   await page.getByRole('switch', { name: 'Projects' }).click();

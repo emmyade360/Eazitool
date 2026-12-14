@@ -60,12 +60,6 @@ export default function Home() {
 
       {/* Hero */}
       <section className="ez-hero relative overflow-hidden bg-night px-4 pb-10 pt-10 sm:px-8 md:pb-14 md:pt-14">
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <div className="ez-grid absolute inset-0" />
-          <div className="absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-emerald-500/20 blur-3xl" />
-          <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-blue-600/25 blur-3xl" />
-        </div>
-
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
           <div>
             <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/85 ring-1 ring-white/10 sm:text-sm">
@@ -74,9 +68,7 @@ export default function Home() {
             </p>
             <h1 className="text-[2rem] font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
               Edit any PDF.{" "}
-              <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-emerald-300 bg-clip-text text-transparent">
-                Fix any file.
-              </span>
+              <span className="text-emerald-400">Fix any file.</span>
             </h1>
             <p className="mt-4 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
               Change PDF text, fill and sign forms, resize photos for any portal, fix your CV and find a job. All
@@ -85,7 +77,7 @@ export default function Home() {
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/tools/pdf-editor"
-                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-500 px-6 py-3.5 font-semibold text-white shadow-lg shadow-blue-500/30 transition-colors hover:bg-blue-600"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-500 px-6 py-3.5 font-semibold text-white transition-colors hover:bg-blue-600"
               >
                 <FilePenLine className="h-5 w-5" aria-hidden />
                 Edit a PDF free
@@ -122,7 +114,7 @@ export default function Home() {
         <ul className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-3">
           {highlights.map(({ icon: Icon, title, body }, i) => (
             <li key={title} className="ez-reveal flex items-center gap-3" style={{ "--d": i * 6 } as CSSProperties}>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-50 to-emerald-50 text-blue-600 ring-1 ring-blue-100">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <span>
@@ -185,8 +177,6 @@ export default function Home() {
       {/* Jobs */}
       <section className="px-4 py-12 sm:px-8 md:py-16">
         <div className="ez-reveal relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-night px-6 py-10 sm:px-10">
-          <div className="ez-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden />
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-emerald-500/25 blur-3xl" aria-hidden />
           <div className="relative grid items-center gap-6 md:grid-cols-[1.4fr_1fr]">
             <div>
               <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300">

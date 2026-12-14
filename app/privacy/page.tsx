@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <section className="overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-sm">
-        <div className="border-b border-blue-50 bg-gradient-to-br from-blue-50 to-white px-6 py-8 sm:px-10">
+        <div className="border-b border-blue-50 bg-blue-50 px-6 py-8 sm:px-10">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-blue-500">Privacy</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-blue-900 sm:text-4xl">Privacy Policy</h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">

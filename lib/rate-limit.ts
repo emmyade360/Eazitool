@@ -173,6 +173,8 @@ export const RATE_LIMITS = {
   roastCv: { key: 'roast-cv', windowMs: 10 * 60 * 1000, max: 5 },
   cvImprove: { key: 'cv-improve', windowMs: 10 * 60 * 1000, max: 5 },
   cv: { key: 'cv', windowMs: 10 * 60 * 1000, max: 20 },
+  // Live CV previews while choosing a design: cheap PDFs, many per visit.
+  cvPreview: { key: 'cv-preview', windowMs: 10 * 60 * 1000, max: 400 },
   applicationLetter: { key: 'application-letter', windowMs: 10 * 60 * 1000, max: 10 },
   media: { key: 'media', windowMs: 10 * 60 * 1000, max: 30 },
   // One request per audio piece: a 2-hour recording is 12 Opus pieces, or 60 WAV pieces.

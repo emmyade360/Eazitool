@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Download, Lightbulb, WandSparkles } from 'lucide-react';
+import { Download, Lightbulb, PenLine } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
@@ -70,14 +70,14 @@ export function RoastResults({
   const { issues, strengths } = result.atsScore;
   return (
     <div className="space-y-5">
-      <Card title="The roast" className="border-red-200 bg-gradient-to-br from-red-50 to-rose-50">
+      <Card title="The roast" className="border-red-200 bg-red-50">
         <p className="whitespace-pre-line text-sm leading-7 text-slate-700">{result.roastSummary}</p>
         {improve && (
           <a
             href="#improve-cv"
             className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-violet-600 px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-700"
           >
-            <WandSparkles className="h-4 w-4" aria-hidden /> Fix it for me
+            <PenLine className="h-4 w-4" aria-hidden /> Fix it for me
           </a>
         )}
       </Card>

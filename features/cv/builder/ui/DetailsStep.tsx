@@ -2,6 +2,7 @@
 
 import type { ChangeEvent } from 'react';
 import {
+  ArrowRight,
   Award,
   BookOpen,
   BriefcaseBusiness,
@@ -15,10 +16,8 @@ import {
   PenLine,
   Plus,
   ShieldCheck,
-  Sparkles,
   UserRound,
   Users,
-  Zap,
   type LucideIcon,
 } from 'lucide-react';
 import { ErrorBanner } from '@/components/tool/ToolStatus';
@@ -231,22 +230,16 @@ export function DetailsStep({
   photo,
   error,
   onDismissError,
-  generating,
   canGenerate,
   onGenerate,
-  improvingSummary,
-  onImproveSummary,
 }: {
   draft: CvDraft;
   update: Update;
   photo: PhotoState;
   error: string;
   onDismissError: () => void;
-  generating: boolean;
   canGenerate: boolean;
   onGenerate: () => void;
-  improvingSummary: boolean;
-  onImproveSummary: () => void;
 }) {
   const setText = (id: keyof CvDraft['text'], value: string) => update((d) => ({ ...d, text: { ...d.text, [id]: value } }));
 
@@ -259,15 +252,7 @@ export function DetailsStep({
     ) : (
       <TextAreaField label={spec.label} rows={spec.rows} value={draft.text[id]} onChange={(e) => setText(id, e.target.value)} placeholder={spec.placeholder} />
     );
-    if (id !== 'summary') return field;
-    return (
-      <div className="space-y-2">
-        {field}
-        <Button variant="secondary" size="sm" onClick={onImproveSummary} loading={improvingSummary} loadingText="Improving..." icon={<Sparkles className="h-4 w-4" aria-hidden />}>
-          Improve with AI
-        </Button>
-      </div>
-    );
+    return field;
   }
 
   return (
@@ -316,9 +301,10 @@ export function DetailsStep({
 
         <ErrorBanner message={error} onDismiss={onDismissError} />
 
-        <Button size="lg" block onClick={onGenerate} disabled={!canGenerate} loading={generating} loadingText="Generating your CV with AI..." icon={<Zap className="h-4 w-4" aria-hidden />}>
-          Generate CV
+        <Button size="lg" block onClick={onGenerate} disabled={!canGenerate} icon={<ArrowRight className="h-4 w-4" aria-hidden />}>
+          Choose a design
         </Button>
+        {!canGenerate && <p className="text-center text-sm text-slate-500">Add your full name and email to continue.</p>}
       </div>
     </div>
   );
