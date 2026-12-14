@@ -16,6 +16,9 @@ import { TONES } from '@/components/ui/tones';
 import { getCategoryTiles, getSortedCategories } from '@/lib/tools/registry';
 import type { ToolCategoryId } from '@/lib/tools/types';
 import { JOB_NAV, type JobNavItem } from '@/lib/jobs/nav';
+import { LEGAL_PAGES } from '@/lib/legal';
+
+const LEGAL_PATHS: ReadonlySet<string> = new Set(LEGAL_PAGES.map((page) => page.href));
 
 const JOB_ICONS: Record<JobNavItem['icon'], typeof Globe2> = { remote: Globe2, 'on-site': Building2, post: Megaphone };
 
@@ -153,9 +156,9 @@ export function Sidebar({
       </nav>
 
       <div className="space-y-1 border-t border-slate-100 p-3">
-        <Link href="/privacy" className={linkClass(pathname === '/privacy')} title="Privacy">
+        <Link href="/privacy" className={linkClass(LEGAL_PATHS.has(pathname))} title="Privacy, terms and refunds">
           <LockKeyhole className="h-5 w-5 shrink-0" aria-hidden />
-          <span className="sidebar-collapsed:sr-only">Privacy</span>
+          <span className="sidebar-collapsed:sr-only">Privacy &amp; terms</span>
         </Link>
         <button
           type="button"

@@ -1,98 +1,147 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import Link from 'next/link';
+import { buildMetadata } from '@/app/seo';
+import { contactLine, LegalList, LegalPage, LegalSection } from '@/components/legal/LegalPage';
+import { business } from '@/lib/legal';
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "Privacy policy for Eazitool, including file processing, browser storage and AI disclosures.",
-};
+export const metadata = buildMetadata({
+  title: 'Privacy Policy | Eazitool',
+  description:
+    'How Eazitool handles your files and data: most tools run on your device, server tools keep nothing, no accounts, no advertising cookies.',
+  path: '/privacy',
+});
+
+const ON_DEVICE = ['PDF Editor', 'Doc Editor', 'Merge PDF', 'Split PDF', 'Compress PDF', 'Unlock PDF', 'Image Converter', 'Image Resizer', 'Document Scanner'];
+const ON_SERVER = ['Document Converter', 'CV Builder (previews and downloads)', 'Roast My CV', 'CV Tailor', 'Cover Letter Generator', 'Audio to Document'];
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <section className="overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-sm">
-        <div className="border-b border-blue-50 bg-blue-50 px-6 py-8 sm:px-10">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-blue-500">Privacy</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-blue-900 sm:text-4xl">Privacy Policy</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
-            This page explains how Eazitool handles files, browser storage and third-party processing.
-          </p>
-        </div>
+    <LegalPage
+      current="/privacy"
+      title="Privacy Policy"
+      intro={`This policy explains what happens to your files and information when you use Eazitool (eazitool.com)${business.operator ? `, which is run by ${business.operator}` : ''}. We follow the Nigeria Data Protection Act 2023.`}
+      summary={[
+        'You don’t need an account. We don’t ask for your name to use any tool.',
+        'Most tools work on your phone or computer, so your file is never uploaded.',
+        'Tools that need our server use your file only to do the job and don’t keep it.',
+        'Some tools send text or audio to our AI provider, Groq, to produce their result.',
+        'No advertising, no tracking cookies, and we never sell your data.',
+      ]}
+    >
+      <LegalSection id="files" title="1. Your files">
+        <p>Where your file is processed depends on the tool. Each tool page says which kind it is.</p>
+        <p>
+          <strong className="text-slate-900">On your device (“Runs on your device · not uploaded”):</strong> {ON_DEVICE.join(', ')}. The file stays
+          on your phone or computer. Two small exceptions: the Image Converter makes HEIF files on our server, and very old browsers that
+          can’t run the Image Resizer fall back to our server. In both cases only photos under 4 MB are sent, and they are not kept. The
+          PDF Editor and Doc Editor may fetch fonts from Google Fonts through our server; only the set of letters needed is sent, never
+          your document.
+        </p>
+        <p>
+          <strong className="text-slate-900">On our server:</strong> {ON_SERVER.join(', ')}. Your file or text is sent over an encrypted
+          connection, used to make your result, and then discarded. We don’t save it, and its contents are not written to our logs.
+        </p>
+      </LegalSection>
 
-        <div className="space-y-8 px-6 py-8 sm:px-10">
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">Information we process</h2>
-            <p className="text-sm leading-7 text-slate-600">
-              When you use our tools, we may process files you upload for the purpose of converting, resizing, improving, or exporting them. We also process basic technical data such as browser type, device information, and pages visited to keep the service working and to measure performance.
-            </p>
-          </section>
+      <LegalSection id="ai" title="2. AI processing">
+        <p>
+          Roast My CV, CV Tailor, the Cover Letter Generator and Audio to Document send the text of your CV, the job advert or pieces of
+          your recording to Groq, Inc. (United States), which runs the AI that writes or types the result. Groq processes it under its own
+          privacy policy. We don’t use your content to train AI models. The CV Builder does not use AI: what you type is what goes on your
+          CV.
+        </p>
+        <p>AI can make mistakes. Read what it produces before you send it to anyone.</p>
+      </LegalSection>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">Browser storage</h2>
-            <p className="text-sm leading-7 text-slate-600">
-              Eazitool does not currently display advertising or use advertising cookies. Some tools save preferences or a business profile in your browser&apos;s local storage so you do not have to type the same details again. This information stays on your device unless you clear it. Your browser remembers the date of your last visit so it can contribute once to each day&apos;s visitor count.
-            </p>
-          </section>
+      <LegalSection id="stored" title="3. What we keep">
+        <LegalList
+          items={[
+            <>
+              <strong className="text-slate-900">Reviews:</strong> the rating, comment and the email address you choose to add. We keep
+              the most recent 5,000 reviews.
+            </>,
+            <>
+              <strong className="text-slate-900">Visitor counts:</strong> daily totals of visits, page views and downloads per tool. They
+              hold no visitor IDs, IP addresses or file names, and are deleted after 8 days.
+            </>,
+            <>
+              <strong className="text-slate-900">Error reports:</strong> when something breaks, we record the error message, the tool and the
+              page address so we can fix it. Email addresses are removed and your files are never included. We keep the latest 300.
+            </>,
+            <>
+              <strong className="text-slate-900">Issue reports:</strong> when you use “Report an issue”, the issue type, your description,
+              the page and the email you choose to add are emailed to us through Web3Forms.
+            </>,
+            <>
+              <strong className="text-slate-900">Job posts:</strong> the job details and the contact name, email and phone the employer
+              gives. The job details are shown publicly once we approve the job; the contact details are only used to check the job and are
+              never shown. Both are deleted about two months after the job closes or is turned down.
+            </>,
+            <>
+              <strong className="text-slate-900">IP addresses:</strong> used to stop abuse (for example, too many requests in a few
+              minutes). They sit in short-lived counters that expire within an hour. Our hosting provider also keeps standard server logs.
+            </>,
+          ]}
+        />
+      </LegalSection>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">Feedback and visitor activity</h2>
-            <p className="text-sm leading-7 text-slate-600">
-              We store ratings, comments and any email address you choose to submit. Usage analytics count daily browser visits, page views and downloads by tool. These counters are separate from feedback and contain no visitor IDs, IP addresses or document names. When something on the site breaks (a download that fails, a page error), we record the error message, the tool and the page address so we can fix it; email addresses are removed and your files are never included.
-            </p>
-          </section>
+      <LegalSection id="storage" title="4. Cookies and browser storage">
+        <p>
+          We don’t use advertising or tracking cookies. Your browser stores a few small settings in its local storage: whether the
+          sidebar is collapsed, whether we’ve already asked you for a review, and the date of your last visit (so you are counted once a
+          day). They stay on your device and you can clear them in your browser settings. The only cookie is a sign-in cookie for site
+          administrators.
+        </p>
+      </LegalSection>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">File handling</h2>
-            <p className="text-sm leading-7 text-slate-600">
-              Uploaded files are used only to perform the requested tool action. We do not sell uploaded files. If a tool needs temporary processing, the file is handled only for that conversion or export workflow.
-            </p>
-          </section>
+      <LegalSection id="services" title="5. Services we use">
+        <p>These providers handle data for us, each under its own privacy policy. Some are outside Nigeria.</p>
+        <LegalList
+          items={[
+            'Vercel (United States): hosts the website.',
+            'Groq (United States): the AI tools listed above.',
+            'Upstash: stores reviews, visitor counts, error reports, job posts and the abuse counters.',
+            'Web3Forms: delivers “Report an issue” messages to us by email.',
+            'Google Fonts: supplies fonts for documents you edit.',
+            'Jobicy: supplies the remote job listings. When you open a job, you go to Jobicy or the employer’s site, under their policies.',
+          ]}
+        />
+        <p>
+          Because some providers are abroad, your data may be processed outside Nigeria; each one gets only what it needs to do its job. We use
+          your data because you asked for the tool (to provide the service), or, for visitor counts, error reports and abuse prevention,
+          because we have a legitimate interest in keeping Eazitool working and safe.
+        </p>
+      </LegalSection>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">AI processing</h2>
-            <p className="text-sm leading-7 text-slate-600">
-              Some tools (the CV builder, Roast My CV, CV Tailor and the cover letter generator) send text to a
-              third-party AI provider (Groq) to generate their output. We do not store these
-              requests, and request contents are not written to our logs.
-            </p>
-            <p className="text-sm leading-7 text-slate-600">
-              Tools marked &quot;Works offline&quot; process everything on your device — nothing is
-              uploaded at all.
-            </p>
-          </section>
+      <LegalSection id="payments" title="6. Payments">
+        <p>
+          Every tool is free today. If we add paid credits, payments will go through Paystack and we will never see your card or bank
+          details. We will update this policy before any payment starts. See the{' '}
+          <Link href="/refunds" className="font-semibold text-blue-700 underline-offset-2 hover:underline">
+            Refund Policy
+          </Link>
+          .
+        </p>
+      </LegalSection>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">Posting a job</h2>
-            <p className="text-sm leading-7 text-slate-600">
-              When an employer posts a job, we store the job details and the contact name, email and phone they give us. The job details
-              are shown publicly once we approve the job; the contact details are only used to check the job and are never shown. Jobs and
-              their contact details are deleted about two months after the job closes or is turned down.
-            </p>
-          </section>
+      <LegalSection id="rights" title="7. Your rights">
+        <p>
+          Under the Nigeria Data Protection Act you can ask to see, correct or delete the personal data we hold about you, object to how
+          we use it, or withdraw your consent. Because there are no accounts, we usually hold nothing about you; a review you left or a
+          job you posted is the exception. To make a request, {contactLine()}, and we will reply within 30 days. You can also complain to
+          the Nigeria Data Protection Commission (ndpc.gov.ng).
+        </p>
+      </LegalSection>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">Third-party services</h2>
-            <p className="text-sm leading-7 text-slate-600">
-              Eazitool may rely on third-party services for AI processing or server-side conversion. Those providers operate under their own privacy policies and terms. Tools marked as browser-based or offline process files on your device.
-            </p>
-          </section>
+      <LegalSection id="children" title="8. Children">
+        <p>
+          If you are under 18, use Eazitool with a parent’s or guardian’s permission. We don’t knowingly collect personal data from
+          children; if you think a child has given us some, tell us and we will delete it.
+        </p>
+      </LegalSection>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">Contact</h2>
-            <p className="text-sm leading-7 text-slate-600">
-              If you have questions about this policy or file processing, please contact the site owner through the support or issue-reporting channels on the site.
-            </p>
-          </section>
-
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link href="/" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700">
-              Back Home
-            </Link>
-            <Link href="/" className="rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100">
-              Browse Tools
-            </Link>
-          </div>
-        </div>
-      </section>
-    </main>
+      <LegalSection id="changes" title="9. Changes to this policy">
+        <p>When we change this policy, we update the date at the top. Big changes will also be announced on the homepage.</p>
+      </LegalSection>
+    </LegalPage>
   );
 }

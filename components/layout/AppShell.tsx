@@ -184,7 +184,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => setSheet(null)}
               className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
-              <LockKeyhole className="h-5 w-5" aria-hidden /> Privacy
+              <LockKeyhole className="h-5 w-5" aria-hidden /> Privacy &amp; terms
             </Link>
             <button
               type="button"

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { ArrowRight, Briefcase, Check, FilePenLine, LockKeyhole, WifiOff, Zap } from "lucide-react";
 import { HeroScene } from "@/components/home/HeroScene";
 import { Showcase } from "@/components/home/Showcase";
@@ -8,6 +8,7 @@ import { TONES } from "@/components/ui/tones";
 import { ToolTileGrid } from "@/components/layout/ToolTileGrid";
 import { FaqList } from "@/components/ui/Faq";
 import { getCategoryTiles, getSortedCategories } from "@/lib/tools/registry";
+import { LEGAL_PAGES } from "@/lib/legal";
 
 const faqs = [
   {
@@ -218,9 +219,14 @@ export default function Home() {
 
       <footer className="border-t border-slate-100 px-4 py-6 text-center text-xs text-slate-500 sm:text-sm">
         Built in Nigeria for the world. ·{" "}
-        <Link href="/privacy" className="inline-flex min-h-11 items-center px-1 underline-offset-2 hover:underline">
-          Privacy
-        </Link>
+        {LEGAL_PAGES.map((page, i) => (
+          <Fragment key={page.href}>
+            {i > 0 && " · "}
+            <Link href={page.href} className="inline-flex min-h-11 items-center px-1 underline-offset-2 hover:underline">
+              {page.label}
+            </Link>
+          </Fragment>
+        ))}
       </footer>
     </div>
   );

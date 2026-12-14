@@ -149,7 +149,7 @@ test.describe('mobile', () => {
     await tabs.getByRole('button', { name: 'More' }).click();
     const more = page.getByRole('dialog', { name: 'More' });
     await expect(more.getByRole('region', { name: 'Job Safety' })).toHaveCount(0);
-    await expect(more.getByRole('link', { name: 'Privacy' })).toBeVisible();
+    await expect(more.getByRole('link', { name: 'Privacy & terms' })).toBeVisible();
   });
 
   for (const path of ['/', '/jobs/remote', '/pdf-tools', '/tools/pdf-editor', '/tools/doc-editor', '/tools/audio-to-document', '/tools/pdf-unlock']) {
