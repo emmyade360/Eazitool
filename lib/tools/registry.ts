@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/app/seo';
+import { buildMetadata, shareImagePath } from '@/app/seo';
 import type {
   CategoryDef,
   ToolCategoryId,
@@ -59,7 +59,7 @@ export const TOOLS: ToolDef[] = [
     popular: true,
     sitemap: { priority: 0.9, changeFrequency: 'weekly' },
     seo: {
-      metaTitle: 'Free PDF Editor Online | Edit Text, Fill & Sign PDFs | Eazitool',
+      metaTitle: 'Free PDF Editor Online: Edit Text, Fill & Sign | Eazitool',
       metaDescription:
         'Edit PDF text, fill forms, add text, images and signatures, highlight, white out and reorder pages — free, no signup, and your file never leaves your device.',
       keywords: [
@@ -77,6 +77,13 @@ export const TOOLS: ToolDef[] = [
       ],
       overview:
         'Open a PDF and work on it like a document: change existing text, type on any page, tick boxes and fill in form fields, add your signature or a photo, highlight, draw, cover up mistakes and rearrange, rotate or delete pages. Everything happens in your browser — the file is never uploaded — and you download a new PDF when you are done. Ideal for admission forms, NYSC and bank documents, visa forms and contracts that arrive as PDFs.',
+      steps: [
+        'Open your PDF from your phone or computer.',
+        'To correct existing text, double-click the line and type over it.',
+        'Fill in form fields, add text, sign, highlight or white out mistakes with the tools.',
+        'Reorder, rotate or delete pages if you need to.',
+        'Download your edited PDF.',
+      ],
       faqs: [
         {
           question: 'Can I change the text that is already in the PDF?',
@@ -121,9 +128,9 @@ export const TOOLS: ToolDef[] = [
     popular: true,
     sitemap: { priority: 0.9, changeFrequency: 'weekly' },
     seo: {
-      metaTitle: 'Edit Word Documents Online Free | DOCX Editor, No Microsoft Word | Eazitool',
+      metaTitle: 'Edit Word Documents Online Free, No Word Needed | Eazitool',
       metaDescription:
-        'Open a .docx file and edit it like Microsoft Word: type, fix mistakes, format text, add tables and pictures, then download Word or print to PDF. Free, nothing uploaded.',
+        'Open a .docx file and edit it like Microsoft Word: fix mistakes, change fonts, add tables and pictures, then download Word or PDF. Free, nothing uploaded.',
       keywords: [
         'edit word document online',
         'docx editor online free',
@@ -135,6 +142,12 @@ export const TOOLS: ToolDef[] = [
       ],
       overview:
         'Open a Word (.docx) file and it appears page by page, the way it looks in Microsoft Word. Click anywhere and type to correct a name, a date or a whole paragraph; change fonts, bold, lists, alignment and spacing; add tables, pictures and page breaks; then download it as a Word file or a PDF. Only the paragraphs you change are rewritten, so headers, footers, logos and styles from the original stay as they were. The document never leaves your device.',
+      steps: [
+        'Open a Word (.docx) file.',
+        'Click where you want to change something and type.',
+        'Use the toolbar for fonts, lists, alignment, tables and pictures.',
+        'Download it as a Word file or as a PDF.',
+      ],
       faqs: [
         {
           question: 'Do I need Microsoft Word or a Microsoft account?',
@@ -188,6 +201,12 @@ export const TOOLS: ToolDef[] = [
       ],
       overview:
         'Most employers screen applications with an applicant tracking system before a person ever reads them. This builder produces a clean, single-column CV with standard section headings and parseable text, so your experience survives that first automated pass. Fill in your details once, then try any of 100 designs (minimal, corporate, creative, technical, graduate and more) and download the one you like as PDF or DOCX. What you type is what appears: nothing is rewritten or invented. It is free and needs no signup.',
+      steps: [
+        'Fill in your details: contacts, work experience, education and skills.',
+        'Press Choose a design and browse 100 designs, each showing your own CV.',
+        'Pick the one you like and check the full preview.',
+        'Download your CV as PDF or Word.',
+      ],
       faqs: [
         {
           question: 'What does ATS-friendly actually mean?',
@@ -204,6 +223,11 @@ export const TOOLS: ToolDef[] = [
           answer:
             'PDF is the safer default because it preserves layout everywhere. Use DOCX only when a job portal specifically asks for an editable Word document.',
         },
+        {
+          question: 'Can I add a passport photo to my CV?',
+          answer:
+            'Yes, adding a photo is optional. Many Nigerian employers accept one; for jobs abroad, especially in the UK, US and Canada, leave it out because photos are usually not expected.',
+        },
       ],
       relatedToolIds: ['roast-cv', 'document-converter'],
     },
@@ -219,7 +243,7 @@ export const TOOLS: ToolDef[] = [
     icon: 'flame',
     status: 'live',
     seo: {
-      metaTitle: 'Roast My CV | Brutally Honest Free ATS Resume Review | Eazitool',
+      metaTitle: 'Roast My CV: Free ATS CV Review and Score | Eazitool',
       metaDescription:
         'Upload your CV for a blunt ATS review and score, then let AI rewrite it with the right keywords and download the improved CV as PDF or Word. Free, no signup.',
       keywords: [
@@ -234,6 +258,12 @@ export const TOOLS: ToolDef[] = [
       ],
       overview:
         'Upload a CV and get an ATS score plus a direct list of what is holding it back — missing keywords, vague bullet points, formatting an automated parser will choke on. Then press Improve my CV: AI rewrites weak bullet points, works in the keywords recruiters search for where your experience supports them, fixes the issues found and cleans up the formatting, and you download the finished CV as PDF or Word, or open it in the Doc Editor to adjust it.',
+      steps: [
+        'Upload your CV.',
+        'Read your ATS score and the list of what is holding it back.',
+        'Press Improve my CV to have it rewritten with the keywords your experience supports.',
+        'Download the improved CV as PDF or Word, or open it in the Doc Editor.',
+      ],
       faqs: [
         {
           question: 'How is the score calculated?',
@@ -244,6 +274,11 @@ export const TOOLS: ToolDef[] = [
           question: 'Do you keep my CV?',
           answer:
             'No. The file is processed to produce your review and is never written to disk or a database.',
+        },
+        {
+          question: 'Is Roast My CV free?',
+          answer:
+            'Yes. The review, the score and the improved CV are free, with no signup and no watermark.',
         },
       ],
       relatedToolIds: ['cv-builder', 'document-converter'],
@@ -259,9 +294,9 @@ export const TOOLS: ToolDef[] = [
     icon: 'file-output',
     status: 'live',
     seo: {
-      metaTitle: 'Free Document Converter | PDF to Word, Word to PDF, PDF to Text | Eazitool',
+      metaTitle: 'PDF to Word & Word to PDF Converter, Free | Eazitool',
       metaDescription:
-        'Convert PDF to Word, Word to PDF, PDF to text, text to PDF and Word to text in one place. 100% free, no signup required.',
+        'Convert PDF to Word, Word to PDF, PDF to text and text to PDF in one place. Editable Word output, nothing stored. Free, no signup, works on your phone.',
       keywords: [
         'document converter',
         'PDF to Word',
@@ -276,6 +311,11 @@ export const TOOLS: ToolDef[] = [
       ],
       overview:
         'Convert documents between PDF, Word and plain text. Useful when a job portal insists on one format and you only have the other. Files are converted and streamed straight back — nothing is stored.',
+      steps: [
+        'Upload your PDF, Word or text file.',
+        'Choose what to convert it to.',
+        'Download the converted file.',
+      ],
       faqs: [
         {
           question: 'Which conversions can I do?',
@@ -312,7 +352,7 @@ export const TOOLS: ToolDef[] = [
     icon: 'image-convert',
     status: 'live',
     seo: {
-      metaTitle: 'Free Image Converter Online | JPG, PNG, WebP, HEIC, AVIF | Eazitool',
+      metaTitle: 'Image Converter: HEIC, PNG, WebP to JPG Free | Eazitool',
       metaDescription:
         'Convert any image to JPG, PNG, WebP, AVIF, GIF, TIFF or HEIF in one place — PNG to JPG, JPG to PNG, WebP to JPG, HEIC to JPG and more. Free, no signup.',
       keywords: [
@@ -330,6 +370,11 @@ export const TOOLS: ToolDef[] = [
       ],
       overview:
         'One converter for every common format: pick any image — JPG, PNG, WebP, AVIF, GIF, TIFF, HEIC/HEIF or SVG — and choose what it should become. HEIC photos straight from an iPhone are a common upload blocker; converting them to JPG fixes most portal rejections.',
+      steps: [
+        'Choose your photo: JPG, PNG, WebP, AVIF, GIF, TIFF, HEIC or SVG.',
+        'Pick the format you need, such as JPG for most upload portals.',
+        'Download the converted image.',
+      ],
       faqs: [
         {
           question: 'Which formats can I convert between?',
@@ -367,9 +412,9 @@ export const TOOLS: ToolDef[] = [
     status: 'live',
     popular: true,
     seo: {
-      metaTitle: 'Free Image Resizer | Resize, Enlarge & Compress to 20KB, 50KB | Eazitool',
+      metaTitle: 'Resize & Compress Photo to 20KB, 50KB Free | Eazitool',
       metaDescription:
-        'Resize images to exact pixels, enlarge them up to 4x, or compress a photo to an exact size like 20KB, 50KB or 100KB for JAMB, NYSC and job portals. Free, no signup.',
+        'Compress a photo to an exact size like 20KB, 50KB or 100KB for JAMB, NYSC and job portals, resize it to exact pixels or enlarge it up to 4x. Free.',
       keywords: [
         'resize image online',
         'image resizer',
@@ -388,6 +433,12 @@ export const TOOLS: ToolDef[] = [
       ],
       overview:
         'Three jobs in one tool. Resize changes the pixel size, with control over how the image fits the box. Enlarge makes a small image up to 4x bigger with high-quality resampling. Compress to KB shrinks a photo until it fits an exact limit such as 50KB — the rule JAMB, NYSC and most recruitment portals enforce. All three run on your device and accept iPhone HEIC photos.',
+      steps: [
+        'Choose your photo (iPhone HEIC photos work too).',
+        'Pick a tab: Resize, Enlarge or Compress to KB.',
+        'Enter what you need, for example 600 × 600 pixels or 50 KB.',
+        'Download the new photo.',
+      ],
       faqs: [
         {
           question: 'How do I compress a photo to 50KB for JAMB or NYSC?',
@@ -424,17 +475,33 @@ export const TOOLS: ToolDef[] = [
     icon: 'mail',
     status: 'live',
     seo: {
-      metaTitle: 'Application Letter Generator | Formal Nigerian Format | Eazitool',
+      metaTitle: 'Application Letter Generator, Nigerian Format | Eazitool',
       metaDescription:
         'Generate a properly formatted application letter — addresses, salutation, subject line and closing — ready to print or export as PDF. Free.',
       keywords: ['application letter format nigeria', 'cover letter generator', 'application for the post of'],
       overview:
         'Fill in the employer, role and your details to produce a formal application letter in the layout Nigerian employers expect, ready to export as PDF alongside your CV.',
+      steps: [
+        'Enter your name, contact details and relevant background.',
+        'Enter the position and the employer’s name and address.',
+        'Paste the job post and generate your letter.',
+        'Edit the letter if you want, then download it as a PDF.',
+      ],
       faqs: [
         {
           question: 'What format do Nigerian application letters use?',
           answer:
             'A formal letter with your address and date at the top right, the employer’s address on the left, a subject line naming the post, and a respectful closing — which is exactly the structure this tool produces.',
+        },
+        {
+          question: 'Can I change the letter before I download it?',
+          answer:
+            'Yes. The letter appears in an editable box, so you can change any word before you download the PDF.',
+        },
+        {
+          question: 'Is the letter written by AI?',
+          answer:
+            'Yes. AI writes the body of the letter from your background and the job post. Read it and correct anything that is not true about you before you send it.',
         },
       ],
       relatedToolIds: ['cv-builder', 'roast-cv'],
@@ -451,16 +518,37 @@ export const TOOLS: ToolDef[] = [
     icon: 'scan-line',
     status: 'live',
     seo: {
-      metaTitle: 'Free Document Scanner Online | Photo to Scanned PDF | Eazitool',
+      metaTitle: 'Free Document Scanner: Phone Photo to PDF | Eazitool',
       metaDescription:
-        'Photograph a certificate or document and get a straightened, clean, scanned-look PDF — all in your browser with nothing uploaded.',
+        'Photograph a certificate, form or receipt with your phone and get a straight, clean scanned PDF. Several pages in one file. Free, nothing uploaded.',
       keywords: ['scan document with phone', 'photo to pdf scanner', 'scan certificate online'],
       overview:
         'Photograph a certificate or form, straighten it by dragging the corners, and export a clean black-and-white scan as PDF — without a scanner or an app install.',
+      steps: [
+        'Take a photo of the document. On a phone this opens your camera.',
+        'Drag the four handles to the corners of the page.',
+        'Choose Scan (black and white), Grayscale or Color.',
+        'Add more pages if you need to, then download the PDF.',
+      ],
       faqs: [
         {
           question: 'Do I need to install an app?',
           answer: 'No. The scanner runs in your browser and works offline once loaded.',
+        },
+        {
+          question: 'Can I scan several pages into one PDF?',
+          answer:
+            'Yes. After the first page, add the next page and repeat. All the pages are saved in one PDF.',
+        },
+        {
+          question: 'Is my photo uploaded?',
+          answer:
+            'No. Straightening, cleaning and making the PDF all happen on your device, so the document never leaves your phone.',
+        },
+        {
+          question: 'The scanned PDF is too big for the portal. What do I do?',
+          answer:
+            'Open it in Compress PDF and choose the size the portal allows, such as under 500KB or 1MB.',
         },
       ],
       relatedToolIds: ['audio-to-document', 'doc-editor', 'pdf-compress', 'pdf-merge'],
@@ -478,9 +566,9 @@ export const TOOLS: ToolDef[] = [
     status: 'live',
     sitemap: { priority: 0.8, changeFrequency: 'weekly' },
     seo: {
-      metaTitle: 'Audio to Text & Notes Free | Lecture, Meeting & Voice Note to Document | Eazitool',
+      metaTitle: 'Audio to Text: Lectures & Voice Notes to Word | Eazitool',
       metaDescription:
-        'Record or upload audio and get a typed transcript, detailed lecture notes, meeting minutes or a summary. Download as Word or PDF. Works with WhatsApp voice notes. Free.',
+        'Turn a lecture, meeting or WhatsApp voice note into a transcript, notes, minutes or a summary. Record or upload, then download Word or PDF. Free.',
       keywords: [
         'audio to text',
         'transcribe audio to text free',
@@ -493,6 +581,12 @@ export const TOOLS: ToolDef[] = [
       ],
       overview:
         'Record straight from your phone or upload a recording — a lecture, a meeting, an interview, a sermon or a WhatsApp voice note — and get it back as a document. Choose detailed notes, meeting minutes with decisions and action points, a short summary, questions and answers, or a clean word-for-word transcript. Long recordings are cut into pieces on your phone before they are sent, the audio is only used to make your document and is not stored, and you can download the result as a Word file or a PDF, copy it into WhatsApp, or open it in the Doc Editor to change it first.',
+      steps: [
+        'Record on your phone, or upload a recording or WhatsApp voice note.',
+        'Choose what you want: notes, minutes, a summary, questions and answers or a transcript.',
+        'Wait while it is typed out. Long recordings take a few minutes.',
+        'Download it as Word or PDF, or open it in the Doc Editor.',
+      ],
       faqs: [
         {
           question: 'Which audio files can I use?',
@@ -540,10 +634,30 @@ export const TOOLS: ToolDef[] = [
       keywords: ['merge pdf online free', 'combine pdf files', 'join pdf documents'],
       overview:
         'Job applications often demand one combined PDF. Add your files, drag them into order, and download a single merged document — processed entirely on your device.',
+      steps: [
+        'Add your PDF files.',
+        'Drag them into the order you want.',
+        'Merge them and download one PDF.',
+      ],
       faqs: [
         {
           question: 'Are my PDFs uploaded to a server?',
           answer: 'No. Merging happens in your browser, so it works offline and files never leave your device.',
+        },
+        {
+          question: 'Can I merge PDFs on my phone?',
+          answer:
+            'Yes. It works in the browser on Android phones and iPhones, so there is no app to install.',
+        },
+        {
+          question: 'Will merging reduce the quality of my documents?',
+          answer:
+            'No. Pages are copied into the new PDF exactly as they are, without being compressed again.',
+        },
+        {
+          question: 'The merged PDF is too big for the portal. What now?',
+          answer:
+            'Open it in Compress PDF and pick the size limit the portal gives, such as under 1MB or 2MB.',
         },
       ],
       relatedToolIds: ['pdf-split', 'pdf-compress'],
@@ -562,14 +676,34 @@ export const TOOLS: ToolDef[] = [
     seo: {
       metaTitle: 'Split PDF Online Free | Extract Pages from PDF | Eazitool',
       metaDescription:
-        'Pull out the pages you need or split a PDF into separate files, entirely in your browser with nothing uploaded.',
+        'Extract the pages you need from a PDF into a new file, such as one page of a statement or certificate. Free, on your phone, nothing uploaded.',
       keywords: ['split pdf online', 'extract pages from pdf', 'separate pdf pages'],
       overview:
         'Choose page ranges to extract just the pages a portal asks for, or break a large PDF into parts — all processed on your device.',
+      steps: [
+        'Upload the PDF.',
+        'Type the pages you want, for example 1-3, 5.',
+        'Download a new PDF with only those pages.',
+      ],
       faqs: [
         {
           question: 'Can I extract a single page?',
           answer: 'Yes — select any single page or range and download it as its own PDF.',
+        },
+        {
+          question: 'Does extracting pages reduce quality?',
+          answer:
+            'No. The pages are copied into the new PDF exactly as they are.',
+        },
+        {
+          question: 'Can I take pages out of a password-protected PDF?',
+          answer:
+            'Remove the password first with Unlock PDF (you need to know it), then extract the pages you want.',
+        },
+        {
+          question: 'Can I do this on my phone?',
+          answer:
+            'Yes. It runs in your phone’s browser and the file never leaves your device.',
         },
       ],
       relatedToolIds: ['pdf-merge', 'pdf-compress'],
@@ -586,17 +720,33 @@ export const TOOLS: ToolDef[] = [
     icon: 'shrink',
     status: 'live',
     seo: {
-      metaTitle: 'Compress PDF Online Free | Reduce PDF Size for Uploads | Eazitool',
+      metaTitle: 'Compress PDF to 500KB or 1MB Online Free | Eazitool',
       metaDescription:
         'Reduce a PDF below portal limits like 500KB or 2MB, with a mode that keeps your CV text selectable for ATS systems. Runs in your browser.',
       keywords: ['compress pdf online', 'reduce pdf size', 'pdf under 500kb'],
       overview:
         'Shrink scanned documents aggressively, or use the lossless mode that keeps CV text selectable so applicant tracking systems can still read it. Pick a target size and the tool works toward it on your device.',
+      steps: [
+        'Upload the PDF.',
+        'Choose Safe (keeps text) for a CV, or Strong for scanned documents.',
+        'Pick a target size: under 500KB, 1MB or 2MB.',
+        'Download the smaller PDF.',
+      ],
       faqs: [
         {
           question: 'Will compressing my CV break ATS parsing?',
           answer:
             'Not in lossless mode, which keeps text selectable. The stronger mode converts pages to images for bigger savings — good for scans, not for CVs — and the tool warns you before doing that.',
+        },
+        {
+          question: 'Which mode should I use for scanned certificates?',
+          answer:
+            'Strong. It turns each page into an image, which gives the biggest savings and can hit a target size. Scanned pages are already images, so nothing is lost.',
+        },
+        {
+          question: 'Is my PDF uploaded?',
+          answer:
+            'No. Compression runs in your browser, so the file stays on your device.',
         },
       ],
       relatedToolIds: ['pdf-merge', 'document-scanner'],
@@ -615,9 +765,9 @@ export const TOOLS: ToolDef[] = [
     status: 'live',
     sitemap: { priority: 0.8, changeFrequency: 'monthly' },
     seo: {
-      metaTitle: 'Remove Password from PDF Free | Unlock Bank Statement PDF | Eazitool',
+      metaTitle: 'Remove PDF Password: Unlock Bank Statements | Eazitool',
       metaDescription:
-        'Remove the password from a bank statement, payslip or any PDF you know the password for, so it uploads to portals and opens without one. Free, done on your device.',
+        'Remove the password from a bank statement, payslip or any PDF you know the password for, so portals accept it. Free and done on your device.',
       keywords: [
         'remove password from pdf',
         'unlock pdf',
@@ -630,6 +780,11 @@ export const TOOLS: ToolDef[] = [
       ],
       overview:
         'Banks, pension funds and employers send statements and payslips as password-protected PDFs, but visa, loan, school and job portals often reject locked files. Choose the PDF, type the password you were given, and download a copy that opens without a password and has no print, copy or edit restrictions. The text and layout stay exactly as they were. The password is checked on your device and the file is never uploaded.',
+      steps: [
+        'Choose the password-protected PDF.',
+        'Type the password you were given.',
+        'Download a copy that opens without a password.',
+      ],
       faqs: [
         {
           question: 'Can it remove a password I don’t know?',
@@ -670,9 +825,9 @@ export const TOOLS: ToolDef[] = [
     icon: 'wand',
     status: 'live',
     seo: {
-      metaTitle: 'Tailor Your CV to a Job Advert Free | Keyword-Matched CV Download | Eazitool',
+      metaTitle: 'Tailor Your CV to a Job Advert, Free | Eazitool',
       metaDescription:
-        'Paste your CV and a job advert: we rewrite your CV with the advert’s keywords (only where your experience backs them up) and you download it as PDF or Word. Free.',
+        'Paste your CV and a job advert to get your CV rewritten with the advert’s keywords, only where your experience backs them. Download PDF or Word.',
       keywords: [
         'tailor cv to job description',
         'cv keyword checker',
@@ -683,6 +838,12 @@ export const TOOLS: ToolDef[] = [
       ],
       overview:
         'Recruiters and ATS software compare your CV against the advert. Paste your CV and the advert: you see straight away which of its keywords your CV is missing, then your CV is rewritten for that job, leading with what the employer asks for and using the advert’s own words wherever your experience shows you have the skill. Keywords your CV gives no evidence for are listed, not invented. Pick a clean design and download the tailored CV as PDF or Word.',
+      steps: [
+        'Paste your CV, or upload it as a PDF.',
+        'Paste the job advert.',
+        'See your keyword match, then let it tailor your CV.',
+        'Pick a design and download PDF or Word.',
+      ],
       faqs: [
         {
           question: 'How does the keyword match work?',
@@ -693,6 +854,11 @@ export const TOOLS: ToolDef[] = [
           question: 'Should I use one CV for every application?',
           answer:
             'No — that is the main reason strong candidates get filtered out. Tailoring the summary and bullet emphasis to each advert dramatically improves your pass rate through automated screening.',
+        },
+        {
+          question: 'Will it add skills I don’t have?',
+          answer:
+            'No. Keywords your CV gives no evidence for are listed separately under what was left out, so you decide. Nothing is invented.',
         },
       ],
       relatedToolIds: ['cv-builder', 'roast-cv', 'cover-letter-generator'],
@@ -839,5 +1005,7 @@ export function toolMetadata(id: string): Metadata {
     description: tool.seo.metaDescription,
     path: tool.href,
     keywords: tool.seo.keywords,
+    image: shareImagePath(tool.id),
+    imageAlt: `${tool.title}: ${tool.shortDescription}`,
   });
 }

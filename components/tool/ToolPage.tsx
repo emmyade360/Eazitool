@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from 'react';
-import { ShieldCheck, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronRight, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { ToolIcon } from '@/components/icons';
 import { ToolBodySkeleton } from '@/components/ui/Skeleton';
 import { ToneProvider } from '@/components/ui/ToneProvider';
@@ -30,8 +31,16 @@ export function ToolHeader({ id, subtitle, chips = [] }: { id: string; subtitle?
   const tool = requireTool(id);
   const tone = TONES[toneFor(id)];
   const allChips: Chip[] = tool.onDevice ? [{ icon: ShieldCheck, label: 'Runs on your device · not uploaded' }, ...chips] : chips;
+  const category = getCategory(tool.category);
   return (
     <header className="mb-6">
+      <nav aria-label="Breadcrumb" className="-mt-2 mb-2 hidden items-center gap-1 text-xs text-slate-500 sm:flex">
+        <Link href="/" className="inline-flex min-h-8 items-center hover:text-slate-800">Home</Link>
+        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+        <Link href={category.hubHref} className="inline-flex min-h-8 items-center hover:text-slate-800">{category.label}</Link>
+        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+        <span className="font-medium text-slate-700" aria-current="page">{tool.title}</span>
+      </nav>
       <div className="flex items-center gap-3">
         <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-sm', tone.tile)}>
           <ToolIcon name={tool.icon} className="h-6 w-6" />

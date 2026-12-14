@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFakeUpstash } from '@/test/fake-upstash';
-import { MAX_STORED_REVIEWS, recentReviews, recordReview } from './feedback-store';
+import { MAX_STORED_REVIEWS, ratingSummaries, recentReviews, recordReview, summarise } from './feedback-store';
 import { recordUsage, usageSummary } from './usage-store';
 
 const review = { documentType: 'pdf-editor', rating: 5, comment: 'Very helpful', userEmail: null };
@@ -50,5 +50,27 @@ describe.each(['file', 'redis'])('daily usage with %s storage', (backend) => {
       recordUsage({ type: 'download', tool: 'pdf-editor' }, now),
     ]);
     expect(await usageSummary(now)).toEqual({ visitorsToday: 1, views: 3, downloads: 2, topTools: [['pdf-editor', 2]] });
+  });
+});
+
+describe('summarise', () => {
+  it('averages ratings per tool to one decimal place', () => {
+    expect(
+      summarise([
+        { documentType: 'pdf-merge', rating: 5 },
+        { documentType: 'pdf-merge', rating: 4 },
+        { documentType: 'pdf-merge', rating: 4 },
+        { documentType: 'cv-builder', rating: 3 },
+      ]),
+    ).toEqual({ 'pdf-merge': { count: 3, average: 4.3 }, 'cv-builder': { count: 1, average: 3 } });
+  });
+});
+
+describe('ratingSummaries', () => {
+  it('summarises every stored review by tool', async () => {
+    await recordReview(review);
+    await recordReview({ ...review, rating: 4 });
+    await recordReview({ ...review, documentType: 'pdf-merge', rating: 2 });
+    expect(await ratingSummaries()).toEqual({ 'pdf-editor': { count: 2, average: 4.5 }, 'pdf-merge': { count: 1, average: 2 } });
   });
 });

@@ -50,3 +50,35 @@ export async function recentReviews(): Promise<StoredReview[]> {
     }
   });
 }
+
+export type RatingSummary = { count: number; average: number };
+
+/** Average rating and count per tool, over every stored review. */
+export async function ratingSummaries(): Promise<Record<string, RatingSummary>> {
+  let reviews: StoredReview[];
+  if (isRedisConfigured()) {
+    const [entries] = await redisPipeline([['LRANGE', REVIEWS_KEY, 0, MAX_STORED_REVIEWS - 1]]);
+    reviews = (entries as string[]).flatMap((entry) => {
+      try {
+        return [JSON.parse(entry) as StoredReview];
+      } catch {
+        return [];
+      }
+    });
+  } else {
+    reviews = (await file.read()).reviews;
+  }
+  return summarise(reviews.filter(validReview));
+}
+
+export function summarise(reviews: Pick<StoredReview, 'documentType' | 'rating'>[]): Record<string, RatingSummary> {
+  const totals: Record<string, { count: number; sum: number }> = {};
+  for (const { documentType, rating } of reviews) {
+    const entry = (totals[documentType] ??= { count: 0, sum: 0 });
+    entry.count += 1;
+    entry.sum += rating;
+  }
+  return Object.fromEntries(
+    Object.entries(totals).map(([tool, { count, sum }]) => [tool, { count, average: Math.round((sum / count) * 10) / 10 }]),
+  );
+}

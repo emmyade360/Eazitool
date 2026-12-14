@@ -17,6 +17,8 @@ export interface ToolSeo {
   metaDescription: string;
   keywords: string[];
   overview: string;
+  /** "How to use" steps shown on the page, in order. */
+  steps: string[];
   faqs: FaqItem[];
   relatedToolIds: string[];
 }

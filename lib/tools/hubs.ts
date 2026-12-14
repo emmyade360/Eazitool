@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { buildMetadata, type FaqItem } from '@/app/seo';
+import { buildMetadata, shareImagePath, type FaqItem } from '@/app/seo';
 import { getCategory } from './registry';
 import type { ToolCategoryId } from './types';
 
@@ -15,9 +15,9 @@ interface HubCopy {
 /** Landing-page copy for each sidebar section (/pdf-tools, /image-tools, …). */
 export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
   pdf: {
-    metaTitle: 'Free PDF & Document Tools | Edit PDF & Word, Convert, Scan | Eazitool',
+    metaTitle: 'Free PDF & Word Tools Online: Edit, Convert | Eazitool',
     metaDescription:
-      'Edit PDF text and Word documents, fill and sign forms, convert PDF to Word, scan paper to PDF, turn recordings into documents, merge, split and compress. Free, no signup.',
+      'Edit PDF and Word files, fill and sign forms, convert PDF to Word, scan paper to PDF, and merge, split or compress PDFs. Free, no signup, works on phones.',
     keywords: [
       'pdf tools online free',
       'edit pdf',
@@ -52,9 +52,9 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
     ],
   },
   images: {
-    metaTitle: 'Free Image Tools Online | Compress, Resize, Convert Photos | Eazitool',
+    metaTitle: 'Free Image Tools: Compress, Resize, Convert | Eazitool',
     metaDescription:
-      'Resize, enlarge or compress images to an exact KB size, and convert between JPG, PNG, WebP, HEIC and more. Free, no signup.',
+      'Compress photos to an exact KB size for JAMB, NYSC and job portals, resize or enlarge them, and convert HEIC, PNG and WebP to JPG. Free, no signup.',
     keywords: ['image tools online', 'compress image to 20kb', 'resize photo', 'jpg to png', 'heic to jpg'],
     heading: 'Free image tools',
     intro:
@@ -69,10 +69,19 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
         question: 'Can I convert iPhone HEIC photos?',
         answer: 'Yes. The Image Converter turns HEIC/HEIF photos into JPG, PNG, WebP or any other common format.',
       },
+      {
+        question: 'Are my photos uploaded?',
+        answer:
+          'No. The Image Resizer and Image Converter run on your phone or computer, so your photos stay on your device and large camera photos work.',
+      },
+      {
+        question: 'Do I need to install an app?',
+        answer: 'No. Everything works in your phone’s browser, on Android and iPhone.',
+      },
     ],
   },
   cv: {
-    metaTitle: 'Free CV Tools | ATS CV Builder, CV Review & Cover Letter | Eazitool',
+    metaTitle: 'Free CV Tools: ATS CV Builder & Review | Eazitool',
     metaDescription:
       'Build an ATS-friendly CV, get a blunt review with an ATS score, tailor it to a job description and generate a matching cover letter. Free, no signup.',
     keywords: ['ats cv builder', 'cv review', 'tailor cv to job', 'cover letter generator'],
@@ -83,6 +92,16 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
       {
         question: 'Are these CV tools really free?',
         answer: 'Yes. No signup, no watermark and no paywall on downloads.',
+      },
+      {
+        question: 'What is an ATS and why does it matter?',
+        answer:
+          'An applicant tracking system is software many employers use to sort CVs before a person reads them. It reads the text of your CV and looks for the job’s keywords, so a clear layout and the right words decide whether you get seen.',
+      },
+      {
+        question: 'Should I change my CV for every job?',
+        answer:
+          'Yes, for jobs you really want. CV Tailor rewrites your CV around one job advert’s keywords, using only experience you already have, and you can download it as PDF or Word.',
       },
     ],
   },
@@ -95,5 +114,7 @@ export function hubMetadata(id: ToolCategoryId): Metadata {
     description: copy.metaDescription,
     path: getCategory(id).hubHref,
     keywords: copy.keywords,
+    image: shareImagePath(getCategory(id).hubHref.slice(1)),
+    imageAlt: copy.heading,
   });
 }

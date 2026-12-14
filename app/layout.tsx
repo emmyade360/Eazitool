@@ -3,7 +3,12 @@ import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
 import { SIDEBAR_STORAGE_KEY } from "@/components/layout/sidebar-key";
 import { PageViewTracker } from "@/components/layout/PageViewTracker";
-import { absoluteUrl, siteConfig } from "./seo";
+import { absoluteUrl, shareImagePath, siteConfig } from "./seo";
+import { business } from "@/lib/legal";
+
+const HOME_TITLE = "Eazitool: Free PDF, Word, Image & CV Tools Online";
+const HOME_IMAGE = { url: shareImagePath("home"), width: 1200, height: 630, alt: "Eazitool: fix any file on your phone" };
+const SOCIAL_PROFILES = (process.env.SOCIAL_PROFILES ?? "").split(",").map((url) => url.trim()).filter(Boolean);
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -15,7 +20,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: "Eazitool | Free PDF Editor, Image & Document Tools Online",
+    default: HOME_TITLE,
     template: "%s | Eazitool",
   },
   description: siteConfig.description,
@@ -27,23 +32,32 @@ export const metadata: Metadata = {
   category: "productivity",
   alternates: {
     canonical: "/",
+    languages: { "en-NG": "/", "x-default": "/" },
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  // Search Console and Bing Webmaster Tools ownership checks, set per deployment.
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
   },
   openGraph: {
-    title: "Eazitool | Free PDF Editor, Image & Document Tools Online",
+    title: HOME_TITLE,
     description: siteConfig.description,
     url: siteConfig.url,
     siteName: siteConfig.name,
     type: "website",
     locale: "en_NG",
+    images: [HOME_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Eazitool | Free PDF Editor, Image & Document Tools Online",
+    title: HOME_TITLE,
     description: siteConfig.description,
+    images: [HOME_IMAGE],
   },
 };
 
@@ -55,22 +69,41 @@ export default function RootLayout({
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": absoluteUrl("/#website"),
     name: siteConfig.name,
     url: siteConfig.url,
     description: siteConfig.description,
-    inLanguage: "en",
+    inLanguage: "en-NG",
+    publisher: { "@id": absoluteUrl("/#organization") },
   };
 
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": absoluteUrl("/#organization"),
     name: siteConfig.name,
+    ...(business.operator ? { legalName: business.operator } : {}),
     url: siteConfig.url,
-    logo: absoluteUrl("/eazitool-mark.svg"),
+    logo: { "@type": "ImageObject", url: absoluteUrl("/logo-512.png"), width: 512, height: 512 },
+    areaServed: [{ "@type": "Country", name: "Nigeria" }, "Africa"],
+    ...(business.address ? { address: { "@type": "PostalAddress", streetAddress: business.address, addressCountry: "NG" } } : {}),
+    ...(business.email || business.phone
+      ? {
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            areaServed: "NG",
+            availableLanguage: "English",
+            ...(business.email ? { email: business.email } : {}),
+            ...(business.phone ? { telephone: business.phone } : {}),
+          },
+        }
+      : {}),
+    ...(SOCIAL_PROFILES.length > 0 ? { sameAs: SOCIAL_PROFILES } : {}),
   };
 
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en-NG" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Applies the saved sidebar width before first paint, so it never jumps. */}
         <script

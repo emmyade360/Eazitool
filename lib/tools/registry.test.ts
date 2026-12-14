@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { HUB_COPY } from './hubs';
 import {
   CATEGORIES,
   TOOLS,
@@ -55,9 +56,33 @@ describe('registry integrity', () => {
     }
   });
 
-  it('keeps meta descriptions within a sane length for search results', () => {
+  // Google cuts titles at about 60 characters and descriptions at about 160.
+  it('fits titles and descriptions in a search result without being cut off', () => {
     for (const tool of TOOLS) {
-      expect(tool.seo.metaDescription.length, tool.id).toBeLessThanOrEqual(200);
+      expect(tool.seo.metaTitle.length, tool.id).toBeLessThanOrEqual(60);
+      expect(tool.seo.metaTitle, tool.id).toMatch(/ \| Eazitool$/);
+      expect(tool.seo.metaDescription.length, tool.id).toBeGreaterThanOrEqual(110);
+      expect(tool.seo.metaDescription.length, tool.id).toBeLessThanOrEqual(160);
+    }
+    for (const [id, copy] of Object.entries(HUB_COPY)) {
+      expect(copy.metaTitle.length, id).toBeLessThanOrEqual(60);
+      expect(copy.metaDescription.length, id).toBeLessThanOrEqual(160);
+    }
+  });
+
+  it('gives every page its own title and description', () => {
+    const titles = [...TOOLS.map((t) => t.seo.metaTitle), ...Object.values(HUB_COPY).map((c) => c.metaTitle)];
+    const descriptions = [...TOOLS.map((t) => t.seo.metaDescription), ...Object.values(HUB_COPY).map((c) => c.metaDescription)];
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
+  });
+
+  it('gives every tool How-to steps and at least three FAQs', () => {
+    for (const tool of TOOLS) {
+      expect(tool.seo.steps.length, tool.id).toBeGreaterThanOrEqual(3);
+      expect(tool.seo.faqs.length, tool.id).toBeGreaterThanOrEqual(3);
+      const questions = tool.seo.faqs.map((faq) => faq.question);
+      expect(new Set(questions).size, tool.id).toBe(questions.length);
     }
   });
 });
@@ -98,7 +123,7 @@ describe('toolMetadata', () => {
   it('builds an absolute title so the root template is not appended twice', () => {
     const meta = toolMetadata('image-resizer');
     expect(meta.title).toEqual({
-      absolute: 'Free Image Resizer | Resize, Enlarge & Compress to 20KB, 50KB | Eazitool',
+      absolute: 'Resize & Compress Photo to 20KB, 50KB Free | Eazitool',
     });
   });
 
