@@ -64,3 +64,6 @@ next-env.d.ts
 
 # Image engine WebAssembly, copied by scripts/sync-engine-assets.mjs
 /public/engine/
+
+# stray output from scripts run with an unset folder variable
+/undefined/
