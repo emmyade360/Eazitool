@@ -2,12 +2,19 @@ import type { Metadata } from "next";
 
 const DEFAULT_SITE_URL = "https://eazitool.com";
 
+// Until a custom domain is set in NEXT_PUBLIC_SITE_URL, use the address Vercel
+// gives the production deployment, so links never point at a domain we don't own.
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || (vercelUrl ? `https://${vercelUrl}` : DEFAULT_SITE_URL);
+
 export const siteConfig = {
   name: "Eazitool",
   shortName: "Eazitool",
   description:
     "Free PDF, Word, image and CV tools made in Nigeria. Edit and sign PDFs, compress photos to 20KB, build an ATS CV. No signup, no watermark.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL,
+  url: siteUrl,
+  host: new URL(siteUrl).host,
   keywords: [
     "free pdf editor",
     "pdf to word",

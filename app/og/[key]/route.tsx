@@ -53,7 +53,7 @@ export async function GET(_request: Request, { params }: RouteContext<'/og/[key]
               </div>
             ))}
           </div>
-          <div style={{ display: 'flex', fontSize: 28, color: '#94A3B8' }}>{new URL(siteConfig.url).host}</div>
+          <div style={{ display: 'flex', fontSize: 28, color: '#94A3B8' }}>{siteConfig.host}</div>
         </div>
       </div>
     ),

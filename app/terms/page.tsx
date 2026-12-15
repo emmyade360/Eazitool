@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { buildMetadata } from '@/app/seo';
+import { buildMetadata, siteConfig } from '@/app/seo';
 import { contactLine, LegalList, LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import { business } from '@/lib/legal';
 
@@ -16,7 +16,7 @@ export default function TermsPage() {
     <LegalPage
       current="/terms"
       title="Terms of Use"
-      intro={`These terms are the agreement between you and ${business.operator ? `${business.operator}, which runs Eazitool` : 'Eazitool'} (eazitool.com). By using the site you accept them. If you don’t agree, please don’t use Eazitool.`}
+      intro={`These terms are the agreement between you and ${business.operator ? `${business.operator}, which runs Eazitool` : 'Eazitool'} (${siteConfig.host}). By using the site you accept them. If you don’t agree, please don’t use Eazitool.`}
       summary={[
         'Eazitool is free to use today, with no account.',
         'Your files stay yours. Only upload files you have the right to use.',

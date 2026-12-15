@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { buildMetadata } from '@/app/seo';
+import { buildMetadata, siteConfig } from '@/app/seo';
 import { contactLine, LegalList, LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import { business } from '@/lib/legal';
 
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
     <LegalPage
       current="/privacy"
       title="Privacy Policy"
-      intro={`This policy explains what happens to your files and information when you use Eazitool (eazitool.com)${business.operator ? `, which is run by ${business.operator}` : ''}. We follow the Nigeria Data Protection Act 2023.`}
+      intro={`This policy explains what happens to your files and information when you use Eazitool (${siteConfig.host})${business.operator ? `, which is run by ${business.operator}` : ''}. We follow the Nigeria Data Protection Act 2023.`}
       summary={[
         'You don’t need an account. We don’t ask for your name to use any tool.',
         'Most tools work on your phone or computer, so your file is never uploaded.',
