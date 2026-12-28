@@ -3,11 +3,7 @@ import { Fragment, type CSSProperties } from "react";
 import { ArrowRight, Briefcase, Check, FilePenLine, LockKeyhole, WifiOff, Zap } from "lucide-react";
 import { HeroScene } from "@/components/home/HeroScene";
 import { Showcase } from "@/components/home/Showcase";
-import { ToolIcon } from "@/components/icons";
-import { TONES } from "@/components/ui/tones";
-import { ToolTileGrid } from "@/components/layout/ToolTileGrid";
 import { FaqList } from "@/components/ui/Faq";
-import { getCategoryTiles, getSortedCategories } from "@/lib/tools/registry";
 import { LEGAL_PAGES } from "@/lib/legal";
 
 const faqs = [
@@ -44,7 +40,6 @@ const highlights = [
 ];
 
 export default function Home() {
-  const categories = getSortedCategories();
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -128,52 +123,6 @@ export default function Home() {
       </section>
 
       <Showcase />
-
-      {/* Sections */}
-      <section className="bg-slate-50 px-4 py-12 sm:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="ez-reveal">
-            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">Pick what you need to do</h2>
-            <p className="mt-2 text-slate-600">Every tool, grouped the same way as the sidebar.</p>
-          </div>
-
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
-            {categories.map((category, i) => {
-              const tone = TONES[category.color];
-              return (
-                <section
-                  key={category.id}
-                  aria-labelledby={`home-${category.id}`}
-                  className="ez-reveal card"
-                  style={{ "--d": (i % 2) * 8 } as CSSProperties}
-                >
-                  <div className="mb-3 flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tone.soft}`}>
-                        <ToolIcon name={category.icon} className="h-5 w-5" />
-                      </span>
-                      <div>
-                        <h3 id={`home-${category.id}`} className="font-bold text-slate-900">
-                          {category.label}
-                        </h3>
-                        <p className="text-xs text-slate-500">{category.description}</p>
-                      </div>
-                    </div>
-                    <Link
-                      href={category.hubHref}
-                      className={`-mr-2 -mt-2 inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-semibold ${tone.text}`}
-                      aria-label={`See all ${category.label}`}
-                    >
-                      See all
-                    </Link>
-                  </div>
-                  <ToolTileGrid tiles={getCategoryTiles(category.id).slice(0, 6)} />
-                </section>
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
       {/* Jobs */}
       <section className="px-4 py-12 sm:px-8 md:py-16">
