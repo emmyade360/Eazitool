@@ -86,6 +86,9 @@ export default function Home() {
                 Find remote jobs
               </Link>
             </div>
+            <Link href="/tools" className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-emerald-300 underline-offset-4 hover:underline">
+              Browse all free tools
+            </Link>
             <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
               {["Edit existing text", "Fill & sign forms", "Reorder & rotate pages"].map((item) => (
                 <li key={item} className="flex items-center gap-1.5">

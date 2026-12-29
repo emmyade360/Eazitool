@@ -947,7 +947,7 @@ export function getCategoryIdForPath(pathname: string): ToolCategoryId | null {
   return tool?.category ?? null;
 }
 
-/** Case-insensitive match on title, description and SEO keywords. */
+/** Case-insensitive match on title, description and in-app search phrases. */
 export function searchTiles(query: string, tiles: ToolTile[] = getAllTiles()): ToolTile[] {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) return tiles;
@@ -1004,7 +1004,6 @@ export function toolMetadata(id: string): Metadata {
     title: tool.seo.metaTitle,
     description: tool.seo.metaDescription,
     path: tool.href,
-    keywords: tool.seo.keywords,
     image: shareImagePath(tool.id),
     imageAlt: `${tool.title}: ${tool.shortDescription}`,
   });

@@ -4,7 +4,7 @@ import { absoluteUrl, buildFaqSchema } from '@/app/seo';
 import { ToolIcon } from '@/components/icons';
 import { TONES } from '@/components/ui/tones';
 import { HUB_COPY } from '@/lib/tools/hubs';
-import { getCategory, getCategoryTiles, getSortedCategories } from '@/lib/tools/registry';
+import { getCategory, getCategoryTiles, getLiveTools, getSortedCategories } from '@/lib/tools/registry';
 import type { ToolCategoryId } from '@/lib/tools/types';
 import { ToolTileGrid } from './ToolTileGrid';
 import { FaqList } from '@/components/ui/Faq';
@@ -88,6 +88,14 @@ export function CategoryHub({ id }: { id: ToolCategoryId }) {
             ))}
           </div>
         </section>
+
+        <p className="mt-6 text-sm text-slate-600">
+          Looking for a different tool?{' '}
+          <Link href="/tools" className="font-semibold text-blue-700 underline-offset-4 hover:underline">
+            Browse all {getLiveTools().length} free tools
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );

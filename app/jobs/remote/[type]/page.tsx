@@ -18,7 +18,6 @@ export async function generateMetadata({ params }: PageProps<'/jobs/remote/[type
     title: `Remote ${label} Jobs Open to Nigeria | Eazitool`,
     description: `${label} work-from-home jobs you can apply for from Nigeria and Africa, from employers worldwide. Updated every hour.`,
     path: `/jobs/remote/${type}`,
-    keywords: [`remote ${type} jobs nigeria`, `${type} work from home jobs`, `${type} online jobs nigeria`],
   });
 }
 

@@ -8,7 +8,6 @@ export const metadata = buildMetadata({
   description:
     'Hiring? Post your job on Eazitool for free. Every job is checked before it goes live, so job seekers can trust what they apply for.',
   path: '/jobs/post',
-  keywords: ['post a job nigeria', 'free job posting nigeria', 'advertise job vacancy nigeria', 'hire staff lagos'],
 });
 
 const STEPS = [

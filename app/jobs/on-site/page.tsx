@@ -7,7 +7,6 @@ export const metadata = buildMetadata({
   description:
     'Office, shop and site jobs in Nigeria, posted by employers and checked by Eazitool before they go live. Full-time, part-time, contract and internships.',
   path: '/jobs/on-site',
-  keywords: ['jobs in nigeria', 'jobs in lagos', 'vacancies in abuja', 'job vacancies nigeria', 'hybrid jobs nigeria'],
 });
 
 export default async function OnSitePage({ searchParams }: PageProps<'/jobs/on-site'>) {

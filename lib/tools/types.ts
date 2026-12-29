@@ -15,6 +15,7 @@ export type CategoryColor = 'blue' | 'violet' | 'emerald' | 'rose';
 export interface ToolSeo {
   metaTitle: string;
   metaDescription: string;
+  /** Search phrases used by Eazitool's in-app tool finder. */
   keywords: string[];
   overview: string;
   /** "How to use" steps shown on the page, in order. */
