@@ -15,14 +15,6 @@ export const siteConfig = {
     "Free PDF, Word, image and CV tools made in Nigeria. Edit and sign PDFs, compress photos to 20KB, build an ATS CV. No signup, no watermark.",
   url: siteUrl,
   host: new URL(siteUrl).host,
-  keywords: [
-    "free pdf editor",
-    "pdf to word",
-    "compress image to 20kb",
-    "ats cv builder",
-    "online tools nigeria",
-    "edit pdf on phone",
-  ],
 };
 
 export interface FaqItem {
@@ -46,14 +38,12 @@ export function buildMetadata({
   title,
   description,
   path = "/",
-  keywords = [],
   image = DEFAULT_SHARE_IMAGE,
   imageAlt = title,
 }: {
   title: string;
   description: string;
   path?: string;
-  keywords?: string[];
   /** Share image path; defaults to the site-wide image. */
   image?: string;
   imageAlt?: string;
@@ -65,7 +55,6 @@ export function buildMetadata({
     // these titles already carry the brand suffix.
     title: { absolute: title },
     description,
-    keywords: [...siteConfig.keywords, ...keywords],
     alternates: {
       canonical: path,
       // One English edition, written for Nigeria and readable everywhere.

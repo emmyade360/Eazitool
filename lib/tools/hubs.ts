@@ -6,7 +6,6 @@ import type { ToolCategoryId } from './types';
 interface HubCopy {
   metaTitle: string;
   metaDescription: string;
-  keywords: string[];
   heading: string;
   intro: string;
   faqs: FaqItem[];
@@ -18,18 +17,6 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
     metaTitle: 'Free PDF & Word Tools Online: Edit, Convert | Eazitool',
     metaDescription:
       'Edit PDF and Word files, fill and sign forms, convert PDF to Word, scan paper to PDF, and merge, split or compress PDFs. Free, no signup, works on phones.',
-    keywords: [
-      'pdf tools online free',
-      'edit pdf',
-      'edit word document online',
-      'pdf to word',
-      'word to pdf',
-      'scan to pdf',
-      'audio to text',
-      'merge pdf',
-      'compress pdf',
-      'sign pdf',
-    ],
     heading: 'Free PDF & document tools',
     intro:
       'Everything you would take to a business centre: correct the text in a PDF or Word file, fill and sign forms, convert between PDF, Word and text, scan paper with your phone camera, turn a recording into typed notes, and join, split or shrink files for upload portals. Most of these tools run entirely in your browser, so your documents are never uploaded.',
@@ -55,7 +42,6 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
     metaTitle: 'Free Image Tools: Compress, Resize, Convert | Eazitool',
     metaDescription:
       'Compress photos to an exact KB size for JAMB, NYSC and job portals, resize or enlarge them, and convert HEIC, PNG and WebP to JPG. Free, no signup.',
-    keywords: ['image tools online', 'compress image to 20kb', 'resize photo', 'jpg to png', 'heic to jpg'],
     heading: 'Free image tools',
     intro:
       'Get photos ready for exam portals, visa forms and websites: hit an exact file size, change dimensions, convert formats and enlarge small images.',
@@ -84,7 +70,6 @@ export const HUB_COPY: Record<ToolCategoryId, HubCopy> = {
     metaTitle: 'Free CV Tools: ATS CV Builder & Review | Eazitool',
     metaDescription:
       'Build an ATS-friendly CV, get a blunt review with an ATS score, tailor it to a job description and generate a matching cover letter. Free, no signup.',
-    keywords: ['ats cv builder', 'cv review', 'tailor cv to job', 'cover letter generator'],
     heading: 'CV & job application tools',
     intro:
       'Build a CV that applicant tracking systems can read, find out what is holding it back, tailor it to each job and write the cover letter to go with it.',
@@ -113,7 +98,6 @@ export function hubMetadata(id: ToolCategoryId): Metadata {
     title: copy.metaTitle,
     description: copy.metaDescription,
     path: getCategory(id).hubHref,
-    keywords: copy.keywords,
     image: shareImagePath(getCategory(id).hubHref.slice(1)),
     imageAlt: copy.heading,
   });

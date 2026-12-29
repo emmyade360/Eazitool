@@ -7,7 +7,6 @@ export const metadata = buildMetadata({
   description:
     'Work-from-home jobs open to applicants in Nigeria and Africa: full-time and part-time remote roles from employers worldwide, updated every hour.',
   path: '/jobs/remote',
-  keywords: ['remote jobs nigeria', 'work from home jobs nigeria', 'remote jobs africa', 'online jobs in nigeria'],
 });
 
 export default async function RemoteJobsPage({ searchParams }: PageProps<'/jobs/remote'>) {
